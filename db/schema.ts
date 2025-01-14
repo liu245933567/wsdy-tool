@@ -5,16 +5,16 @@ import { createInsertSchema } from "drizzle-zod";
 /**
  * 项目配置库
  */
-export const config = sqliteTable("config", {
-  id: text("id")
+export const AppConfig = sqliteTable("app_config", {
+  configId: text("config_id")
     .primaryKey()
     .$defaultFn(() => randomUUID()),
   name: text("name").unique(),
   value: text("value"),
 });
 
-export const serverConfig = sqliteTable("server_config", {
-  id: text("id")
+export const ServerConfig = sqliteTable("server_config", {
+  serverId: text("server_id")
     .primaryKey()
     .$defaultFn(() => randomUUID()),
   /** 服务器名称 */
@@ -24,7 +24,7 @@ export const serverConfig = sqliteTable("server_config", {
   /** 数据库端口 */
   dbPort: int("db_port").notNull(),
   /** 数据库用户名 */
-  dbUser: text("db_user").notNull(),
+  dbUsername: text("db_user").notNull(),
   /** 数据库密码 */
   dbPassword: text("db_password").notNull(),
   /** 数据库sdk */
@@ -41,13 +41,4 @@ export const serverConfig = sqliteTable("server_config", {
   updatedAt: text("updated_at")
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
-});
-
-export const createServerConfigSchema = createInsertSchema(serverConfig, {});
-
-export const dummy = sqliteTable("dummy", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => randomUUID()),
-  serverId: text("server_id").references(() => serverConfig.id),
 });

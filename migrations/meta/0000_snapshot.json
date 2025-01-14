@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "c9a065aa-2192-4408-8d81-c92d1e10f0d9",
+  "id": "0049a20b-22f5-4617-8646-35633a74487b",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "config": {
@@ -43,49 +43,11 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "dummy": {
-      "name": "dummy",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "server_id": {
-          "name": "server_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "dummy_server_id_server_config_id_fk": {
-          "name": "dummy_server_id_server_config_id_fk",
-          "tableFrom": "dummy",
-          "tableTo": "server_config",
-          "columnsFrom": [
-            "server_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
     "server_config": {
       "name": "server_config",
       "columns": {
-        "id": {
-          "name": "id",
+        "server_id": {
+          "name": "server_id",
           "type": "text",
           "primaryKey": true,
           "notNull": true,
@@ -151,14 +113,14 @@
           "name": "created_at",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "updated_at": {
           "name": "updated_at",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         }
       },

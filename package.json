@@ -37,6 +37,7 @@
   },
   "devDependencies": {
     "@fastify/static": "^8.0.4",
+    "@hookform/resolvers": "^3.10.0",
     "@iconify-icon/react": "^2.3.0",
     "@iconify/react": "^5.2.0",
     "@nextui-org/react": "^2.6.11",
@@ -79,6 +80,8 @@
     "prettier": "^3.4.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-hook-form": "^7.54.2",
+    "react-toastify": "^11.0.2",
     "superjson": "^2.2.2",
     "tailwind-merge": "^2.6.0",
     "tailwindcss": "^3.4.17",

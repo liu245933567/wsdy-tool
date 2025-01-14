@@ -39,8 +39,7 @@ export default defineConfig(({ command }) => {
     },
     plugins: [
       TanStackRouterVite({
-        routesDirectory: "app/routes",
-        // 输出 路由文件
+        routesDirectory: "app/routes", 
         generatedRouteTree: "app/routeTree.gen.ts",
       }),
       react(),

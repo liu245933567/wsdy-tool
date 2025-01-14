@@ -7,3 +7,4 @@ export const useIsElectron = () => {
 };
 
 export * from "./useAuth";
+export * from "./useTheme";

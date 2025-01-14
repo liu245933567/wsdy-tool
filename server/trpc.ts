@@ -4,7 +4,7 @@ import superjson from "superjson";
 import { ZodError } from "zod";
 import { DBInstance } from "@wdt/db/client";
 import { eq } from "@wdt/db";
-import { config } from "@wdt/db/schema";
+import { AppConfig } from "@wdt/db/schema";
 
 const getUser = (token: string) =>
   new Promise<{ id: string; name: string } | null>((resolve) => {
@@ -59,8 +59,8 @@ export const publicProcedure = t.procedure.use(timingMiddleware);
 export const protectedProcedure = t.procedure
   .use(timingMiddleware)
   .use(async ({ ctx, next }) => {
-    const currentServer = await ctx.db.query.config.findFirst({
-      where: eq(config.name, "currentServer"),
+    const currentServer = await ctx.db.query.AppConfig.findFirst({
+      where: eq(AppConfig.name, "currentServer"),
     });
     if (!currentServer) {
       throw new TRPCError({

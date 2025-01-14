@@ -1,6 +1,7 @@
 import { trpc } from "@/trpc";
-import { Button } from "@nextui-org/react";
 import { createLazyFileRoute } from "@tanstack/react-router";
+import { ServerConfigDrawer } from "./-components/server-config-drawer";
+import { EmptyPlaceholder, ErrorPlaceholder } from "@/components";
 
 export const Route = createLazyFileRoute("/setting/")({
   component: RouteComponent,
@@ -9,13 +10,35 @@ export const Route = createLazyFileRoute("/setting/")({
 function RouteComponent() {
   const serverConfigQuery = trpc.config.serverConfig.useQuery();
 
+  const renderServerList = () => {
+    if (serverConfigQuery.error) {
+      return <ErrorPlaceholder error={serverConfigQuery.error} />;
+    }
+
+    if (
+      !serverConfigQuery.data ||
+      serverConfigQuery.data.serverConfigList.length === 0
+    ) {
+      return <EmptyPlaceholder message="暂无数据" />;
+    }
+
+    return serverConfigQuery.data?.serverConfigList.map((server) => (
+      <div key={server.id}>{server.serverName}</div>
+    ));
+  };
+
   return (
     <div>
-      <div>
-        <Button onPress={() => serverConfigQuery.refetch()}>刷新</Button>
-      </div>
-      <div>{JSON.stringify(serverConfigQuery.data)}</div>
-      <div>{JSON.stringify(serverConfigQuery.error?.message)}</div>
+      <div>{renderServerList()}</div>
+
+      <ServerConfigDrawer
+        trigger="添加一个新的服务器"
+        buttonProps={{
+          color: "primary",
+          className: "w-full",
+        }}
+        onSuccess={() => {}}
+      />
     </div>
   );
 }

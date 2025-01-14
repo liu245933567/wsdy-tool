@@ -17,7 +17,7 @@ import { WdIcon } from "./social";
 
 import "@/routeTree.gen";
 
-import { useIsElectron } from "@/hooks";
+import { useIsElectron, useThemeNextUI } from "@/hooks";
 import { Link, useLocation } from "@tanstack/react-router";
 
 const navList = [
@@ -45,12 +45,12 @@ const navList = [
 
 interface BasicNavigationHeaderProps {
   theme: "light" | "dark";
-  setTheme: (theme: "light" | "dark") => void;
+  setThemeMode: (theme: "light" | "dark" | "system") => void;
 }
 
 export const BasicNavigationHeader = ({
   theme,
-  setTheme,
+  setThemeMode,
 }: BasicNavigationHeaderProps) => {
   const isElectron = useIsElectron();
 
@@ -96,7 +96,7 @@ export const BasicNavigationHeader = ({
             radius="full"
             variant="light"
             onPress={() => {
-              setTheme(theme === "light" ? "dark" : "light");
+              setThemeMode(theme === "light" ? "dark" : "light");
             }}
           >
             <Icon
