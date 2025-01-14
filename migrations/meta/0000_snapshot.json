@@ -1,15 +1,15 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "0049a20b-22f5-4617-8646-35633a74487b",
+  "id": "a3e64be4-d597-4b9a-89c1-db739c6fdcb2",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
-    "config": {
-      "name": "config",
+    "app_config": {
+      "name": "app_config",
       "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
+        "config_id": {
+          "name": "config_id",
+          "type": "text(36)",
           "primaryKey": true,
           "notNull": true,
           "autoincrement": false
@@ -30,8 +30,8 @@
         }
       },
       "indexes": {
-        "config_name_unique": {
-          "name": "config_name_unique",
+        "app_config_name_unique": {
+          "name": "app_config_name_unique",
           "columns": [
             "name"
           ],
@@ -43,12 +43,127 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "wdb_store_config": {
+      "name": "wdb_store_config",
+      "columns": {
+        "db_id": {
+          "name": "db_id",
+          "type": "text(36)",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "port": {
+          "name": "port",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "username": {
+          "name": "username",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "password": {
+          "name": "password",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sdk": {
+          "name": "sdk",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "adb": {
+          "name": "adb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ddb": {
+          "name": "ddb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ldb": {
+          "name": "ldb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "mdb": {
+          "name": "mdb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "gddb": {
+          "name": "gddb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "gsdb": {
+          "name": "gsdb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sdb": {
+          "name": "sdb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sldb": {
+          "name": "sldb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "tdb": {
+          "name": "tdb",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "dist": {
+          "name": "dist",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "server_config": {
       "name": "server_config",
       "columns": {
         "server_id": {
           "name": "server_id",
-          "type": "text",
+          "type": "text(36)",
           "primaryKey": true,
           "notNull": true,
           "autoincrement": false
@@ -67,37 +182,9 @@
           "notNull": true,
           "autoincrement": false
         },
-        "db_port": {
-          "name": "db_port",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "db_user": {
-          "name": "db_user",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "db_password": {
-          "name": "db_password",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "db_sdk": {
-          "name": "db_sdk",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "db_adb": {
-          "name": "db_adb",
-          "type": "text",
+        "db_id": {
+          "name": "db_id",
+          "type": "text(36)",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
@@ -106,21 +193,21 @@
           "name": "etc_dir",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "created_at": {
           "name": "created_at",
-          "type": "text",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
           "autoincrement": false
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "text",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
           "autoincrement": false
         }
       },
@@ -133,7 +220,21 @@
           "isUnique": true
         }
       },
-      "foreignKeys": {},
+      "foreignKeys": {
+        "server_config_db_id_wdb_store_config_db_id_fk": {
+          "name": "server_config_db_id_wdb_store_config_db_id_fk",
+          "tableFrom": "server_config",
+          "tableTo": "wdb_store_config",
+          "columnsFrom": [
+            "db_id"
+          ],
+          "columnsTo": [
+            "db_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}

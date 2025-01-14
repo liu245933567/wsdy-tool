@@ -19,10 +19,13 @@
     "paths": {
       "@/*": ["app/*"],
       "@wdt/schema": ["libs/schema/index.ts"],
+      "@wdt/wd-utils": ["libs/utils/index.ts"],
+      "@wdt/wd-service": ["libs/wdb/index.ts"],
+      "@wdt/wd-content": ["libs/wcontent/index.ts"],
       "@wdt/server": ["server/index.ts"],
       "@wdt/db": ["db/index.ts"],
       "@wdt/db/schema": ["db/schema.ts"],
-      "@wdt/db/client": ["db/client.ts"],
+      "@wdt/db/client": ["db/client.ts"]
     }
   },
   "include": ["app", "electron", "libs", "server", "db"],

@@ -15,16 +15,18 @@ import {
   useForm,
   useWatch,
 } from "react-hook-form";
-import { zodResolver } from '@hookform/resolvers/zod';
-import 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { WdServerConfigNextSchema } from "@wdt/schema";
 
 interface ServerConfigDrawerProps {
+  values?: WdServerConfigNextSchema;
   trigger: React.ReactNode;
   onSuccess?: () => void;
   buttonProps?: ButtonProps;
 }
 
 export function ServerConfigDrawer({
+  values,
   trigger,
   buttonProps,
   onSuccess,
@@ -37,12 +39,9 @@ export function ServerConfigDrawer({
     handleSubmit,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm<>({
-    values: {
-      serevrConfigList: storeSerevrConfigList,
-      currentSerevrConfigId: storeCurrentSerevrConfigId,
-    },
-    resolver: zodResolver(GlobalConfig),
+  } = useForm<WdServerConfigNextSchema>({
+    values,
+    resolver: zodResolver(WdServerConfigNextSchema),
   });
 
   const { mutateAsync: createServerConfig } =
@@ -60,7 +59,7 @@ export function ServerConfigDrawer({
       <Button onPress={onOpen} {...buttonProps}>
         {trigger}
       </Button>
-      <Drawer as="form" onSubmit={} isOpen={isOpen} onOpenChange={onOpenChange}>
+      <Drawer as="form" isOpen={isOpen} onOpenChange={onOpenChange}>
         <DrawerContent>
           {(onClose) => (
             <>
