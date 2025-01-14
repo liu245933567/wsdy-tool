@@ -19,6 +19,7 @@ export default defineConfig(({ command }) => {
     "@": path.join(__dirname, "app"),
     "@wdt/server": path.join(__dirname, "server"),
     "@wdt/schema": path.join(__dirname, "libs/schema"),
+    "@wdt/db": path.join(__dirname, "db"),
   };
 
   const serverConfig =

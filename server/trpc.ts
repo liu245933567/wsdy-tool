@@ -2,6 +2,9 @@ import type { CreateFastifyContextOptions } from "@trpc/server/adapters/fastify"
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { ZodError } from "zod";
+import { DBInstance } from "@wdt/db/client";
+import { eq } from "@wdt/db";
+import { config } from "@wdt/db/schema";
 
 const getUser = (token: string) =>
   new Promise<{ id: string; name: string } | null>((resolve) => {
@@ -14,39 +17,21 @@ const getUser = (token: string) =>
     }, 1000);
   });
 
-export const createTRPCContext = async ({
-  req,
-  res,
-}: CreateFastifyContextOptions) => {
-  const authToken = req.headers.authorization ?? null;
-
-  const user = await getUser(authToken ?? "");
-
-  return {
-    token: authToken,
-    req,
-    res,
-    session: {
-      user,
-    },
-  };
+type TRPCContext = {
+  db: DBInstance;
+  runMigrate: () => Promise<void>;
 };
 
-const t = initTRPC
-  .context<{
-    session: { user: { id: string; name: string } | null };
-  }>()
-  .create({
-    transformer: superjson,
-    errorFormatter: ({ shape, error }) => ({
-      ...shape,
-      data: {
-        ...shape.data,
-        zodError:
-          error.cause instanceof ZodError ? error.cause.flatten() : null,
-      },
-    }),
-  });
+const t = initTRPC.context<TRPCContext>().create({
+  transformer: superjson,
+  errorFormatter: ({ shape, error }) => ({
+    ...shape,
+    data: {
+      ...shape.data,
+      zodError: error.cause instanceof ZodError ? error.cause.flatten() : null,
+    },
+  }),
+});
 
 export const createCallerFactory = t.createCallerFactory;
 
@@ -73,14 +58,17 @@ export const publicProcedure = t.procedure.use(timingMiddleware);
 
 export const protectedProcedure = t.procedure
   .use(timingMiddleware)
-  .use(({ ctx, next }) => {
-    if (!ctx.session.user) {
-      throw new TRPCError({ code: "UNAUTHORIZED" });
+  .use(async ({ ctx, next }) => {
+    const currentServer = await ctx.db.query.config.findFirst({
+      where: eq(config.name, "currentServer"),
+    });
+    if (!currentServer) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "未设置当前服务器",
+      });
     }
     return next({
-      ctx: {
-        // infers the `session` as non-nullable
-        session: { ...ctx.session, user: ctx.session.user },
-      },
+      ctx,
     });
   });

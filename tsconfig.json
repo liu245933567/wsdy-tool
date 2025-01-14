@@ -19,7 +19,10 @@
     "paths": {
       "@/*": ["app/*"],
       "@wdt/schema": ["libs/schema/index.ts"],
-      "@wdt/server": ["server/index.ts"]
+      "@wdt/server": ["server/index.ts"],
+      "@wdt/db": ["db/index.ts"],
+      "@wdt/db/schema": ["db/schema.ts"],
+      "@wdt/db/client": ["db/client.ts"],
     }
   },
   "include": ["app", "electron", "libs", "server", "db"],

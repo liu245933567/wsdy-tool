@@ -4,5 +4,5 @@ export default {
   schema: "./db/schema.ts",
   out: "./migrations",
   dialect: "sqlite",
-  dbCredentials: { url: "./wdt-sqlite.db" },
+  dbCredentials: { url: "./data/wdt.sqlite",  },
 } satisfies Config;

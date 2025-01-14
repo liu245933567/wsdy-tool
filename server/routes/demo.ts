@@ -13,7 +13,13 @@ export const demoRouter = {
     .input(z.object({ name: z.string() }))
     .mutation(({ ctx, input }) => {
       return {
-        user: ctx.session.user,
+        user: {
+          id: "1",
+          phone: "17866615243",
+          name: "山有扶苏",
+          avatar:
+            "https://i0.hdslb.com/bfs/face/a5e0bf820f21f85639ab5b8cffe9deae89240b65.jpg@240w_240h_1c_1s_!web-avatar-nav.avif",
+        },
         input,
       };
     }),

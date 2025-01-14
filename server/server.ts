@@ -2,16 +2,34 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "url";
 import fastifyStatic from "@fastify/static";
-import { fastifyTRPCPlugin } from "@trpc/server/adapters/fastify";
+import {
+  type CreateFastifyContextOptions,
+  fastifyTRPCPlugin,
+} from "@trpc/server/adapters/fastify";
 import fastify from "fastify";
+import { createDb } from "@wdt/db/client";
 
-import { appRouter, createTRPCContext } from "./";
+import { appRouter } from "./";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const { db, runMigrate } = createDb(
+  path.resolve(__dirname, "../data/wdt.sqlite"),
+  path.resolve(__dirname, "../migrations")
+);
+
+const createTRPCContext = async ({ req, res }: CreateFastifyContextOptions) => {
+  return {
+    req,
+    res,
+    db,
+    runMigrate,
+  };
+};
+
 const getStaticPath = () => {
-  const staticPath = path.resolve(__dirname, "./static");
+  const staticPath = path.resolve(__dirname, "../dist");
 
   // 判断该文件夹是否存在, 如果不存在就新建一个，并且初始化一个 index.html
   if (!fs.existsSync(staticPath)) {
@@ -85,3 +103,11 @@ export function createServer(opts: ServerOptions) {
 
   return { server, start, stop };
 }
+
+const server = createServer({
+  dev: process.env.NODE_ENV === "development",
+  port: 3001,
+  prefix: "/trpc",
+});
+
+void server.start();
