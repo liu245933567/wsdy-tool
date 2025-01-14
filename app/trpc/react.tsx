@@ -1,7 +1,7 @@
 "use client";
 
 import type { QueryClient } from "@tanstack/react-query";
-import type { AppRouter } from "@wdt/api-client";
+import type { AppRouter } from "@wdt/server";
 import { isElectron } from "@/utils";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { httpBatchLink } from "@trpc/client";

@@ -22,6 +22,6 @@
       "@wdt/server": ["server/index.ts"]
     }
   },
-  "include": ["app", "electron", "libs", "server"],
+  "include": ["app", "electron", "libs", "server", "db"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

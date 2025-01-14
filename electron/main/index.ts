@@ -71,9 +71,9 @@ async function createWindow() {
     // #298
     win.loadURL(VITE_DEV_SERVER_URL);
     // Open devTool if the app is not packaged
-    win.webContents.openDevTools({
-      mode: "detach",
-    });
+    // win.webContents.openDevTools({
+    //   mode: "detach",
+    // });
   } else {
     win.loadFile(indexHtml);
   }
