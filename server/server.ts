@@ -1,0 +1,87 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "url";
+import fastifyStatic from "@fastify/static";
+import { fastifyTRPCPlugin } from "@trpc/server/adapters/fastify";
+import fastify from "fastify";
+
+import { appRouter, createTRPCContext } from "./";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const getStaticPath = () => {
+  const staticPath = path.resolve(__dirname, "./static");
+
+  // 判断该文件夹是否存在, 如果不存在就新建一个，并且初始化一个 index.html
+  if (!fs.existsSync(staticPath)) {
+    fs.mkdirSync(staticPath, { recursive: true });
+    fs.writeFileSync(
+      path.join(staticPath, "index.html"),
+      `<!DOCTYPE html>
+        <html>
+          <head>
+            <meta charset="UTF-8" />
+            <title>Hello World!</title>
+          </head>
+          <body>
+            <h1>山有扶苏</h1>
+          </body>
+        </html>`
+    );
+  }
+
+  return staticPath;
+};
+
+export interface ServerOptions {
+  dev?: boolean;
+  port?: number;
+  prefix?: string;
+}
+
+export function createServer(opts: ServerOptions) {
+  const dev = opts.dev ?? true;
+  const port = opts.port ?? 3000;
+  const prefix = opts.prefix ?? "/trpc";
+  const server = fastify({
+    logger: !dev
+      ? {}
+      : {
+          transport: {
+            target: "pino-pretty",
+          },
+        },
+  });
+
+  void server.register(fastifyStatic, {
+    root: getStaticPath(),
+    serve: true,
+    prefix: "/",
+  });
+
+  void server.register(fastifyTRPCPlugin, {
+    prefix,
+    trpcOptions: { router: appRouter, createContext: createTRPCContext },
+  });
+
+  server.setNotFoundHandler((_, reply) => {
+    return reply.sendFile("index.html");
+  });
+
+  const stop = async () => {
+    await server.close();
+  };
+
+  const start = async () => {
+    try {
+      await server.listen({ port });
+      console.log(`Server is listening on port ${port}`);
+    } catch (err) {
+      server.log.error(err);
+      process.exit(1);
+    }
+  };
+
+  return { server, start, stop };
+}

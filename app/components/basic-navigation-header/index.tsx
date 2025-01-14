@@ -1,0 +1,165 @@
+"use client";
+
+import React from "react";
+import { Icon } from "@iconify/react";
+import {
+  Button,
+  Navbar,
+  NavbarBrand,
+  NavbarContent,
+  NavbarItem,
+  NavbarMenu,
+  NavbarMenuItem,
+  NavbarMenuToggle,
+} from "@nextui-org/react";
+
+import { WdIcon } from "./social";
+
+import "@/routeTree.gen";
+
+import { useIsElectron } from "@/hooks";
+import { Link, useLocation } from "@tanstack/react-router";
+
+const navList = [
+  {
+    href: "/dashboard/roles",
+    label: "管理面板",
+  },
+  {
+    href: "/etc",
+    label: "ETC 修改",
+  },
+  {
+    href: "/tool",
+    label: "小工具",
+  },
+  {
+    href: "/about",
+    label: "关于",
+  },
+  {
+    href: "/comment",
+    label: "评论区",
+  },
+] as const;
+
+interface BasicNavigationHeaderProps {
+  theme: "light" | "dark";
+  setTheme: (theme: "light" | "dark") => void;
+}
+
+export const BasicNavigationHeader = ({
+  theme,
+  setTheme,
+}: BasicNavigationHeaderProps) => {
+  const isElectron = useIsElectron();
+
+  const location = useLocation();
+
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+
+  return (
+    <Navbar
+      isBordered
+      className="title-bar"
+      isMenuOpen={isMenuOpen}
+      onMenuOpenChange={setIsMenuOpen}
+    >
+      <NavbarBrand>
+        <NavbarMenuToggle className="mr-2 h-6 sm:hidden" />
+        <Link to="/" className="flex">
+          <WdIcon size={22} />
+          <p className="ml-1 font-bold text-inherit">WDB管理工具</p>
+        </Link>
+      </NavbarBrand>
+      <NavbarContent
+        className="bg-content2 dark:bg-content1 ml-4 hidden h-12 w-full max-w-fit gap-4 rounded-full px-4 sm:flex"
+        justify="start"
+      >
+        {navList.map(({ href, label }) => {
+          return (
+            <NavbarItem key={href} isActive={location.href === href}>
+              <Link className="flex gap-2 text-inherit" to={href}>
+                {label}
+              </Link>
+            </NavbarItem>
+          );
+        })}
+      </NavbarContent>
+      <NavbarContent
+        className="lg:bg-content2 lg:dark:bg-content1 ml-auto flex h-12 max-w-fit items-center gap-0 rounded-full p-0 lg:px-1"
+        justify="end"
+      >
+        <NavbarItem className="hidden sm:flex">
+          <Button
+            isIconOnly
+            radius="full"
+            variant="light"
+            onPress={() => {
+              setTheme(theme === "light" ? "dark" : "light");
+            }}
+          >
+            <Icon
+              className="text-default-500"
+              icon={theme === "dark" ? "solar:sun-linear" : "solar:moon-linear"}
+              width={24}
+            />
+          </Button>
+        </NavbarItem>
+        <NavbarItem className="flex">
+          <Button
+            isIconOnly
+            radius="full"
+            variant="light"
+            as={Link}
+            to="/setting"
+          >
+            <Icon
+              className="text-default-500"
+              icon="solar:settings-linear"
+              width={24}
+            />
+          </Button>
+        </NavbarItem>
+        <NavbarItem className={isElectron ? "flex" : "hidden"}>
+          <Button
+            isIconOnly
+            radius="full"
+            variant="light"
+            onPress={() => {
+              window.close();
+            }}
+          >
+            <Icon
+              className="text-default-500"
+              icon="tdesign:poweroff"
+              width={24}
+            />
+          </Button>
+        </NavbarItem>
+      </NavbarContent>
+
+      <NavbarMenu>
+        {navList.map(({ href, label }) => {
+          const isActive = location.href === href;
+
+          return (
+            <NavbarMenuItem key={href} isActive={isActive}>
+              <Link
+                className="w-full"
+                aria-current={isActive ? "page" : undefined}
+                color={isActive ? "primary" : "foreground"}
+                to={href}
+                onClick={() => {
+                  setIsMenuOpen(false);
+                }}
+              >
+                {label}
+              </Link>
+            </NavbarMenuItem>
+          );
+        })}
+      </NavbarMenu>
+    </Navbar>
+  );
+};
