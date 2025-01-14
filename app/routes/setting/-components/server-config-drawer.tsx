@@ -1,4 +1,4 @@
-import { trpc } from "@/trpc";
+import { trpc, trpcQueryUtils } from "@/trpc";
 import {
   Button,
   ButtonProps,
@@ -7,16 +7,19 @@ import {
   DrawerContent,
   DrawerFooter,
   DrawerHeader,
+  Input,
   useDisclosure,
 } from "@nextui-org/react";
-import {
-  SubmitHandler,
-  useFieldArray,
-  useForm,
-  useWatch,
-} from "react-hook-form";
+import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { WdServerConfigNextSchema } from "@wdt/schema";
+import {
+  CtrlInputHidden,
+  CtrlInputPassword,
+  registerInputNumberProps,
+  registerInputProps,
+} from "@/components/form";
+import { toast } from "react-toastify";
 
 interface ServerConfigDrawerProps {
   values?: WdServerConfigNextSchema;
@@ -31,35 +34,58 @@ export function ServerConfigDrawer({
   buttonProps,
   onSuccess,
 }: ServerConfigDrawerProps) {
-  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const { isOpen, onOpen, onClose, onOpenChange } = useDisclosure();
 
   const {
-    register,
     control,
     handleSubmit,
-    setValue,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<WdServerConfigNextSchema>({
+    defaultValues: {
+      serverName: "山有扶苏的服务",
+      serverHost: "127.0.0.1",
+      dbPort: 3306,
+      dbUsername: "root",
+      dbPassword: "",
+      dbSdk: "xytdyz",
+      dbAdb: "release_adb",
+    },
     values,
     resolver: zodResolver(WdServerConfigNextSchema),
   });
 
-  const { mutateAsync: createServerConfig } =
-    trpc.config.createServerConfig.useMutation({
-      onError: (error) => {
-        console.error(error);
-      },
-      onSuccess: () => {
-        onSuccess?.();
-      },
-    });
+  const fn = values
+    ? trpc.config.updateServerConfig
+    : trpc.config.createServerConfig;
+
+  const { mutateAsync: createServerConfig } = fn.useMutation({
+    onError: (error) => {
+      toast.error(error.message || "添加服务器失败");
+    },
+    onSuccess: () => {
+      onClose();
+      trpcQueryUtils.config.serverConfig.invalidate();
+      reset();
+      onSuccess?.();
+    },
+  });
+
+  const onSubmit: SubmitHandler<WdServerConfigNextSchema> = async (data) => {
+    await createServerConfig(data);
+  };
 
   return (
     <>
       <Button onPress={onOpen} {...buttonProps}>
         {trigger}
       </Button>
-      <Drawer as="form" isOpen={isOpen} onOpenChange={onOpenChange}>
+      <Drawer
+        as="form"
+        isOpen={isOpen}
+        onSubmit={handleSubmit(onSubmit)}
+        onOpenChange={onOpenChange}
+      >
         <DrawerContent>
           {(onClose) => (
             <>
@@ -67,67 +93,105 @@ export function ServerConfigDrawer({
                 添加新服务器
               </DrawerHeader>
               <DrawerBody>
-                <p>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                  Nullam pulvinar risus non risus hendrerit venenatis.
-                  Pellentesque sit amet hendrerit risus, sed porttitor quam.
-                </p>
-                <p>
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-                  Nullam pulvinar risus non risus hendrerit venenatis.
-                  Pellentesque sit amet hendrerit risus, sed porttitor quam.
-                </p>
-                <p>
-                  Magna exercitation reprehenderit magna aute tempor cupidatat
-                  consequat elit dolor adipisicing. Mollit dolor eiusmod sunt ex
-                  incididunt cillum quis. Velit duis sit officia eiusmod Lorem
-                  aliqua enim laboris do dolor eiusmod. Et mollit incididunt
-                  nisi consectetur esse laborum eiusmod pariatur proident Lorem
-                  eiusmod et. Culpa deserunt nostrud ad veniam.
-                </p>
+                <div className="grid grid-cols-2 gap-4">
+                  <CtrlInputHidden name="serverId" control={control} />
+                  <Controller
+                    name="serverName"
+                    control={control}
+                    render={(rendProps) => {
+                      return (
+                        <Input
+                          size="sm"
+                          label="服务器名称"
+                          placeholder="请输入4~8个字符"
+                          {...registerInputProps(rendProps)}
+                        />
+                      );
+                    }}
+                  />
+                  <Controller
+                    name="serverHost"
+                    control={control}
+                    render={(rendProps) => {
+                      return (
+                        <Input
+                          label="服务器地址"
+                          isInvalid={!!errors?.serverHost}
+                          {...registerInputProps(rendProps)}
+                        />
+                      );
+                    }}
+                  />
+                  <Controller
+                    name="dbPort"
+                    control={control}
+                    render={(rendProps) => {
+                      return (
+                        <Input
+                          label="数据库端口"
+                          placeholder="1 ~ 65535"
+                          isInvalid={!!errors?.dbPort}
+                          {...registerInputNumberProps(rendProps)}
+                        />
+                      );
+                    }}
+                  />
+                  <Controller
+                    name="dbUsername"
+                    control={control}
+                    render={(rendProps) => {
+                      return (
+                        <Input
+                          label="数据库用户名"
+                          isInvalid={!!errors?.dbUsername}
+                          {...registerInputProps(rendProps)}
+                        />
+                      );
+                    }}
+                  />
+                  <CtrlInputPassword
+                    name="dbPassword"
+                    label="数据库密码"
+                    control={control}
+                  />
+                  <Controller
+                    name="dbSdk"
+                    control={control}
+                    render={(rendProps) => {
+                      return (
+                        <Input
+                          label="数据 SDK 库"
+                          isInvalid={!!errors?.dbSdk}
+                          {...registerInputProps(rendProps)}
+                        />
+                      );
+                    }}
+                  />
+                  <Controller
+                    name="dbAdb"
+                    control={control}
+                    render={(rendProps) => {
+                      return (
+                        <Input
+                          label="数据 ADB 库"
+                          placeholder="release_adb"
+                          isInvalid={!!errors?.dbAdb}
+                          {...registerInputProps(rendProps)}
+                        />
+                      );
+                    }}
+                  />
+                </div>
               </DrawerBody>
               <DrawerFooter>
                 <Button color="danger" variant="light" onPress={onClose}>
                   关闭
                 </Button>
-                <Button color="primary" onPress={onClose}>
+                <Button color="primary" type="submit" isLoading={isSubmitting}>
                   确定
                 </Button>
               </DrawerFooter>
             </>
-            // <Form>
-            //   <DrawerHeader className="flex flex-col gap-1">
-            //     添加新服务器
-            //   </DrawerHeader>
-            //   <DrawerBody>
-            //     <p>
-            //       Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-            //       Nullam pulvinar risus non risus hendrerit venenatis.
-            //       Pellentesque sit amet hendrerit risus, sed porttitor quam.
-            //     </p>
-            //     <p>
-            //       Lorem ipsum dolor sit amet, consectetur adipiscing elit.
-            //       Nullam pulvinar risus non risus hendrerit venenatis.
-            //       Pellentesque sit amet hendrerit risus, sed porttitor quam.
-            //     </p>
-            //     <p>
-            //       Magna exercitation reprehenderit magna aute tempor cupidatat
-            //       consequat elit dolor adipisicing. Mollit dolor eiusmod sunt ex
-            //       incididunt cillum quis. Velit duis sit officia eiusmod Lorem
-            //       aliqua enim laboris do dolor eiusmod. Et mollit incididunt
-            //       nisi consectetur esse laborum eiusmod pariatur proident Lorem
-            //       eiusmod et. Culpa deserunt nostrud ad veniam.
-            //     </p>
-            //   </DrawerBody>
-            //   <DrawerFooter>
-            //     <Button color="danger" variant="light" onPress={onClose}>
-            //       关闭
-            //     </Button>
-            //     <Button color="primary" onPress={onClose}>
-            //       确定
-            //     </Button>
-            //   </DrawerFooter>
-            // </Form>
           )}
         </DrawerContent>
       </Drawer>

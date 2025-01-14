@@ -93,6 +93,7 @@ export function createServer(opts: ServerOptions) {
 
   const start = async () => {
     try {
+      await runMigrate();
       await server.listen({ port });
       console.log(`Server is listening on port ${port}`);
     } catch (err) {

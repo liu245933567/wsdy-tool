@@ -1,11 +1,10 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * 服务器配置
  */
 export const WdServerConfigNextSchema = z.object({
-  // 不能为空字符串
-  serverId: z.string(),
+  serverId: z.string().optional(),
   /** 连接名称 */
   serverName: z.string().min(4),
   /** 服务器地址 */
@@ -71,16 +70,16 @@ export const WdServerConfigSchema = z.object({
 export type WdServerConfigSchema = z.infer<typeof WdServerConfigSchema>;
 
 export const DatabaseTagSchema = z.enum([
-  'sdk',
-  'adb',
-  'ddb',
-  'ldb',
-  'mdb',
-  'gddb',
-  'gsdb',
-  'sdb',
-  'sldb',
-  'tdb',
+  "sdk",
+  "adb",
+  "ddb",
+  "ldb",
+  "mdb",
+  "gddb",
+  "gsdb",
+  "sdb",
+  "sldb",
+  "tdb",
 ]);
 
 export type DatabaseTagSchema = z.infer<typeof DatabaseTagSchema>;
