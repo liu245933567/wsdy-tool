@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      better-sqlite3:
+        specifier: ^11.7.2
+        version: 11.7.2
       electron-updater:
         specifier: ^6.3.9
         version: 6.3.9
@@ -93,9 +96,6 @@ importers:
       axios:
         specifier: ^1.7.9
         version: 1.7.9
-      better-sqlite3:
-        specifier: ^11.7.2
-        version: 11.7.2
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -141,6 +141,9 @@ importers:
       lodash-es:
         specifier: ^4.17.21
         version: 4.17.21
+      magic-string:
+        specifier: ^0.30.17
+        version: 0.30.17
       pino-pretty:
         specifier: ^13.0.0
         version: 13.0.0

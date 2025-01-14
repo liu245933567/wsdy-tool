@@ -4,13 +4,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { app, BrowserWindow, ipcMain, shell } from "electron";
 import { createIPCHandler } from "trpc-electron/main";
-
+import { createDb } from "@wdt/db/client";
 import { appRouter } from "@wdt/server";
 
 import { update } from "./update";
 
 const require = createRequire(import.meta.url);
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // The built directory structure
 //
@@ -27,6 +28,14 @@ process.env.APP_ROOT = path.join(__dirname, "../..");
 export const MAIN_DIST = path.join(process.env.APP_ROOT, "dist-electron");
 export const RENDERER_DIST = path.join(process.env.APP_ROOT, "dist");
 export const VITE_DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL;
+
+export const DB_PATH = VITE_DEV_SERVER_URL
+  ? path.join(process.env.APP_ROOT, "data/wdt.sqlite")
+  : path.join(app.getPath("userData"), "wdt.sqlite");
+
+export const DB_MIGRATE_PATH = path.join(process.env.APP_ROOT, "migrations");
+
+const { db, runMigrate } = createDb(DB_PATH, DB_MIGRATE_PATH);
 
 process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL
   ? path.join(process.env.APP_ROOT, "public")
@@ -94,7 +103,8 @@ async function createWindow() {
     windows: [win],
     async createContext(opts) {
       return {
-        session: { user: { id: "1", name: "admin" } },
+        db,
+        runMigrate,
       };
     },
   });
@@ -103,7 +113,10 @@ async function createWindow() {
   update(win);
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(async () => {
+  await runMigrate();
+  createWindow();
+});
 
 app.on("window-all-closed", () => {
   win = null;

@@ -16,6 +16,7 @@
     "preview": "vite preview",
     "pretest": "vite build --mode=test",
     "test": "vitest run",
+    "rebuild:electron": "electron-rebuild -f -w better-sqlite3",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio"
@@ -31,6 +32,7 @@
   },
   "packageManager": "pnpm@9.14.2",
   "dependencies": {
+    "better-sqlite3": "^11.7.2",
     "electron-updater": "^6.3.9",
     "knex": "^3.1.0",
     "mysql2": "^3.12.0"
@@ -61,7 +63,6 @@
     "ahooks": "^3.8.4",
     "autoprefixer": "^10.4.20",
     "axios": "^1.7.9",
-    "better-sqlite3": "^11.7.2",
     "clsx": "^2.1.1",
     "cross-env": "^7.0.3",
     "dayjs": "^1.11.13",
@@ -77,6 +78,7 @@
     "iconv-lite": "^0.6.3",
     "immer": "^10.1.1",
     "lodash-es": "^4.17.21",
+    "magic-string": "^0.30.17",
     "pino-pretty": "^13.0.0",
     "prettier": "^3.4.2",
     "react": "^19.0.0",

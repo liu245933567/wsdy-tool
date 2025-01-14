@@ -1,4 +1,3 @@
-import type { CreateFastifyContextOptions } from "@trpc/server/adapters/fastify";
 import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { ZodError } from "zod";
