@@ -1,4 +1,4 @@
-import { createLazyFileRoute, Link } from "@tanstack/react-router";
+import { createLazyFileRoute } from "@tanstack/react-router";
 
 export const Route = createLazyFileRoute("/dashboard/")({
   component: RouteComponent,
@@ -7,9 +7,7 @@ export const Route = createLazyFileRoute("/dashboard/")({
 function RouteComponent() {
   return (
     <div>
-      <div>
-        <Link to="/dashboard/roles">roles</Link>
-      </div>
+      <div>首页</div>
     </div>
   );
 }

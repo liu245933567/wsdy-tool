@@ -19,18 +19,40 @@ import { WdIcon } from "./social";
 import "@/routeTree.gen";
 
 import { useIsElectron } from "@/hooks";
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useRouter } from "@tanstack/react-router";
 import { ElectronCloseButton, ElectronMinimizeButton } from "./close-button";
+
+const NavButtons = () => {
+  const isElectron = useIsElectron();
+
+  const { history } = useRouter();
+
+  if (!isElectron) return null;
+
+  return (
+    <div className="fixed top-3 left-4 flex items-center gap-2">
+      <Button
+        isIconOnly
+        isDisabled={!history.canGoBack()}
+        radius="full"
+        variant="light"
+        onPress={() => history.back()}
+      >
+        <Icon icon="solar:arrow-left-linear" width={22} />
+      </Button>
+    </div>
+  );
+};
 
 const navList = [
   {
     href: "/dashboard",
     label: "管理面板",
   },
-  {
-    href: "/etc",
-    label: "ETC 修改",
-  },
+  // {
+  //   href: "/etc",
+  //   label: "ETC 修改",
+  // },
   {
     href: "/tool",
     label: "小工具",
@@ -39,10 +61,10 @@ const navList = [
     href: "/about",
     label: "关于",
   },
-  {
-    href: "/comment",
-    label: "评论区",
-  },
+  // {
+  //   href: "/comment",
+  //   label: "评论区",
+  // },
 ] as const;
 
 interface BasicNavigationHeaderProps {
@@ -68,11 +90,13 @@ export const BasicNavigationHeader = ({
       onMenuOpenChange={setIsMenuOpen}
     >
       <NavbarBrand>
+        <NavButtons />
         <NavbarMenuToggle className="mr-2 h-6 sm:hidden" />
         <Link to="/" className="flex">
           <WdIcon size={22} />
-          <p className="ml-1 font-bold text-inherit">山有扶苏 WDT</p>
+          <p className="ml-1 font-bold text-inherit">WDT</p>
         </Link>
+        <div id="out-nav"></div>
       </NavbarBrand>
       <NavbarContent
         className="bg-content2 dark:bg-content1 ml-4 hidden h-12 w-full max-w-fit gap-4 rounded-full px-4 sm:flex"

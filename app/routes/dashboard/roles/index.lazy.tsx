@@ -1,9 +1,521 @@
-import { createLazyFileRoute } from '@tanstack/react-router'
+"use client";
 
-export const Route = createLazyFileRoute('/dashboard/roles/')({
+import { trpc } from "@/trpc";
+import { createLazyFileRoute, Link } from "@tanstack/react-router";
+
+// import { dummyClient } from '@/client';
+import { EmptyIcon } from "@/components";
+import { RoleInfo, RoleInfoSkeleton } from "@/components/role-info";
+import { Icon } from "@iconify/react";
+import {
+  Button,
+  Card,
+  CardBody,
+  Dropdown,
+  DropdownItem,
+  DropdownMenu,
+  DropdownTrigger,
+  Input,
+  Pagination,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Radio,
+  RadioGroup,
+} from "@nextui-org/react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  ColumnDef,
+  ColumnFiltersState,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  SortingState,
+  useReactTable,
+} from "@tanstack/react-table";
+import { RoleInfoSimpleSchema } from "@wdt/schema";
+import { produce } from "immer";
+import { debounce } from "lodash-es";
+import React, { useMemo, useRef, useState } from "react";
+import { toast } from "react-toastify";
+import { useIsClient } from "usehooks-ts";
+
+export const Route = createLazyFileRoute("/dashboard/roles/")({
   component: RouteComponent,
-})
+});
 
 function RouteComponent() {
-  return <div>Hello "/dashboard/roles/"!</div>
+  const allRolesQuery = trpc.roles.allRoles.useQuery(undefined, {
+    staleTime: 1000 * 60 * 60 * 24,
+    gcTime: 1000 * 60 * 60 * 24,
+  });
+
+  const isClient = useIsClient();
+
+  const onLineNumber = React.useMemo(() => {
+    return (
+      allRolesQuery.data?.roleList?.filter((item) => item.status === 1)
+        .length || 0
+    );
+  }, [allRolesQuery.data]);
+
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [sorting, setSorting] = useState<SortingState>([
+    { id: "level", desc: true },
+  ]);
+
+  const columns = useMemo<ColumnDef<RoleInfoSimpleSchema>[]>(() => {
+    return [
+      {
+        accessorFn: (row) => `${row.account} ${row.roleName}`,
+        id: "accountstring",
+      },
+      {
+        accessorFn: (row) => `${row.gender}`,
+        id: "gender",
+      },
+      {
+        accessorKey: "level",
+      },
+      {
+        accessorFn: (row) => `${row.clazz}`,
+        id: "clazz",
+      },
+      {
+        accessorFn: (row) => `${row.status}`,
+        id: "status",
+      },
+      {
+        accessorKey: "ability",
+      },
+    ];
+  }, []);
+
+  const dataSource = useMemo(() => {
+    return allRolesQuery.data?.roleList || [];
+  }, [allRolesQuery.data]);
+
+  const table = useReactTable<RoleInfoSimpleSchema>({
+    data: dataSource,
+    columns,
+    initialState: {
+      pagination: { pageSize: 30 },
+    },
+    state: {
+      columnFilters,
+      sorting,
+    },
+    onColumnFiltersChange: setColumnFilters,
+    onSortingChange: setSorting,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+  });
+
+  const { mutate: kickoffMutate } = trpc.dummy.kickoff.useMutation({
+    onSuccess: (data) => {
+      toast.success(data.message);
+    },
+    onError(error) {
+      toast.error(error.message);
+    },
+  });
+
+  const changeColumnFilters = (
+    id: string,
+    value: string | number | undefined,
+  ) => {
+    setColumnFilters(
+      produce((draft) => {
+        const index = columnFilters.findIndex((c) => c.id === id);
+
+        if (value === undefined) {
+          if (index !== -1) {
+            draft.splice(index, 1);
+          }
+          return;
+        }
+
+        if (index === -1) {
+          draft.push({
+            id,
+            value,
+          });
+        } else {
+          if (draft[index]) {
+            draft[index].value = value;
+          }
+        }
+      }),
+    );
+  };
+
+  const debouncedSearch = useRef(
+    debounce((query: string) => {
+      changeColumnFilters("accountstring", query);
+    }, 1000),
+  );
+
+  const renderHeader = () => {
+    return (
+      <div className="flex w-full gap-2">
+        <Input
+          size="sm"
+          placeholder="匹配账号或角色名"
+          endContent={<Icon icon="ion:search-outline" width={18} />}
+          onValueChange={(val) => {
+            debouncedSearch.current(val);
+          }}
+        />
+        <div>
+          <Popover placement="bottom">
+            <PopoverTrigger>
+              <Button
+                className="bg-default-100 text-default-800"
+                size="sm"
+                startContent={
+                  <Icon
+                    className="text-default-400"
+                    icon="solar:tuning-2-linear"
+                    width={16}
+                  />
+                }
+              >
+                筛选
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-80">
+              <div className="flex w-full flex-col gap-6 px-2 py-4">
+                <RadioGroup
+                  size="sm"
+                  orientation="horizontal"
+                  label="在线状态"
+                  value={(() => {
+                    const item = columnFilters.find((c) => c.id === "status");
+                    return item ? (item.value as string) : "all";
+                  })()}
+                  onValueChange={(v) => {
+                    changeColumnFilters("status", v === "all" ? undefined : v);
+                  }}
+                >
+                  <Radio value="all">所有</Radio>
+                  <Radio value="0">离线</Radio>
+                  <Radio value="1">在线</Radio>
+                </RadioGroup>
+                <RadioGroup
+                  size="sm"
+                  orientation="horizontal"
+                  label="性别"
+                  value={(() => {
+                    const item = columnFilters.find((c) => c.id === "gender");
+                    return item ? (item.value as string) : "all";
+                  })()}
+                  onValueChange={(v) => {
+                    changeColumnFilters("gender", v === "all" ? undefined : v);
+                  }}
+                >
+                  <Radio value="all">所有</Radio>
+                  <Radio value="1">男</Radio>
+                  <Radio value="2">女</Radio>
+                </RadioGroup>
+                <RadioGroup
+                  size="sm"
+                  orientation="horizontal"
+                  label="门派"
+                  value={(() => {
+                    const item = columnFilters.find((c) => c.id === "clazz");
+                    return item ? (item.value as string) : "all";
+                  })()}
+                  onValueChange={(v) => {
+                    changeColumnFilters("clazz", v === "all" ? undefined : v);
+                  }}
+                >
+                  <Radio value="all">所有</Radio>
+                  <Radio value="1">金</Radio>
+                  <Radio value="2">木</Radio>
+                  <Radio value="3">水</Radio>
+                  <Radio value="4">火</Radio>
+                  <Radio value="5">土</Radio>
+                </RadioGroup>
+              </div>
+            </PopoverContent>
+          </Popover>
+        </div>
+        <div>
+          <Dropdown>
+            <DropdownTrigger>
+              <Button
+                className="bg-default-100 text-default-800"
+                size="sm"
+                startContent={
+                  <Icon
+                    className="text-default-400"
+                    icon="solar:sort-linear"
+                    width={16}
+                  />
+                }
+              >
+                排序
+              </Button>
+            </DropdownTrigger>
+            <DropdownMenu
+              aria-label="Sort"
+              selectionMode="single"
+              selectedKeys={sorting.map(
+                (s) => `${s.id}-${s.desc ? "desc" : "asc"}`,
+              )}
+              items={[
+                {
+                  id: "level",
+                  key: "level-desc",
+                  desc: true,
+                  name: "等级(从高到低)",
+                },
+                {
+                  id: "level",
+                  key: "level-asc",
+                  desc: false,
+                  name: "等级(低到高)",
+                },
+                {
+                  id: "ability",
+                  key: "ability-desc",
+                  desc: true,
+                  name: "道行(从高到低)",
+                },
+                {
+                  id: "ability",
+                  key: "ability-asc",
+                  desc: false,
+                  name: "道行(低到高)",
+                },
+              ]}
+            >
+              {(item) => (
+                <DropdownItem
+                  key={item.key}
+                  onPress={() => {
+                    table.setSorting([
+                      {
+                        ...item,
+                      },
+                    ]);
+                  }}
+                >
+                  {item.name}
+                </DropdownItem>
+              )}
+            </DropdownMenu>
+          </Dropdown>
+        </div>
+
+        <div>
+          <Button
+            color="primary"
+            size="sm"
+            onPress={() => {
+              allRolesQuery.refetch();
+            }}
+          >
+            <Icon icon="material-symbols:refresh" width={16} />
+            刷新
+          </Button>
+        </div>
+      </div>
+    );
+  };
+
+  const renderContent = () => {
+    if (allRolesQuery.error) {
+      return (
+        <div className="flex h-64 items-center justify-center">
+          <Icon icon="ic:baseline-error-outline" width={24} />
+          <div className="text-error-500 ml-2 text-sm">
+            {allRolesQuery.error.message || "查询角色失败了~"}
+          </div>
+        </div>
+      );
+    }
+
+    if (allRolesQuery.isPending || allRolesQuery.isFetching || !isClient) {
+      return (
+        <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+          {Array.from({ length: 20 }).map((_, index) => (
+            <Card key={index}>
+              <CardBody className="py-2">
+                <RoleInfoSkeleton />
+              </CardBody>
+            </Card>
+          ))}
+        </div>
+      );
+    }
+
+    const list = table.getRowModel().rows.map((item) => item.original);
+
+    if (list.length === 0) {
+      return (
+        <div className="mx-auto flex flex-col items-center gap-2 py-8">
+          <EmptyIcon size={48} />
+          <div className="text-default-600 text-sm">没有匹配到相应的数据</div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4  2xl:grid-cols-5">
+        {list.map((roleItem) => {
+          const { gid } = roleItem;
+          return (
+            <Card key={roleItem.gid}>
+              <CardBody className="py-2 pr-1">
+                <div className="flex items-center gap-1">
+                  <div className="flex-grow">
+                    <Link to="/role/$gid" params={{ gid }}>
+                      <RoleInfo data={roleItem} />
+                    </Link>
+                  </div>
+                  <div>
+                    <Dropdown>
+                      <DropdownTrigger>
+                        <Button size="sm" isIconOnly variant="light">
+                          <Icon
+                            icon="bi:chat-dots-fill"
+                            width={16}
+                            className="text-default-400"
+                          />
+                        </Button>
+                      </DropdownTrigger>
+                      <DropdownMenu aria-label="meum">
+                        {[
+                          ...[
+                            {
+                              href: "/role/$gid/baggage/send-horcrux",
+
+                              name: "发送魂器",
+                            },
+                            {
+                              href: "/role/$gid/baggage/send-jewelry",
+
+                              name: "发送首饰",
+                            },
+                            {
+                              href: "/role/$gid/baggage/send-equipment",
+
+                              name: "发送装备",
+                            },
+                            {
+                              href: "/role/$gid/child",
+
+                              name: "领养娃娃",
+                            },
+                            {
+                              href: "/role/$gid/pet",
+
+                              name: "编辑宠物",
+                            },
+                            {
+                              href: "/role/$gid/mail",
+
+                              name: "发送邮件",
+                            },
+                            {
+                              href: "/role/$gid/taiyin",
+
+                              name: "发送太阴之气",
+                            },
+                            {
+                              href: "/role/$gid/wuhun",
+
+                              name: "发送武魂精魄",
+                            },
+                            {
+                              href: "/role/$gid/chat",
+
+                              name: "查看聊天记录",
+                            },
+                          ].map((item, index) => (
+                            <DropdownItem
+                              key={item.href}
+                              showDivider={index === 7}
+                            >
+                              <Link
+                                to={item.href}
+                                params={{ gid: roleItem.gid }}
+                                className="block"
+                              >
+                                {item.name}
+                              </Link>
+                            </DropdownItem>
+                          )),
+                          <DropdownItem
+                            key="kickoff"
+                            color="danger"
+                            className="text-danger"
+                            onPress={() => {
+                              kickoffMutate({
+                                gid: roleItem.gid,
+                                roleName: roleItem.roleName,
+                              });
+                            }}
+                          >
+                            踢下线
+                          </DropdownItem>,
+                        ]}
+                      </DropdownMenu>
+                    </Dropdown>
+                  </div>
+                </div>
+              </CardBody>
+            </Card>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const renderFooter = () => {
+    const rowsLength = table.getPrePaginationRowModel().rows.length;
+
+    if (
+      allRolesQuery.isFetching ||
+      !isClient ||
+      rowsLength === 0 ||
+      allRolesQuery.error
+    ) {
+      return null;
+    }
+    const filterText =
+      columnFilters.length > 0 ? `匹配出 ${rowsLength} 条数据, ` : "";
+    return (
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="text-xs">
+          {filterText}共 {allRolesQuery.data?.roleList?.length || 0}{" "}
+          位角色，在线人数
+          {onLineNumber || 0}
+        </div>
+        <Pagination
+          isCompact
+          showControls
+          showShadow
+          color="primary"
+          page={table.getState().pagination.pageIndex + 1}
+          total={table.getPageCount()}
+          onChange={(page) => table.setPageIndex(page - 1)}
+        />
+      </div>
+    );
+  };
+
+  return (
+    <div className="relative flex flex-col gap-4">
+      <div className="sticky top-4 z-10 flex gap-4">{renderHeader()}</div>
+
+      <div>{renderContent()}</div>
+
+      {renderFooter()}
+    </div>
+  );
 }

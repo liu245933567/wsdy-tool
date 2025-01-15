@@ -7,73 +7,101 @@ import {
   Select,
   SelectItem,
   ListboxItemProps,
+  Drawer,
+  Button,
+  useDisclosure,
+  DrawerContent,
+  DrawerBody,
+  ButtonProps,
 } from "@nextui-org/react";
 import { useLocation } from "@tanstack/react-router";
+import { useMemo } from "react";
+
+export const useDashboardLinks = () => {
+  const navData = useMemo<ListboxItemProps[]>(() => {
+    return [
+      {
+        children: "首页",
+        href: "/dashboard",
+      },
+      {
+        children: "角色管理",
+        href: "/dashboard/roles",
+      },
+      {
+        children: "账号管理",
+        href: "/dashboard/account",
+      },
+      {
+        children: "批量发送",
+        href: "/dashboard/batch-send",
+      },
+      {
+        children: "虚拟玩家",
+        href: "/dashboard/dummy",
+      },
+      {
+        children: "聊天管理",
+        href: "/dashboard/chat",
+      },
+      {
+        children: "数据清理",
+        href: "/dashboard/clean",
+      },
+      {
+        children: "平衡道/武",
+        href: "/dashboard/daoheng",
+      },
+      {
+        children: "邮件管理",
+        href: "/dashboard/mail",
+      },
+      {
+        children: "排行管理",
+        href: "/dashboard/rank",
+      },
+      {
+        children: "其他功能",
+        href: "/dashboard/other",
+      },
+    ];
+  }, []);
+
+  const pathname = useLocation().pathname;
+
+  const pathTitle = navData.find((item) => item.href === pathname)?.children;
+
+  return {
+    navData,
+    pathTitle,
+    pathname,
+  };
+};
+
+interface DashboardSidebarProps {
+  listboxItemProps?: ListboxItemProps;
+}
 
 /**
  * 管理面板布局
- * @returns 
+ * @returns
  */
-export const DashboardSidebar = () => {
+export const DashboardSidebar = ({
+  listboxItemProps,
+}: DashboardSidebarProps) => {
   const serverConfig = trpc.config.serverConfig.useQuery();
-
-  const links: ListboxItemProps[] = [
-    {
-      children: "首页",
-      href: "/dashboard",
-    },
-    {
-      children: "角色管理",
-      href: "/dashboard/roles",
-    },
-    {
-      children: "账号管理",
-      href: "/dashboard/account",
-    },
-    {
-      children: "批量发送",
-      href: "/dashboard/batch-send",
-    },
-    {
-      children: "虚拟玩家",
-      href: "/dashboard/dummy",
-    },
-    {
-      children: "聊天管理",
-      href: "/dashboard/chat",
-    },
-    {
-      children: "数据清理",
-      href: "/dashboard/clean",
-    },
-    {
-      children: "平衡道/武",
-      href: "/dashboard/daoheng",
-    },
-    {
-      children: "邮件管理",
-      href: "/dashboard/mail",
-    },
-    {
-      children: "排行管理",
-      href: "/dashboard/rank",
-    },
-    {
-      children: "其他功能",
-      href: "/dashboard/other",
-    },
-  ];
 
   const configs = serverConfig.data?.serverConfigList || [];
 
   const selectedServerId = new Set([serverConfig.data?.currentServerId || ""]);
 
-  const pathname = useLocation().pathname;
+  const { navData, pathname } = useDashboardLinks();
 
   return (
-    <div className="w-60 p-4">
+    <div className="w-56 p-4">
       <div className="flex items-center justify-center">
         <Select
+          aria-label="server-select"
           selectedKeys={selectedServerId}
           className="w-full"
           startContent={<Icon icon="mdi:server" />}
@@ -108,11 +136,72 @@ export const DashboardSidebar = () => {
           selectedKeys={[pathname]}
           selectionMode="single"
         >
-          {links.map((link) => {
-            return <ListboxItem key={link.href} endContent={null} {...link} />;
+          {navData.map((link) => {
+            return (
+              <ListboxItem
+                aria-label={link.href}
+                key={link.href}
+                endContent={null}
+                {...link}
+                {...listboxItemProps}
+              />
+            );
           })}
         </Listbox>
       </div>
     </div>
+  );
+};
+
+interface DashboardSidebarDrawerProps {
+  buttonProps?: ButtonProps;
+}
+
+export const DashboardSidebarDrawer = ({
+  buttonProps,
+}: DashboardSidebarDrawerProps) => {
+  const { isOpen, onOpen, onClose, onOpenChange } = useDisclosure();
+  const { pathTitle } = useDashboardLinks();
+
+  const { className, ...restButtonProps } = buttonProps || {};
+
+  return (
+    <>
+      <Button
+        onPress={onOpen}
+        variant="light"
+        startContent={<Icon icon="tabler:slash" width={16} />}
+        endContent={<Icon icon="uil:arrow" className="rotate-90" width={14} />}
+        className={cn("h-7", className)}
+        {...restButtonProps}
+      >
+        {pathTitle || "山有扶苏"}
+      </Button>
+      <Drawer
+        aria-label="dashboard-sidebar"
+        isOpen={isOpen}
+        closeButton={<span />}
+        classNames={{
+          body: "p-0",
+        }}
+        placement="left"
+        className="w-56"
+        onOpenChange={onOpenChange}
+      >
+        <DrawerContent>
+          {(onClose) => (
+            <DrawerBody>
+              <DashboardSidebar
+                listboxItemProps={{
+                  onPress() {
+                    onClose();
+                  },
+                }}
+              />
+            </DrawerBody>
+          )}
+        </DrawerContent>
+      </Drawer>
+    </>
   );
 };

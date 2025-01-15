@@ -7,3 +7,5 @@ export { EmptyPlaceholder } from "./empty-placeholder";
 export { ErrorPlaceholder } from "./error-placeholder";
 
 export { CommonDrawer } from "./common-drawer";
+
+export * from "./icons";

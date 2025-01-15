@@ -3,19 +3,9 @@ import superjson from "superjson";
 import { ZodError } from "zod";
 import { DBInstance } from "@wdt/db/client";
 import { eq } from "@wdt/db";
-import { AppConfig } from "@wdt/db/schema";
+import { AppConfig, ServerConfig } from "@wdt/db/schema";
 import type { BaseLogger } from "pino";
-
-const getUser = (token: string) =>
-  new Promise<{ id: string; name: string } | null>((resolve) => {
-    if (!token) {
-      resolve(null);
-    }
-
-    setTimeout(() => {
-      resolve({ id: "1", name: "John Doe" });
-    }, 1000);
-  });
+import { wdKnex } from "@wdt/wd-service";
 
 type TRPCContext = {
   logger?: BaseLogger;
@@ -46,7 +36,6 @@ const timingMiddleware = t.middleware(async ({ next, path, ctx }) => {
   const start = Date.now();
 
   if (t._config.isDev) {
-    // artificial delay in dev 100-500ms
     const waitMs = Math.floor(Math.random() * 400) + 100;
     await new Promise((resolve) => setTimeout(resolve, waitMs));
   }
@@ -65,15 +54,51 @@ export const protectedProcedure = t.procedure
   .use(timingMiddleware)
   .use(async ({ ctx, next }) => {
     const currentServer = await ctx.db.query.AppConfig.findFirst({
-      where: eq(AppConfig.name, "currentServer"),
+      where: eq(AppConfig.name, "currentServerId"),
     });
-    if (!currentServer) {
+
+    if (!currentServer?.value) {
       throw new TRPCError({
         code: "UNAUTHORIZED",
         message: "未设置当前服务器",
       });
     }
+
+    const serverConfig = await ctx.db.query.ServerConfig.findFirst({
+      where: eq(ServerConfig.serverId, currentServer.value),
+      with: {
+        dbConfig: true,
+      },
+    });
+
+    if (!serverConfig) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: "获取服务器信息失败",
+      });
+    }
+
     return next({
-      ctx,
+      ctx: {
+        ...ctx,
+        wdKnex: wdKnex({
+          host: serverConfig.serverHost,
+          port: serverConfig.dbConfig.port,
+          user: serverConfig.dbConfig.username,
+          password: serverConfig.dbConfig.password,
+          dbMap: {
+            sdk: serverConfig.dbConfig.sdk,
+            adb: serverConfig.dbConfig.adb,
+            ddb: serverConfig.dbConfig.ddb ?? undefined,
+            ldb: serverConfig.dbConfig.ldb ?? undefined,
+            mdb: serverConfig.dbConfig.mdb ?? undefined,
+            gddb: serverConfig.dbConfig.gddb ?? undefined,
+            gsdb: serverConfig.dbConfig.gsdb ?? undefined,
+            sdb: serverConfig.dbConfig.sdb ?? undefined,
+            sldb: serverConfig.dbConfig.sldb ?? undefined,
+            tdb: serverConfig.dbConfig.tdb ?? undefined,
+          },
+        }),
+      },
     });
   });

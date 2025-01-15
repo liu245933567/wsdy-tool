@@ -23,14 +23,12 @@ import { toast } from "react-toastify";
 
 interface ServerConfigDrawerProps {
   values?: WdServerConfigNextSchema;
-  trigger: React.ReactNode;
   onSuccess?: () => void;
   buttonProps?: ButtonProps;
 }
 
 export function ServerConfigDrawer({
   values,
-  trigger,
   buttonProps,
   onSuccess,
 }: ServerConfigDrawerProps) {
@@ -77,9 +75,7 @@ export function ServerConfigDrawer({
 
   return (
     <>
-      <Button onPress={onOpen} {...buttonProps}>
-        {trigger}
-      </Button>
+      <Button onPress={onOpen} {...buttonProps} />
       <Drawer
         as="form"
         isOpen={isOpen}

@@ -89,16 +89,16 @@ export const queryAllRoleService = async (wdKnex: WdKnex) => {
     `SELECT g.gid, g.name, u.content FROM gid_info g INNER JOIN user_data u ON g.gid = u.name WHERE g.type = 'user'`
   );
 
-  const data = payloads?.map<RoleInfoSimpleSchema>((item) => {
+  const roleList = payloads?.map<RoleInfoSimpleSchema>((item) => {
     return formatRoleInfo({
       ...item,
       account: accountMap[item.gid] || '--',
       isOnline: inLineMap[item.gid] || 0,
     });
-  });
+  }) || [];
 
   return {
-    data: data || [],
+    roleList,
   };
 };
 

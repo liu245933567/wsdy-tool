@@ -1,7 +1,7 @@
 import { trpc, trpcQueryUtils } from "@/trpc";
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { ServerConfigDrawer } from "./-components/server-config-drawer";
-import { EmptyPlaceholder, ErrorPlaceholder } from "@/components";
+import { CommingSoon, EmptyPlaceholder, ErrorPlaceholder } from "@/components";
 import { WdServerConfigNextSchema } from "@wdt/schema";
 import {
   Button,
@@ -10,6 +10,8 @@ import {
   CardFooter,
   CardHeader,
   Chip,
+  Tab,
+  Tabs,
 } from "@nextui-org/react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";
@@ -61,7 +63,7 @@ const ServerItem = ({
               variant="faded"
               color="success"
             >
-              应用中
+              已应用
             </Chip>
           ) : (
             <Chip
@@ -80,7 +82,7 @@ const ServerItem = ({
               }}
               className="cursor-pointer"
             >
-              {setCurrentServerIdMutation.isPending ? "应用中" : "应用我"}
+              {setCurrentServerIdMutation.isPending ? "修改中" : "应用我"}
             </Chip>
           )}
         </div>
@@ -108,14 +110,14 @@ const ServerItem = ({
         </Button>
         <ServerConfigDrawer
           values={server}
-          trigger={
-            <>
-              <Icon icon="mdi:pencil" width={16} />
-              编辑
-            </>
-          }
           buttonProps={{
             size: "sm",
+            children: (
+              <>
+                <Icon icon="mdi:pencil" width={16} />
+                编辑
+              </>
+            ),
           }}
         />
       </CardFooter>
@@ -130,44 +132,50 @@ export const Route = createLazyFileRoute("/setting/")({
 function RouteComponent() {
   const serverConfigQuery = trpc.config.serverConfig.useQuery();
 
+  const serverConfigList = serverConfigQuery.data?.serverConfigList ?? [];
+
   const renderServerList = () => {
     if (serverConfigQuery.error) {
       return <ErrorPlaceholder error={serverConfigQuery.error} />;
     }
 
-    if (
-      !serverConfigQuery.data ||
-      serverConfigQuery.data.serverConfigList.length === 0
-    ) {
-      return <EmptyPlaceholder message="暂无数据" />;
-    }
-
     return (
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {serverConfigQuery.data?.serverConfigList.map((server) => (
+        {serverConfigList.map((server) => (
           <ServerItem
             key={server.serverId}
             server={server}
             inUseing={
-              server.serverId === serverConfigQuery.data.currentServerId
+              server.serverId === serverConfigQuery.data?.currentServerId
             }
           />
         ))}
+        <ServerConfigDrawer
+          buttonProps={{
+            children: (
+              <>
+                <Icon icon="mdi:plus" width={64} />
+                <div className="text-md text-default-600">添加一个新服务器</div>
+              </>
+            ),
+            className:
+              "w-full h-full flex flex-col items-center justify-center min-h-[260px]",
+          }}
+        />
       </div>
     );
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <ServerConfigDrawer
-        trigger="添加一个新的服务器"
-        buttonProps={{
-          color: "primary",
-          className: "w-full",
-        }}
-      />
-
-      <div>{renderServerList()}</div>
+    <div className="flex flex-col gap-4 p-4">
+      <Tabs aria-label="settings">
+        <Tab key="server" title="服务器">
+          <div>{renderServerList()}</div>
+        </Tab>
+        <Tab key="dummy" title="虚拟终端">
+          <CommingSoon />
+        </Tab>
+      </Tabs>
     </div>
   );
 }
