@@ -18,13 +18,13 @@ import { WdIcon } from "./social";
 
 import "@/routeTree.gen";
 
-import { useIsElectron, useThemeNextUI } from "@/hooks";
+import { useIsElectron } from "@/hooks";
 import { Link, useLocation } from "@tanstack/react-router";
 import { ElectronCloseButton, ElectronMinimizeButton } from "./close-button";
 
 const navList = [
   {
-    href: "/dashboard/roles",
+    href: "/dashboard",
     label: "管理面板",
   },
   {
@@ -130,7 +130,7 @@ export const BasicNavigationHeader = ({
               <Icon
                 className="text-default-500"
                 icon="solar:minimize-square-3-broken"
-                width={24}
+                width={22}
               />
             </ElectronMinimizeButton>
           </Tooltip>

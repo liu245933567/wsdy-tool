@@ -14,6 +14,7 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { Route as rootRoute } from './routes/__root'
 import { Route as AboutImport } from './routes/about'
+import { Route as DashboardRouteImport } from './routes/dashboard/route'
 import { Route as IndexImport } from './routes/index'
 
 // Create Virtual Routes
@@ -21,14 +22,32 @@ import { Route as IndexImport } from './routes/index'
 const ToolIndexLazyImport = createFileRoute('/tool/')()
 const SettingIndexLazyImport = createFileRoute('/setting/')()
 const EtcIndexLazyImport = createFileRoute('/etc/')()
+const DashboardIndexLazyImport = createFileRoute('/dashboard/')()
 const CommentIndexLazyImport = createFileRoute('/comment/')()
 const DashboardRolesIndexLazyImport = createFileRoute('/dashboard/roles/')()
+const DashboardRankIndexLazyImport = createFileRoute('/dashboard/rank/')()
+const DashboardOtherIndexLazyImport = createFileRoute('/dashboard/other/')()
+const DashboardMailIndexLazyImport = createFileRoute('/dashboard/mail/')()
+const DashboardDummyIndexLazyImport = createFileRoute('/dashboard/dummy/')()
+const DashboardDaohengIndexLazyImport = createFileRoute('/dashboard/daoheng/')()
+const DashboardCleanIndexLazyImport = createFileRoute('/dashboard/clean/')()
+const DashboardChatIndexLazyImport = createFileRoute('/dashboard/chat/')()
+const DashboardBatchSendIndexLazyImport = createFileRoute(
+  '/dashboard/batch-send/',
+)()
+const DashboardAccountIndexLazyImport = createFileRoute('/dashboard/account/')()
 
 // Create/Update Routes
 
 const AboutRoute = AboutImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const DashboardRouteRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -56,6 +75,14 @@ const EtcIndexLazyRoute = EtcIndexLazyImport.update({
   getParentRoute: () => rootRoute,
 } as any).lazy(() => import('./routes/etc/index.lazy').then((d) => d.Route))
 
+const DashboardIndexLazyRoute = DashboardIndexLazyImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any).lazy(() =>
+  import('./routes/dashboard/index.lazy').then((d) => d.Route),
+)
+
 const CommentIndexLazyRoute = CommentIndexLazyImport.update({
   id: '/comment/',
   path: '/comment/',
@@ -63,11 +90,84 @@ const CommentIndexLazyRoute = CommentIndexLazyImport.update({
 } as any).lazy(() => import('./routes/comment/index.lazy').then((d) => d.Route))
 
 const DashboardRolesIndexLazyRoute = DashboardRolesIndexLazyImport.update({
-  id: '/dashboard/roles/',
-  path: '/dashboard/roles/',
-  getParentRoute: () => rootRoute,
+  id: '/roles/',
+  path: '/roles/',
+  getParentRoute: () => DashboardRouteRoute,
 } as any).lazy(() =>
   import('./routes/dashboard/roles/index.lazy').then((d) => d.Route),
+)
+
+const DashboardRankIndexLazyRoute = DashboardRankIndexLazyImport.update({
+  id: '/rank/',
+  path: '/rank/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any).lazy(() =>
+  import('./routes/dashboard/rank/index.lazy').then((d) => d.Route),
+)
+
+const DashboardOtherIndexLazyRoute = DashboardOtherIndexLazyImport.update({
+  id: '/other/',
+  path: '/other/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any).lazy(() =>
+  import('./routes/dashboard/other/index.lazy').then((d) => d.Route),
+)
+
+const DashboardMailIndexLazyRoute = DashboardMailIndexLazyImport.update({
+  id: '/mail/',
+  path: '/mail/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any).lazy(() =>
+  import('./routes/dashboard/mail/index.lazy').then((d) => d.Route),
+)
+
+const DashboardDummyIndexLazyRoute = DashboardDummyIndexLazyImport.update({
+  id: '/dummy/',
+  path: '/dummy/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any).lazy(() =>
+  import('./routes/dashboard/dummy/index.lazy').then((d) => d.Route),
+)
+
+const DashboardDaohengIndexLazyRoute = DashboardDaohengIndexLazyImport.update({
+  id: '/daoheng/',
+  path: '/daoheng/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any).lazy(() =>
+  import('./routes/dashboard/daoheng/index.lazy').then((d) => d.Route),
+)
+
+const DashboardCleanIndexLazyRoute = DashboardCleanIndexLazyImport.update({
+  id: '/clean/',
+  path: '/clean/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any).lazy(() =>
+  import('./routes/dashboard/clean/index.lazy').then((d) => d.Route),
+)
+
+const DashboardChatIndexLazyRoute = DashboardChatIndexLazyImport.update({
+  id: '/chat/',
+  path: '/chat/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any).lazy(() =>
+  import('./routes/dashboard/chat/index.lazy').then((d) => d.Route),
+)
+
+const DashboardBatchSendIndexLazyRoute =
+  DashboardBatchSendIndexLazyImport.update({
+    id: '/batch-send/',
+    path: '/batch-send/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/dashboard/batch-send/index.lazy').then((d) => d.Route),
+  )
+
+const DashboardAccountIndexLazyRoute = DashboardAccountIndexLazyImport.update({
+  id: '/account/',
+  path: '/account/',
+  getParentRoute: () => DashboardRouteRoute,
+} as any).lazy(() =>
+  import('./routes/dashboard/account/index.lazy').then((d) => d.Route),
 )
 
 // Populate the FileRoutesByPath interface
@@ -79,6 +179,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexImport
+      parentRoute: typeof rootRoute
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRoute
     }
     '/about': {
@@ -94,6 +201,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/comment'
       preLoaderRoute: typeof CommentIndexLazyImport
       parentRoute: typeof rootRoute
+    }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexLazyImport
+      parentRoute: typeof DashboardRouteImport
     }
     '/etc/': {
       id: '/etc/'
@@ -116,25 +230,131 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolIndexLazyImport
       parentRoute: typeof rootRoute
     }
+    '/dashboard/account/': {
+      id: '/dashboard/account/'
+      path: '/account'
+      fullPath: '/dashboard/account'
+      preLoaderRoute: typeof DashboardAccountIndexLazyImport
+      parentRoute: typeof DashboardRouteImport
+    }
+    '/dashboard/batch-send/': {
+      id: '/dashboard/batch-send/'
+      path: '/batch-send'
+      fullPath: '/dashboard/batch-send'
+      preLoaderRoute: typeof DashboardBatchSendIndexLazyImport
+      parentRoute: typeof DashboardRouteImport
+    }
+    '/dashboard/chat/': {
+      id: '/dashboard/chat/'
+      path: '/chat'
+      fullPath: '/dashboard/chat'
+      preLoaderRoute: typeof DashboardChatIndexLazyImport
+      parentRoute: typeof DashboardRouteImport
+    }
+    '/dashboard/clean/': {
+      id: '/dashboard/clean/'
+      path: '/clean'
+      fullPath: '/dashboard/clean'
+      preLoaderRoute: typeof DashboardCleanIndexLazyImport
+      parentRoute: typeof DashboardRouteImport
+    }
+    '/dashboard/daoheng/': {
+      id: '/dashboard/daoheng/'
+      path: '/daoheng'
+      fullPath: '/dashboard/daoheng'
+      preLoaderRoute: typeof DashboardDaohengIndexLazyImport
+      parentRoute: typeof DashboardRouteImport
+    }
+    '/dashboard/dummy/': {
+      id: '/dashboard/dummy/'
+      path: '/dummy'
+      fullPath: '/dashboard/dummy'
+      preLoaderRoute: typeof DashboardDummyIndexLazyImport
+      parentRoute: typeof DashboardRouteImport
+    }
+    '/dashboard/mail/': {
+      id: '/dashboard/mail/'
+      path: '/mail'
+      fullPath: '/dashboard/mail'
+      preLoaderRoute: typeof DashboardMailIndexLazyImport
+      parentRoute: typeof DashboardRouteImport
+    }
+    '/dashboard/other/': {
+      id: '/dashboard/other/'
+      path: '/other'
+      fullPath: '/dashboard/other'
+      preLoaderRoute: typeof DashboardOtherIndexLazyImport
+      parentRoute: typeof DashboardRouteImport
+    }
+    '/dashboard/rank/': {
+      id: '/dashboard/rank/'
+      path: '/rank'
+      fullPath: '/dashboard/rank'
+      preLoaderRoute: typeof DashboardRankIndexLazyImport
+      parentRoute: typeof DashboardRouteImport
+    }
     '/dashboard/roles/': {
       id: '/dashboard/roles/'
-      path: '/dashboard/roles'
+      path: '/roles'
       fullPath: '/dashboard/roles'
       preLoaderRoute: typeof DashboardRolesIndexLazyImport
-      parentRoute: typeof rootRoute
+      parentRoute: typeof DashboardRouteImport
     }
   }
 }
 
 // Create and export the route tree
 
+interface DashboardRouteRouteChildren {
+  DashboardIndexLazyRoute: typeof DashboardIndexLazyRoute
+  DashboardAccountIndexLazyRoute: typeof DashboardAccountIndexLazyRoute
+  DashboardBatchSendIndexLazyRoute: typeof DashboardBatchSendIndexLazyRoute
+  DashboardChatIndexLazyRoute: typeof DashboardChatIndexLazyRoute
+  DashboardCleanIndexLazyRoute: typeof DashboardCleanIndexLazyRoute
+  DashboardDaohengIndexLazyRoute: typeof DashboardDaohengIndexLazyRoute
+  DashboardDummyIndexLazyRoute: typeof DashboardDummyIndexLazyRoute
+  DashboardMailIndexLazyRoute: typeof DashboardMailIndexLazyRoute
+  DashboardOtherIndexLazyRoute: typeof DashboardOtherIndexLazyRoute
+  DashboardRankIndexLazyRoute: typeof DashboardRankIndexLazyRoute
+  DashboardRolesIndexLazyRoute: typeof DashboardRolesIndexLazyRoute
+}
+
+const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
+  DashboardIndexLazyRoute: DashboardIndexLazyRoute,
+  DashboardAccountIndexLazyRoute: DashboardAccountIndexLazyRoute,
+  DashboardBatchSendIndexLazyRoute: DashboardBatchSendIndexLazyRoute,
+  DashboardChatIndexLazyRoute: DashboardChatIndexLazyRoute,
+  DashboardCleanIndexLazyRoute: DashboardCleanIndexLazyRoute,
+  DashboardDaohengIndexLazyRoute: DashboardDaohengIndexLazyRoute,
+  DashboardDummyIndexLazyRoute: DashboardDummyIndexLazyRoute,
+  DashboardMailIndexLazyRoute: DashboardMailIndexLazyRoute,
+  DashboardOtherIndexLazyRoute: DashboardOtherIndexLazyRoute,
+  DashboardRankIndexLazyRoute: DashboardRankIndexLazyRoute,
+  DashboardRolesIndexLazyRoute: DashboardRolesIndexLazyRoute,
+}
+
+const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
+  DashboardRouteRouteChildren,
+)
+
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/comment': typeof CommentIndexLazyRoute
+  '/dashboard/': typeof DashboardIndexLazyRoute
   '/etc': typeof EtcIndexLazyRoute
   '/setting': typeof SettingIndexLazyRoute
   '/tool': typeof ToolIndexLazyRoute
+  '/dashboard/account': typeof DashboardAccountIndexLazyRoute
+  '/dashboard/batch-send': typeof DashboardBatchSendIndexLazyRoute
+  '/dashboard/chat': typeof DashboardChatIndexLazyRoute
+  '/dashboard/clean': typeof DashboardCleanIndexLazyRoute
+  '/dashboard/daoheng': typeof DashboardDaohengIndexLazyRoute
+  '/dashboard/dummy': typeof DashboardDummyIndexLazyRoute
+  '/dashboard/mail': typeof DashboardMailIndexLazyRoute
+  '/dashboard/other': typeof DashboardOtherIndexLazyRoute
+  '/dashboard/rank': typeof DashboardRankIndexLazyRoute
   '/dashboard/roles': typeof DashboardRolesIndexLazyRoute
 }
 
@@ -142,20 +362,41 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/comment': typeof CommentIndexLazyRoute
+  '/dashboard': typeof DashboardIndexLazyRoute
   '/etc': typeof EtcIndexLazyRoute
   '/setting': typeof SettingIndexLazyRoute
   '/tool': typeof ToolIndexLazyRoute
+  '/dashboard/account': typeof DashboardAccountIndexLazyRoute
+  '/dashboard/batch-send': typeof DashboardBatchSendIndexLazyRoute
+  '/dashboard/chat': typeof DashboardChatIndexLazyRoute
+  '/dashboard/clean': typeof DashboardCleanIndexLazyRoute
+  '/dashboard/daoheng': typeof DashboardDaohengIndexLazyRoute
+  '/dashboard/dummy': typeof DashboardDummyIndexLazyRoute
+  '/dashboard/mail': typeof DashboardMailIndexLazyRoute
+  '/dashboard/other': typeof DashboardOtherIndexLazyRoute
+  '/dashboard/rank': typeof DashboardRankIndexLazyRoute
   '/dashboard/roles': typeof DashboardRolesIndexLazyRoute
 }
 
 export interface FileRoutesById {
   __root__: typeof rootRoute
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/comment/': typeof CommentIndexLazyRoute
+  '/dashboard/': typeof DashboardIndexLazyRoute
   '/etc/': typeof EtcIndexLazyRoute
   '/setting/': typeof SettingIndexLazyRoute
   '/tool/': typeof ToolIndexLazyRoute
+  '/dashboard/account/': typeof DashboardAccountIndexLazyRoute
+  '/dashboard/batch-send/': typeof DashboardBatchSendIndexLazyRoute
+  '/dashboard/chat/': typeof DashboardChatIndexLazyRoute
+  '/dashboard/clean/': typeof DashboardCleanIndexLazyRoute
+  '/dashboard/daoheng/': typeof DashboardDaohengIndexLazyRoute
+  '/dashboard/dummy/': typeof DashboardDummyIndexLazyRoute
+  '/dashboard/mail/': typeof DashboardMailIndexLazyRoute
+  '/dashboard/other/': typeof DashboardOtherIndexLazyRoute
+  '/dashboard/rank/': typeof DashboardRankIndexLazyRoute
   '/dashboard/roles/': typeof DashboardRolesIndexLazyRoute
 }
 
@@ -163,51 +404,83 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/dashboard'
     | '/about'
     | '/comment'
+    | '/dashboard/'
     | '/etc'
     | '/setting'
     | '/tool'
+    | '/dashboard/account'
+    | '/dashboard/batch-send'
+    | '/dashboard/chat'
+    | '/dashboard/clean'
+    | '/dashboard/daoheng'
+    | '/dashboard/dummy'
+    | '/dashboard/mail'
+    | '/dashboard/other'
+    | '/dashboard/rank'
     | '/dashboard/roles'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/comment'
+    | '/dashboard'
     | '/etc'
     | '/setting'
     | '/tool'
+    | '/dashboard/account'
+    | '/dashboard/batch-send'
+    | '/dashboard/chat'
+    | '/dashboard/clean'
+    | '/dashboard/daoheng'
+    | '/dashboard/dummy'
+    | '/dashboard/mail'
+    | '/dashboard/other'
+    | '/dashboard/rank'
     | '/dashboard/roles'
   id:
     | '__root__'
     | '/'
+    | '/dashboard'
     | '/about'
     | '/comment/'
+    | '/dashboard/'
     | '/etc/'
     | '/setting/'
     | '/tool/'
+    | '/dashboard/account/'
+    | '/dashboard/batch-send/'
+    | '/dashboard/chat/'
+    | '/dashboard/clean/'
+    | '/dashboard/daoheng/'
+    | '/dashboard/dummy/'
+    | '/dashboard/mail/'
+    | '/dashboard/other/'
+    | '/dashboard/rank/'
     | '/dashboard/roles/'
   fileRoutesById: FileRoutesById
 }
 
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DashboardRouteRoute: typeof DashboardRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   CommentIndexLazyRoute: typeof CommentIndexLazyRoute
   EtcIndexLazyRoute: typeof EtcIndexLazyRoute
   SettingIndexLazyRoute: typeof SettingIndexLazyRoute
   ToolIndexLazyRoute: typeof ToolIndexLazyRoute
-  DashboardRolesIndexLazyRoute: typeof DashboardRolesIndexLazyRoute
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DashboardRouteRoute: DashboardRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   CommentIndexLazyRoute: CommentIndexLazyRoute,
   EtcIndexLazyRoute: EtcIndexLazyRoute,
   SettingIndexLazyRoute: SettingIndexLazyRoute,
   ToolIndexLazyRoute: ToolIndexLazyRoute,
-  DashboardRolesIndexLazyRoute: DashboardRolesIndexLazyRoute,
 }
 
 export const routeTree = rootRoute
@@ -221,22 +494,42 @@ export const routeTree = rootRoute
       "filePath": "__root.tsx",
       "children": [
         "/",
+        "/dashboard",
         "/about",
         "/comment/",
         "/etc/",
         "/setting/",
-        "/tool/",
-        "/dashboard/roles/"
+        "/tool/"
       ]
     },
     "/": {
       "filePath": "index.tsx"
+    },
+    "/dashboard": {
+      "filePath": "dashboard/route.tsx",
+      "children": [
+        "/dashboard/",
+        "/dashboard/account/",
+        "/dashboard/batch-send/",
+        "/dashboard/chat/",
+        "/dashboard/clean/",
+        "/dashboard/daoheng/",
+        "/dashboard/dummy/",
+        "/dashboard/mail/",
+        "/dashboard/other/",
+        "/dashboard/rank/",
+        "/dashboard/roles/"
+      ]
     },
     "/about": {
       "filePath": "about.tsx"
     },
     "/comment/": {
       "filePath": "comment/index.lazy.tsx"
+    },
+    "/dashboard/": {
+      "filePath": "dashboard/index.lazy.tsx",
+      "parent": "/dashboard"
     },
     "/etc/": {
       "filePath": "etc/index.lazy.tsx"
@@ -247,8 +540,45 @@ export const routeTree = rootRoute
     "/tool/": {
       "filePath": "tool/index.lazy.tsx"
     },
+    "/dashboard/account/": {
+      "filePath": "dashboard/account/index.lazy.tsx",
+      "parent": "/dashboard"
+    },
+    "/dashboard/batch-send/": {
+      "filePath": "dashboard/batch-send/index.lazy.tsx",
+      "parent": "/dashboard"
+    },
+    "/dashboard/chat/": {
+      "filePath": "dashboard/chat/index.lazy.tsx",
+      "parent": "/dashboard"
+    },
+    "/dashboard/clean/": {
+      "filePath": "dashboard/clean/index.lazy.tsx",
+      "parent": "/dashboard"
+    },
+    "/dashboard/daoheng/": {
+      "filePath": "dashboard/daoheng/index.lazy.tsx",
+      "parent": "/dashboard"
+    },
+    "/dashboard/dummy/": {
+      "filePath": "dashboard/dummy/index.lazy.tsx",
+      "parent": "/dashboard"
+    },
+    "/dashboard/mail/": {
+      "filePath": "dashboard/mail/index.lazy.tsx",
+      "parent": "/dashboard"
+    },
+    "/dashboard/other/": {
+      "filePath": "dashboard/other/index.lazy.tsx",
+      "parent": "/dashboard"
+    },
+    "/dashboard/rank/": {
+      "filePath": "dashboard/rank/index.lazy.tsx",
+      "parent": "/dashboard"
+    },
     "/dashboard/roles/": {
-      "filePath": "dashboard/roles/index.lazy.tsx"
+      "filePath": "dashboard/roles/index.lazy.tsx",
+      "parent": "/dashboard"
     }
   }
 }

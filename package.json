@@ -11,7 +11,7 @@
     "dev": "concurrently \"pnpm dev:web\" \"pnpm dev:server\"",
     "dev:web": "cross-env ONLY_WEB=true vite",
     "dev:electron": "pnpm rebuild:electron && vite",
-    "dev:server": "pnpm rebuild:server && cross-env NODE_ENV=development tsx --watch server/server.ts",
+    "dev:server": "pnpm rebuild:server && cross-env NODE_ENV=development tsx watch server/server.ts",
     "build:electron": "pnpm rebuild:electron && tsc && vite build && electron-builder",
     "build:server": "pnpm rebuild:server && cross-env ONLY_WEB=true vite build && tsx esbuild.config.ts",
     "preview": "vite preview",

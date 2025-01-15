@@ -70,8 +70,11 @@ export function ElectronCloseButton({
                 <Button
                   color="primary"
                   onPress={() => {
-                    window.ipcRenderer?.invoke("minimize-to-tray");
                     onClose();
+
+                    setTimeout(() => {
+                      window.ipcRenderer?.invoke("minimize-to-tray");
+                    }, 500);
                   }}
                 >
                   最小化到系统托盘
