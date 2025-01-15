@@ -1,6 +1,6 @@
 {
   "name": "wdsy-tool",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "一款专注于维护游戏数据的工具",
   "author": "山有扶苏 <245933567@qq.com>",
   "license": "MIT",
@@ -10,10 +10,10 @@
   "scripts": {
     "dev": "concurrently \"pnpm dev:web\" \"pnpm dev:server\"",
     "dev:web": "cross-env ONLY_WEB=true vite",
-    "dev:electron": "vite",
+    "dev:electron": "pnpm rebuild:electron && vite",
     "dev:server": "pnpm rebuild:server && cross-env NODE_ENV=development tsx --watch server/server.ts",
-    "build:electron": "tsc && vite build && electron-builder",
-    "build:server": "cross-env ONLY_WEB=true vite build && tsx esbuild.config.ts",
+    "build:electron": "pnpm rebuild:electron && tsc && vite build && electron-builder",
+    "build:server": "pnpm rebuild:server && cross-env ONLY_WEB=true vite build && tsx esbuild.config.ts",
     "preview": "vite preview",
     "pretest": "vite build --mode=test",
     "test": "vitest run",

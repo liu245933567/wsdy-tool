@@ -11,6 +11,7 @@ import {
   NavbarMenu,
   NavbarMenuItem,
   NavbarMenuToggle,
+  Tooltip,
 } from "@nextui-org/react";
 
 import { WdIcon } from "./social";
@@ -19,6 +20,7 @@ import "@/routeTree.gen";
 
 import { useIsElectron, useThemeNextUI } from "@/hooks";
 import { Link, useLocation } from "@tanstack/react-router";
+import { ElectronCloseButton, ElectronMinimizeButton } from "./close-button";
 
 const navList = [
   {
@@ -69,7 +71,7 @@ export const BasicNavigationHeader = ({
         <NavbarMenuToggle className="mr-2 h-6 sm:hidden" />
         <Link to="/" className="flex">
           <WdIcon size={22} />
-          <p className="ml-1 font-bold text-inherit">WDB管理工具</p>
+          <p className="ml-1 font-bold text-inherit">山有扶苏 WDT</p>
         </Link>
       </NavbarBrand>
       <NavbarContent
@@ -121,21 +123,29 @@ export const BasicNavigationHeader = ({
             />
           </Button>
         </NavbarItem>
+
         <NavbarItem className={isElectron ? "flex" : "hidden"}>
-          <Button
-            isIconOnly
-            radius="full"
-            variant="light"
-            onPress={() => {
-              window.close();
-            }}
-          >
-            <Icon
-              className="text-default-500"
-              icon="tdesign:poweroff"
-              width={24}
-            />
-          </Button>
+          <Tooltip content="最小化">
+            <ElectronMinimizeButton isIconOnly radius="full" variant="light">
+              <Icon
+                className="text-default-500"
+                icon="solar:minimize-square-3-broken"
+                width={24}
+              />
+            </ElectronMinimizeButton>
+          </Tooltip>
+        </NavbarItem>
+
+        <NavbarItem className={isElectron ? "flex" : "hidden"}>
+          <Tooltip content="退出应用">
+            <ElectronCloseButton isIconOnly radius="full" variant="light">
+              <Icon
+                className="text-default-500"
+                icon="tdesign:poweroff"
+                width={24}
+              />
+            </ElectronCloseButton>
+          </Tooltip>
         </NavbarItem>
       </NavbarContent>
 

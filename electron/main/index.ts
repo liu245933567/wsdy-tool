@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { app, BrowserWindow, ipcMain, shell } from "electron";
+import { app, BrowserWindow, ipcMain, Menu, shell, Tray } from "electron";
 import { createIPCHandler } from "trpc-electron/main";
 import { createDb } from "@wdt/db/client";
 import { appRouter } from "@wdt/server";
@@ -55,6 +55,26 @@ if (!app.requestSingleInstanceLock()) {
 let win: BrowserWindow | null = null;
 const preload = path.join(__dirname, "../preload/index.mjs");
 const indexHtml = path.join(RENDERER_DIST, "index.html");
+
+let tray: Tray | null = null;
+
+function createTrayIcon() {
+  if (!tray) tray = new Tray(path.join(process.env.VITE_PUBLIC, "favicon.ico"));
+
+  const contextMenu = Menu.buildFromTemplate([
+    { label: "显示", click: () => win?.show() },
+    {
+      label: "退出",
+      click: () => {
+        app.quit();
+      },
+    },
+  ]);
+
+  tray.setToolTip("山有扶苏 WDT");
+  tray.setContextMenu(contextMenu);
+  tray.on("click", () => win?.show());
+}
 
 async function createWindow() {
   win = new BrowserWindow({
@@ -116,6 +136,7 @@ async function createWindow() {
 app.whenReady().then(async () => {
   await runMigrate();
   createWindow();
+  createTrayIcon();
 });
 
 app.on("window-all-closed", () => {
@@ -155,4 +176,16 @@ ipcMain.handle("open-win", (_, arg) => {
   } else {
     childWindow.loadFile(indexHtml, { hash: arg });
   }
+});
+
+ipcMain.handle("close-window", () => {
+  app.quit();
+});
+
+ipcMain.handle("minimize-to-tray", () => {
+  win?.hide();
+});
+
+ipcMain.handle("minimize-window", () => {
+  win?.minimize();
 });
