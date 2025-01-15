@@ -1,10 +1,11 @@
 import * as path from "node:path";
 import { includeIgnoreFile } from "@eslint/compat";
 import eslint from "@eslint/js";
-import importPlugin from "eslint-plugin-import"; 
+import importPlugin from "eslint-plugin-import";
 import tseslint from "typescript-eslint";
 import reactPlugin from "eslint-plugin-react";
 import hooksPlugin from "eslint-plugin-react-hooks";
+import turboPlugin from "eslint-plugin-turbo";
 
 /** @type {Awaited<import('typescript-eslint').Config>} */
 export const reactConfig = tseslint.config(
@@ -58,12 +59,13 @@ export const restrictEnvAccess = tseslint.config(
 
 export const baseConfig = tseslint.config(
   // Ignore files not tracked by VCS and any config files
-  includeIgnoreFile(path.join(import.meta.dirname, "../../.gitignore")),
+  includeIgnoreFile(path.join(import.meta.dirname, "./.gitignore")),
   { ignores: ["**/*.config.*"] },
   {
     files: ["**/*.js", "**/*.ts", "**/*.tsx"],
     plugins: {
-      import: importPlugin, 
+      import: importPlugin,
+      turbo: turboPlugin,
     },
     extends: [
       eslint.configs.recommended,

@@ -18,6 +18,14 @@ export function ElectronMinimizeButton({
   onPress,
   ...props
 }: ElectronCloseButtonProps) {
+  const aaa = [
+    {
+      aaa: "1212",
+
+      aaaaaa: "1212",
+    },
+  ];
+
   return (
     <Button
       onPress={(evt) => {
