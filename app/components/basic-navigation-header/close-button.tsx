@@ -1,6 +1,6 @@
+import type { ButtonProps } from "@nextui-org/react";
 import {
   Button,
-  ButtonProps,
   Modal,
   ModalBody,
   ModalContent,
@@ -14,22 +14,13 @@ interface ElectronCloseButtonProps extends ButtonProps {
 }
 
 export function ElectronMinimizeButton({
-  onClose,
   onPress,
   ...props
 }: ElectronCloseButtonProps) {
-  const aaa = [
-    {
-      aaa: "1212",
-
-      aaaaaa: "1212",
-    },
-  ];
-
   return (
     <Button
       onPress={(evt) => {
-        window.ipcRenderer?.invoke("minimize-window");
+        void window.ipcRenderer.invoke("minimize-window");
         onPress?.(evt);
       }}
       {...props}
@@ -38,7 +29,6 @@ export function ElectronMinimizeButton({
 }
 
 export function ElectronCloseButton({
-  onClose,
   onPress,
   ...props
 }: ElectronCloseButtonProps) {
@@ -70,7 +60,7 @@ export function ElectronCloseButton({
                   color="danger"
                   variant="light"
                   onPress={() => {
-                    window.ipcRenderer?.invoke("close-window");
+                    void window.ipcRenderer.invoke("close-window");
                   }}
                 >
                   确认退出
@@ -81,7 +71,7 @@ export function ElectronCloseButton({
                     onClose();
 
                     setTimeout(() => {
-                      window.ipcRenderer?.invoke("minimize-to-tray");
+                      void window.ipcRenderer.invoke("minimize-to-tray");
                     }, 500);
                   }}
                 >

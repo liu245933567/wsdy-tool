@@ -74,7 +74,7 @@ const NotificationItem = React.forwardRef<
       <div
         ref={ref}
         className={cn(
-          "border-divider flex gap-3 border-b px-6 py-4",
+          "flex gap-3 border-b border-divider px-6 py-4",
           {
             "bg-primary-50/50": !isRead,
           },
