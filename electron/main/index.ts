@@ -2,10 +2,10 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { app, BrowserWindow, ipcMain, Menu, shell, Tray } from "electron";
-import { createIPCHandler } from "trpc-electron/main";
 import { createDb } from "@wdt/db/client";
 import { appRouter } from "@wdt/server";
+import { app, BrowserWindow, ipcMain, Menu, shell, Tray } from "electron";
+import { createIPCHandler } from "trpc-electron/main";
 
 import { update } from "./update";
 

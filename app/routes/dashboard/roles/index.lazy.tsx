@@ -1,11 +1,9 @@
 "use client";
 
-import { trpc } from "@/trpc";
-import { createLazyFileRoute, Link } from "@tanstack/react-router";
-
-// import { dummyClient } from '@/client';
+import React, { useMemo, useRef, useState } from "react";
 import { EmptyIcon } from "@/components";
 import { RoleInfo, RoleInfoSkeleton } from "@/components/role-info";
+import { trpc } from "@/trpc";
 import { Icon } from "@iconify/react";
 import {
   Button,
@@ -23,7 +21,7 @@ import {
   Radio,
   RadioGroup,
 } from "@nextui-org/react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { createLazyFileRoute, Link } from "@tanstack/react-router";
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -37,7 +35,6 @@ import {
 import { RoleInfoSimpleSchema } from "@wdt/schema";
 import { produce } from "immer";
 import { debounce } from "lodash-es";
-import React, { useMemo, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { useIsClient } from "usehooks-ts";
 
@@ -359,13 +356,13 @@ function RouteComponent() {
       return (
         <div className="mx-auto flex flex-col items-center gap-2 py-8">
           <EmptyIcon size={48} />
-          <div className="text-default-600 text-sm">没有匹配到相应的数据</div>
+          <div className="text-sm text-default-600">没有匹配到相应的数据</div>
         </div>
       );
     }
 
     return (
-      <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4  2xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
         {list.map((roleItem) => {
           const { gid } = roleItem;
           return (
@@ -393,47 +390,38 @@ function RouteComponent() {
                           ...[
                             {
                               href: "/role/$gid/baggage/send-horcrux",
-
                               name: "发送魂器",
                             },
                             {
                               href: "/role/$gid/baggage/send-jewelry",
-
                               name: "发送首饰",
                             },
                             {
                               href: "/role/$gid/baggage/send-equipment",
-
                               name: "发送装备",
                             },
                             {
                               href: "/role/$gid/child",
-
                               name: "领养娃娃",
                             },
                             {
                               href: "/role/$gid/pet",
-
                               name: "编辑宠物",
                             },
                             {
                               href: "/role/$gid/mail",
-
                               name: "发送邮件",
                             },
                             {
                               href: "/role/$gid/taiyin",
-
                               name: "发送太阴之气",
                             },
                             {
                               href: "/role/$gid/wuhun",
-
                               name: "发送武魂精魄",
                             },
                             {
                               href: "/role/$gid/chat",
-
                               name: "查看聊天记录",
                             },
                           ].map((item, index) => (
