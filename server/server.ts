@@ -1,7 +1,7 @@
-import fs from "node:fs";
+// import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "url";
-import fastifyStatic from "@fastify/static";
+// import fastifyStatic from "@fastify/static";
 import {
   type CreateFastifyContextOptions,
   fastifyTRPCPlugin,
@@ -24,33 +24,34 @@ const createTRPCContext = async ({ req, res }: CreateFastifyContextOptions) => {
     req,
     res,
     db,
+    logger: req.log,
     runMigrate,
   };
 };
 
-const getStaticPath = () => {
-  const staticPath = path.resolve(__dirname, "../dist");
+// const getStaticPath = (dev: boolean) => {
+//   const staticPath = path.resolve(__dirname, "../dist");
 
-  // 判断该文件夹是否存在, 如果不存在就新建一个，并且初始化一个 index.html
-  if (!fs.existsSync(staticPath)) {
-    fs.mkdirSync(staticPath, { recursive: true });
-    fs.writeFileSync(
-      path.join(staticPath, "index.html"),
-      `<!DOCTYPE html>
-        <html>
-          <head>
-            <meta charset="UTF-8" />
-            <title>Hello World!</title>
-          </head>
-          <body>
-            <h1>山有扶苏</h1>
-          </body>
-        </html>`
-    );
-  }
+//   // 判断该文件夹是否存在, 如果不存在就新建一个，并且初始化一个 index.html
+//   if (!fs.existsSync(staticPath) && !dev) {
+//     fs.mkdirSync(staticPath, { recursive: true });
+//     fs.writeFileSync(
+//       path.join(staticPath, "index.html"),
+//       `<!DOCTYPE html>
+//         <html>
+//           <head>
+//             <meta charset="UTF-8" />
+//             <title>Hello World!</title>
+//           </head>
+//           <body>
+//             <h1>山有扶苏</h1>
+//           </body>
+//         </html>`
+//     );
+//   }
 
-  return staticPath;
-};
+//   return staticPath;
+// };
 
 export interface ServerOptions {
   dev?: boolean;
@@ -68,14 +69,11 @@ export function createServer(opts: ServerOptions) {
       : {
           transport: {
             target: "pino-pretty",
+            options: {
+              singleLine: true,
+            },
           },
         },
-  });
-
-  void server.register(fastifyStatic, {
-    root: getStaticPath(),
-    serve: true,
-    prefix: "/",
   });
 
   void server.register(fastifyTRPCPlugin, {
@@ -83,9 +81,17 @@ export function createServer(opts: ServerOptions) {
     trpcOptions: { router: appRouter, createContext: createTRPCContext },
   });
 
-  server.setNotFoundHandler((_, reply) => {
-    return reply.sendFile("index.html");
-  });
+  // if (!dev) {
+  //   void server.register(fastifyStatic, {
+  //     root: getStaticPath(dev),
+  //     serve: true,
+  //     prefix: "/",
+  //   });
+
+  //   server.setNotFoundHandler((_, reply) => {
+  //     return reply.sendFile("index.html");
+  //   });
+  // }
 
   const stop = async () => {
     await server.close();

@@ -160,8 +160,6 @@ function RouteComponent() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div>{renderServerList()}</div>
-
       <ServerConfigDrawer
         trigger="添加一个新的服务器"
         buttonProps={{
@@ -169,6 +167,8 @@ function RouteComponent() {
           className: "w-full",
         }}
       />
+
+      <div>{renderServerList()}</div>
     </div>
   );
 }

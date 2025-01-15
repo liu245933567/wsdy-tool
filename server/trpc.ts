@@ -4,6 +4,7 @@ import { ZodError } from "zod";
 import { DBInstance } from "@wdt/db/client";
 import { eq } from "@wdt/db";
 import { AppConfig } from "@wdt/db/schema";
+import type { BaseLogger } from "pino";
 
 const getUser = (token: string) =>
   new Promise<{ id: string; name: string } | null>((resolve) => {
@@ -17,6 +18,7 @@ const getUser = (token: string) =>
   });
 
 type TRPCContext = {
+  logger?: BaseLogger;
   db: DBInstance;
   runMigrate: () => Promise<void>;
 };
@@ -36,7 +38,11 @@ export const createCallerFactory = t.createCallerFactory;
 
 export const createTRPCRouter = t.router;
 
-const timingMiddleware = t.middleware(async ({ next, path }) => {
+const timingMiddleware = t.middleware(async ({ next, path, ctx }) => {
+  if (ctx.logger) {
+    return next();
+  }
+
   const start = Date.now();
 
   if (t._config.isDev) {
