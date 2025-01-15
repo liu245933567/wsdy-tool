@@ -90,7 +90,7 @@ export function ServerConfigDrawer({
           {(onClose) => (
             <>
               <DrawerHeader className="flex flex-col gap-1">
-                添加新服务器
+                {values ? "编辑服务器" : "添加新服务器"}
               </DrawerHeader>
               <DrawerBody>
                 <div className="grid grid-cols-2 gap-4">

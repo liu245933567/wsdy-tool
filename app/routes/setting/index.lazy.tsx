@@ -10,7 +10,6 @@ import {
   CardFooter,
   CardHeader,
   Chip,
-  Switch,
 } from "@nextui-org/react";
 import { Icon } from "@iconify/react";
 import { toast } from "react-toastify";

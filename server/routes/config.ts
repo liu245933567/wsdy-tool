@@ -2,7 +2,7 @@ import { WdServerConfigNextSchema } from "@wdt/schema";
 import { publicProcedure } from "../trpc";
 import { getSerevrConfigService, wdKnex } from "@wdt/wd-service";
 import { AppConfig, DatabaseStoreConfig, ServerConfig } from "@wdt/db/schema";
-import { eq } from "@wdt/db";
+import { eq, and } from "@wdt/db";
 import { z } from "zod";
 
 export const configRouter = {
@@ -172,6 +172,17 @@ export const configRouter = {
       })
     )
     .mutation(async ({ input, ctx }) => {
+      const targetServerId = await ctx.db.query.AppConfig.findFirst({
+        where: and(
+          eq(AppConfig.name, "currentServerId"),
+          eq(AppConfig.value, input.serverId)
+        ),
+      });
+
+      if (targetServerId) {
+        throw new Error("当前服务器正在被使用，无法被删除");
+      }
+
       const serverConfig = await ctx.db.query.ServerConfig.findFirst({
         where: eq(ServerConfig.serverId, input.serverId),
       });
