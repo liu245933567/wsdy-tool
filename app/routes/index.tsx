@@ -14,7 +14,7 @@ function HomeComponent() {
           <Button
             as={Link}
             to="/about"
-            className="border-1 border-default-100 bg-default-50 text-small text-default-500 h-9 overflow-hidden px-[18px] py-2 font-normal leading-5"
+            className="h-9 overflow-hidden border-1 border-default-100 bg-default-50 px-[18px] py-2 text-small font-normal leading-5 text-default-500"
             endContent={
               <Icon
                 className="flex-none outline-none [&>path]:stroke-[2]"
@@ -32,14 +32,14 @@ function HomeComponent() {
               更便捷的方式 <br /> 管理您的玩家数据。
             </div>
           </div>
-          <p className="text-default-500 text-center font-normal leading-7 sm:w-[466px] sm:text-[18px]">
+          <p className="text-center font-normal leading-7 text-default-500 sm:w-[466px] sm:text-[18px]">
             本工具专注于提供更加人性化的交互方式来维护游戏数据及配置，不限终端，全平台适配，实时掌握您的玩家数据。
           </p>
           <div className="flex flex-col items-center justify-center gap-6 sm:flex-row">
             <Button
               as={Link}
               to="/dashboard/roles"
-              className="bg-default-foreground text-small h-10 w-[163px] px-[16px] py-[10px] font-medium leading-5 text-background"
+              className="h-10 w-[163px] bg-default-foreground px-[16px] py-[10px] text-small font-medium leading-5 text-background"
               radius="full"
             >
               开始使用
@@ -47,9 +47,9 @@ function HomeComponent() {
             <Button
               as={Link}
               to="/settings"
-              className="border-1 border-default-100 text-small h-10 w-[163px] px-[16px] py-[10px] font-medium leading-5"
+              className="h-10 w-[163px] border-1 border-default-100 px-[16px] py-[10px] text-small font-medium leading-5"
               endContent={
-                <span className="bg-default-100 pointer-events-none flex h-[22px] w-[22px] items-center justify-center rounded-full">
+                <span className="pointer-events-none flex h-[22px] w-[22px] items-center justify-center rounded-full bg-default-100">
                   <Icon
                     className="text-default-500 [&>path]:stroke-[1.5]"
                     icon="solar:arrow-right-linear"
@@ -61,6 +61,13 @@ function HomeComponent() {
               variant="bordered"
             >
               进入设置
+            </Button>
+            <Button
+              className="h-10 w-[163px] border-1 border-default-100 px-[16px] py-[10px] text-small font-medium leading-5"
+              radius="full"
+              color="primary"
+            >
+              立刻更新
             </Button>
           </div>
         </section>
