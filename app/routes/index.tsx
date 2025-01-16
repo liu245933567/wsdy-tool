@@ -1,3 +1,4 @@
+import { UpdateButton } from "@/components/update";
 import { Icon } from "@iconify-icon/react";
 import { Button } from "@nextui-org/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -62,13 +63,14 @@ function HomeComponent() {
             >
               进入设置
             </Button>
-            <Button
+            <UpdateButton />
+            {/* <Button
               className="h-10 w-[163px] border-1 border-default-100 px-[16px] py-[10px] text-small font-medium leading-5"
               radius="full"
               color="primary"
             >
               立刻更新
-            </Button>
+            </Button> */}
           </div>
         </section>
       </main>
