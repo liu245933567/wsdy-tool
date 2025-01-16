@@ -1,21 +1,20 @@
+import type { ButtonProps, ListboxItemProps } from "@nextui-org/react";
+import { useMemo } from "react";
 import { trpc } from "@/trpc";
 import { cn } from "@/utils";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import {
+  Button,
+  Drawer,
+  DrawerBody,
+  DrawerContent,
   Listbox,
   ListboxItem,
   Select,
   SelectItem,
-  ListboxItemProps,
-  Drawer,
-  Button,
   useDisclosure,
-  DrawerContent,
-  DrawerBody,
-  ButtonProps,
 } from "@nextui-org/react";
 import { useLocation } from "@tanstack/react-router";
-import { useMemo } from "react";
 
 export const useDashboardLinks = () => {
   const navData = useMemo<ListboxItemProps[]>(() => {
@@ -91,9 +90,9 @@ export const DashboardSidebar = ({
 }: DashboardSidebarProps) => {
   const serverConfig = trpc.config.serverConfig.useQuery();
 
-  const configs = serverConfig.data?.serverConfigList || [];
+  const configs = serverConfig.data?.serverConfigList ?? [];
 
-  const selectedServerId = new Set([serverConfig.data?.currentServerId || ""]);
+  const selectedServerId = new Set([serverConfig.data?.currentServerId ?? ""]);
 
   const { navData, pathname } = useDashboardLinks();
 
@@ -125,10 +124,10 @@ export const DashboardSidebar = ({
           as="nav"
           itemClasses={{
             base: cn(
-              "px-3 min-h-9 rounded-large h-[36px] data-[selected=true]:bg-default-100"
+              "h-[36px] min-h-9 rounded-large px-3 data-[selected=true]:bg-default-100",
             ),
             title: cn(
-              "text-small font-medium text-default-500 group-data-[selected=true]:text-foreground"
+              "text-small font-medium text-default-500 group-data-[selected=true]:text-foreground",
             ),
           }}
           aria-label="Listbox menu with icons"
@@ -160,10 +159,10 @@ interface DashboardSidebarDrawerProps {
 export const DashboardSidebarDrawer = ({
   buttonProps,
 }: DashboardSidebarDrawerProps) => {
-  const { isOpen, onOpen, onClose, onOpenChange } = useDisclosure();
+  const { isOpen, onOpen, onOpenChange } = useDisclosure();
   const { pathTitle } = useDashboardLinks();
 
-  const { className, ...restButtonProps } = buttonProps || {};
+  const { className, ...restButtonProps } = buttonProps ?? {};
 
   return (
     <>
@@ -175,7 +174,7 @@ export const DashboardSidebarDrawer = ({
         className={cn("h-7", className)}
         {...restButtonProps}
       >
-        {pathTitle || "山有扶苏"}
+        {pathTitle ?? "山有扶苏"}
       </Button>
       <Drawer
         aria-label="dashboard-sidebar"

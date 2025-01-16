@@ -1,8 +1,15 @@
 "use client";
 
+import type {
+  ColumnDef,
+  ColumnFiltersState,
+  SortingState,
+} from "@tanstack/react-table";
+import type { RoleInfoSimpleSchema } from "@wdt/schema";
 import React, { useMemo, useRef, useState } from "react";
 import { EmptyIcon } from "@/components";
 import { RoleInfo, RoleInfoSkeleton } from "@/components/role-info";
+import { allRolesQueryOptions } from "@/config/query";
 import { trpc } from "@/trpc";
 import { Icon } from "@iconify/react";
 import {
@@ -23,16 +30,12 @@ import {
 } from "@nextui-org/react";
 import { createLazyFileRoute, Link } from "@tanstack/react-router";
 import {
-  ColumnDef,
-  ColumnFiltersState,
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
-  SortingState,
   useReactTable,
 } from "@tanstack/react-table";
-import { RoleInfoSimpleSchema } from "@wdt/schema";
 import { produce } from "immer";
 import { debounce } from "lodash-es";
 import { toast } from "react-toastify";
@@ -43,17 +46,17 @@ export const Route = createLazyFileRoute("/dashboard/roles/")({
 });
 
 function RouteComponent() {
-  const allRolesQuery = trpc.roles.allRoles.useQuery(undefined, {
-    staleTime: 1000 * 60 * 60 * 24,
-    gcTime: 1000 * 60 * 60 * 24,
-  });
+  const allRolesQuery = trpc.roles.allRoles.useQuery(
+    undefined,
+    allRolesQueryOptions,
+  );
 
   const isClient = useIsClient();
 
   const onLineNumber = React.useMemo(() => {
     return (
-      allRolesQuery.data?.roleList?.filter((item) => item.status === 1)
-        .length || 0
+      allRolesQuery.data?.roleList.filter((item) => item.status === 1).length ??
+      0
     );
   }, [allRolesQuery.data]);
 
@@ -90,7 +93,7 @@ function RouteComponent() {
   }, []);
 
   const dataSource = useMemo(() => {
-    return allRolesQuery.data?.roleList || [];
+    return allRolesQuery.data?.roleList ?? [];
   }, [allRolesQuery.data]);
 
   const table = useReactTable<RoleInfoSimpleSchema>({
@@ -313,7 +316,7 @@ function RouteComponent() {
             color="primary"
             size="sm"
             onPress={() => {
-              allRolesQuery.refetch();
+              void allRolesQuery.refetch();
             }}
           >
             <Icon icon="material-symbols:refresh" width={16} />
@@ -480,9 +483,9 @@ function RouteComponent() {
     return (
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="text-xs">
-          {filterText}共 {allRolesQuery.data?.roleList?.length || 0}{" "}
+          {filterText}共 {allRolesQuery.data?.roleList.length ?? 0}
           位角色，在线人数
-          {onLineNumber || 0}
+          {onLineNumber}
         </div>
         <Pagination
           isCompact

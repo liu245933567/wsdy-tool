@@ -1,13 +1,11 @@
 // import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "url";
+import type { CreateFastifyContextOptions } from "@trpc/server/adapters/fastify";
 // import fastifyStatic from "@fastify/static";
-import {
-  type CreateFastifyContextOptions,
-  fastifyTRPCPlugin,
-} from "@trpc/server/adapters/fastify";
-import fastify from "fastify";
+import { fastifyTRPCPlugin } from "@trpc/server/adapters/fastify";
 import { createDb } from "@wdt/db/client";
+import fastify from "fastify";
 
 import { appRouter } from "./";
 
@@ -16,10 +14,10 @@ const __dirname = path.dirname(__filename);
 
 const { db, runMigrate } = createDb(
   path.resolve(__dirname, "../data/wdt.sqlite"),
-  path.resolve(__dirname, "../migrations")
+  path.resolve(__dirname, "../migrations"),
 );
 
-const createTRPCContext = async ({ req, res }: CreateFastifyContextOptions) => {
+const createTRPCContext = ({ req, res }: CreateFastifyContextOptions) => {
   return {
     req,
     res,
@@ -112,6 +110,7 @@ export function createServer(opts: ServerOptions) {
 }
 
 const server = createServer({
+  // eslint-disable-next-line turbo/no-undeclared-env-vars
   dev: process.env.NODE_ENV === "development",
   port: 3001,
   prefix: "/trpc",

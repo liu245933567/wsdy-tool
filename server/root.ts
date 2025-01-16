@@ -1,9 +1,10 @@
+import { configRouter } from "./routes/config";
 import { demoRouter } from "./routes/demo";
+import { dummyRouter } from "./routes/dummy";
+import { roleRouter } from "./routes/role";
+import { rolesRouter } from "./routes/roles";
 import { userRouter } from "./routes/user";
 import { createTRPCRouter } from "./trpc";
-import { configRouter } from "./routes/config";
-import { rolesRouter } from "./routes/roles";
-import { dummyRouter } from "./routes/dummy";
 
 export const appRouter = createTRPCRouter({
   demo: demoRouter,
@@ -11,6 +12,7 @@ export const appRouter = createTRPCRouter({
   config: configRouter,
   roles: rolesRouter,
   dummy: dummyRouter,
+  role: roleRouter,
 });
 
 export type AppRouter = typeof appRouter;

@@ -2,19 +2,8 @@ import {
   DashboardSidebar,
   DashboardSidebarDrawer,
 } from "@/biz-component/dashboard-sldebar";
+import { NavPortal } from "@/components";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-
-const CurrentPortal = ({ children }: { children: React.ReactNode }) => {
-  const [container, setContainer] = useState<HTMLElement>();
-
-  useEffect(() => {
-    setContainer(document.getElementById("out-nav") as HTMLElement);
-  }, []);
-
-  return container ? createPortal(children, container) : null;
-};
 
 export const Route = createFileRoute("/dashboard")({
   component: RouteComponent,
@@ -22,17 +11,17 @@ export const Route = createFileRoute("/dashboard")({
 
 function RouteComponent() {
   return (
-    <div className="flex-grow flex">
-      <div className="hidden md:block border-r-small border-r-default-200 dark:border-r-default-100">
+    <div className="flex flex-grow">
+      <div className="hidden border-r-small border-r-default-200 md:block dark:border-r-default-100">
         <DashboardSidebar />
       </div>
-      <CurrentPortal>
+      <NavPortal>
         <DashboardSidebarDrawer
           buttonProps={{
             className: "md:hidden",
           }}
         />
-      </CurrentPortal>
+      </NavPortal>
 
       <div className="flex-grow p-4">
         <Outlet />
