@@ -14,9 +14,6 @@ export function createRouter() {
     routeTree,
     defaultPreload: "intent",
     history: isElectron ? createHashHistory() : createBrowserHistory(),
-    context: {
-      auth: undefined!,
-    },
     defaultPendingComponent: () => (
       <div className="flex h-full min-h-96 items-center justify-center text-2xl">
         <Spinner size="lg" />

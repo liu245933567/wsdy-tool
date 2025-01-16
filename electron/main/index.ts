@@ -1,3 +1,4 @@
+/* eslint-disable turbo/no-undeclared-env-vars */
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
@@ -9,6 +10,7 @@ import { createIPCHandler } from "trpc-electron/main";
 
 import { update } from "./update";
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const require = createRequire(import.meta.url);
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -76,7 +78,7 @@ function createTrayIcon() {
   tray.on("click", () => win?.show());
 }
 
-async function createWindow() {
+function createWindow() {
   win = new BrowserWindow({
     width: 1300,
     height: 840,
@@ -98,13 +100,13 @@ async function createWindow() {
 
   if (VITE_DEV_SERVER_URL) {
     // #298
-    win.loadURL(VITE_DEV_SERVER_URL);
+    void win.loadURL(VITE_DEV_SERVER_URL);
     // Open devTool if the app is not packaged
     // win.webContents.openDevTools({
     //   mode: "detach",
     // });
   } else {
-    win.loadFile(indexHtml);
+    void win.loadFile(indexHtml);
   }
 
   // Test actively push message to the Electron-Renderer
@@ -114,14 +116,15 @@ async function createWindow() {
 
   // Make all links open with the browser, not with the application
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith("https:")) shell.openExternal(url);
+    if (url.startsWith("https:")) void shell.openExternal(url);
     return { action: "deny" };
   });
 
   createIPCHandler({
     router: appRouter,
     windows: [win],
-    async createContext(opts) {
+    // eslint-disable-next-line @typescript-eslint/require-await
+    async createContext() {
       return {
         db,
         runMigrate,
@@ -133,7 +136,7 @@ async function createWindow() {
   update(win);
 }
 
-app.whenReady().then(async () => {
+void app.whenReady().then(async () => {
   await runMigrate();
   createWindow();
   createTrayIcon();
@@ -172,9 +175,9 @@ ipcMain.handle("open-win", (_, arg) => {
   });
 
   if (VITE_DEV_SERVER_URL) {
-    childWindow.loadURL(`${VITE_DEV_SERVER_URL}#${arg}`);
+    void childWindow.loadURL(`${VITE_DEV_SERVER_URL}#${arg}`);
   } else {
-    childWindow.loadFile(indexHtml, { hash: arg });
+    void childWindow.loadFile(indexHtml, { hash: arg });
   }
 });
 

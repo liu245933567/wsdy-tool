@@ -1,4 +1,3 @@
-import type { AuthContext } from "@/hooks";
 import type { NavigateOptions, ToOptions } from "@tanstack/react-router";
 import { BasicNavigationHeader } from "@/components/basic-navigation-header";
 import { useThemeNextUI } from "@/hooks";
@@ -22,11 +21,7 @@ declare module "@react-types/shared" {
   }
 }
 
-export interface RouterAppContext {
-  auth: AuthContext;
-}
-
-export const Route = createRootRouteWithContext<RouterAppContext>()({
+export const Route = createRootRouteWithContext()({
   component: RootComponent,
 });
 

@@ -6,8 +6,11 @@ import { AVATAR_ENUM } from "@/config";
 import { allRolesQueryOptions } from "@/config/query";
 import { trpc } from "@/trpc";
 import { Icon } from "@iconify/react";
+import type {
+  ButtonProps} from "@nextui-org/react";
 import {
   Avatar,
+  Button,
   Drawer,
   DrawerBody,
   DrawerContent,
@@ -22,16 +25,12 @@ import { useDebounce } from "ahooks";
 import { useWindowSize } from "usehooks-ts";
 
 export const RolesSelectDrawer = ({
-  trigger,
-  classnames,
+  children,
+  buttonProps,
   onSelect,
 }: {
-  trigger:
-    | React.ReactNode
-    | ((props: { onOpen: () => void }) => React.ReactNode);
-  classnames?: {
-    trigger?: string;
-  };
+  children: React.ReactNode;
+  buttonProps?: ButtonProps;
   onSelect?: (item: RoleInfoSimpleSchema) => void;
 }) => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
@@ -106,13 +105,14 @@ export const RolesSelectDrawer = ({
 
   return (
     <>
-      <div className={classnames?.trigger} onClick={onOpen}>
-        {typeof trigger === "function"
-          ? trigger({
-              onOpen,
-            })
-          : trigger}
-      </div>
+      <Button
+        onPress={() => {
+          onOpen();
+        }}
+        {...buttonProps}
+      >
+        {children}
+      </Button>
       <Drawer
         aria-label="roles-select-drawer"
         isOpen={isOpen}

@@ -1,8 +1,16 @@
-import type { ListboxItemProps } from "@nextui-org/react";
+import type { ButtonProps, ListboxItemProps } from "@nextui-org/react";
 import type { Href } from "@react-types/shared";
 import { useMemo } from "react";
 import { cn } from "@/utils";
-import { Listbox, ListboxItem } from "@nextui-org/react";
+import {
+  Button,
+  Drawer,
+  DrawerBody,
+  DrawerContent,
+  Listbox,
+  ListboxItem,
+  useDisclosure,
+} from "@nextui-org/react";
 import { useLocation } from "@tanstack/react-router";
 
 export const useRoleLinks = ({ gid }: { gid: string }) => {
@@ -111,3 +119,59 @@ export function RoleSidebar({
     </div>
   );
 }
+
+interface RoleSidebarDrawerProps {
+  gid: string;
+  buttonProps?: ButtonProps;
+}
+
+export const RoleSidebarDrawer = ({
+  gid,
+  buttonProps,
+}: RoleSidebarDrawerProps) => {
+  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const { pathTitle } = useRoleLinks({ gid });
+
+  const { onPress, className, ...restButtonProps } = buttonProps ?? {};
+
+  return (
+    <>
+      <Button
+        onPress={(evt) => {
+          onOpen();
+          onPress?.(evt);
+        }}
+        {...restButtonProps}
+        className={cn(className)}
+      >
+        {pathTitle ?? "山有扶苏"}
+      </Button>
+      <Drawer
+        aria-label="dashboard-sidebar"
+        isOpen={isOpen}
+        closeButton={<span />}
+        classNames={{
+          body: "p-0",
+        }}
+        placement="left"
+        className="w-56"
+        onOpenChange={onOpenChange}
+      >
+        <DrawerContent>
+          {(onClose) => (
+            <DrawerBody>
+              <RoleSidebar
+                gid={gid}
+                listboxItemProps={{
+                  onPress() {
+                    onClose();
+                  },
+                }}
+              />
+            </DrawerBody>
+          )}
+        </DrawerContent>
+      </Drawer>
+    </>
+  );
+};
