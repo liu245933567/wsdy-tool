@@ -15,7 +15,7 @@ export function createRouter() {
     defaultPreload: "intent",
     history: isElectron ? createHashHistory() : createBrowserHistory(),
     defaultPendingComponent: () => (
-      <div className="flex h-full min-h-96 items-center justify-center text-2xl">
+      <div className="flex h-full min-h-screen items-center justify-center text-2xl bg-gray-100">
         <Spinner size="lg" />
       </div>
     ),

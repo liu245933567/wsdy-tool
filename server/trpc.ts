@@ -1,17 +1,20 @@
+import type { DBInstance } from "@wdt/db/client";
+import type { BaseLogger } from "pino";
 import { initTRPC, TRPCError } from "@trpc/server";
+import { count, eq } from "@wdt/db";
+import { AppConfig, ServerConfig, User } from "@wdt/db/schema";
+import { wdKnex } from "@wdt/wd-service";
 import superjson from "superjson";
 import { ZodError } from "zod";
-import { DBInstance } from "@wdt/db/client";
-import { eq } from "@wdt/db";
-import { AppConfig, ServerConfig } from "@wdt/db/schema";
-import type { BaseLogger } from "pino";
-import { wdKnex } from "@wdt/wd-service";
 
-type TRPCContext = {
+import { isElectron, verifyJwtToken } from "./utils";
+
+interface TRPCContext {
   logger?: BaseLogger;
   db: DBInstance;
+  authorization?: string;
   runMigrate: () => Promise<void>;
-};
+}
 
 const t = initTRPC.context<TRPCContext>().create({
   transformer: superjson,
@@ -48,10 +51,63 @@ const timingMiddleware = t.middleware(async ({ next, path, ctx }) => {
   return result;
 });
 
+const authMiddleware = t.middleware(async ({ next, ctx }) => {
+  if (isElectron()) {
+    return next({
+      ctx: {
+        ...ctx,
+        userInfo: {
+          userId: "shanyoufusu",
+          email: "245933567@qq.com",
+        },
+      },
+    });
+  }
+
+  const totalArr = await ctx.db.select({ value: count() }).from(User);
+
+  const total = totalArr[0]?.value ?? 0;
+
+  if (total === 0) {
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "当前还未注册用户",
+    });
+  }
+
+  if (!ctx.authorization) {
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "请先登录",
+    });
+  }
+
+  try {
+    const userInfo = verifyJwtToken(ctx.authorization);
+    return next({
+      ctx: {
+        ...ctx,
+        userInfo,
+      },
+    });
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  } catch (error) {
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: "请先登录",
+    });
+  }
+});
+
 export const publicProcedure = t.procedure.use(timingMiddleware);
+
+export const protectedAuthProcedure = t.procedure
+  .use(timingMiddleware)
+  .use(authMiddleware);
 
 export const protectedProcedure = t.procedure
   .use(timingMiddleware)
+  .use(authMiddleware)
   .use(async ({ ctx, next }) => {
     const currentServer = await ctx.db.query.AppConfig.findFirst({
       where: eq(AppConfig.name, "currentServerId"),

@@ -1,6 +1,12 @@
-import type { NavigateOptions, ToOptions } from "@tanstack/react-router";
+import type {
+  NavigateOptions,
+  ParsedLocation,
+  ToOptions,
+} from "@tanstack/react-router";
 import { BasicNavigationHeader } from "@/components/basic-navigation-header";
 import { useThemeNextUI } from "@/hooks";
+import { trpcQueryUtils } from "@/trpc";
+import { cn } from "@/utils";
 import { Icon } from "@iconify/react";
 import { NextUIProvider } from "@nextui-org/react";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
@@ -8,12 +14,18 @@ import {
   CatchBoundary,
   createRootRouteWithContext,
   Outlet,
+  redirect,
+  useLocation,
   useRouter,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/router-devtools";
 import { ToastContainer } from "react-toastify";
 
-/* eslint-disable turbo/no-undeclared-env-vars */
+const noAuth = (location: ParsedLocation) => {
+  return (
+    location.pathname === "/auth/login" || location.pathname === "/auth/reg"
+  );
+};
 
 declare module "@react-types/shared" {
   interface RouterConfig {
@@ -23,12 +35,42 @@ declare module "@react-types/shared" {
   }
 }
 
-export const Route = createRootRouteWithContext()({
+interface RouterContext {
+  userInfo?: {
+    userId: string;
+    email: string;
+  };
+}
+
+export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootComponent,
+  async beforeLoad({ context, location }) {
+    if (noAuth(location)) {
+      return;
+    }
+    try {
+      const userInfo = await trpcQueryUtils.user.current.ensureData();
+
+      context.userInfo = userInfo.info;
+    } catch (error) {
+      const { message } = error as Error;
+      if (message.includes("当前还未注册用户")) {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error
+        throw redirect({ to: "/auth/reg" });
+      } else {
+        // eslint-disable-next-line @typescript-eslint/only-throw-error
+        throw redirect({ to: "/auth/login" });
+      }
+    }
+  },
 });
 
 function RootComponent() {
   const router = useRouter();
+
+  const location = useLocation();
+
+  const hiddenTitleBar = noAuth(location);
 
   const { theme, setThemeMode } = useThemeNextUI();
 
@@ -38,7 +80,11 @@ function RootComponent() {
       useHref={(to) => router.buildLocation({ to }).href}
     >
       <main className="flex min-h-screen flex-col">
-        <BasicNavigationHeader setThemeMode={setThemeMode} theme={theme} />
+        <BasicNavigationHeader
+          className={cn(hiddenTitleBar && "hidden")}
+          setThemeMode={setThemeMode}
+          theme={theme}
+        />
 
         <CatchBoundary
           getResetKey={() => "reset"}
@@ -70,6 +116,7 @@ function RootComponent() {
         // pauseOnHover
         // transition: Bounce,
       />
+      {/* eslint-disable-next-line turbo/no-undeclared-env-vars */}
       {import.meta.env.DEV && (
         <>
           <TanStackRouterDevtools position="bottom-left" />

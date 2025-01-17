@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
-import { int, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { relations } from "drizzle-orm";
+import { int, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 /**
  * 项目配置库
@@ -81,3 +81,20 @@ export const ServerConfigRelations = relations(ServerConfig, ({ one }) => ({
     references: [DatabaseStoreConfig.dbId],
   }),
 }));
+
+/**
+ * 用户表
+ */
+export const User = sqliteTable("user", {
+  userId: text("user_id", { length: 36 })
+    .primaryKey()
+    .$defaultFn(() => randomUUID()),
+  email: text("email").unique().notNull(),
+  password: text("password").notNull(),
+  createdAt: int("created_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: int("updated_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});

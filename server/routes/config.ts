@@ -1,15 +1,16 @@
-import { WdServerConfigNextSchema } from "@wdt/schema";
-import { publicProcedure } from "../trpc";
-import { getSerevrConfigService, wdKnex } from "@wdt/wd-service";
+import { and, eq } from "@wdt/db";
 import { AppConfig, DatabaseStoreConfig, ServerConfig } from "@wdt/db/schema";
-import { eq, and } from "@wdt/db";
+import { WdServerConfigNextSchema } from "@wdt/schema";
+import { getSerevrConfigService, wdKnex } from "@wdt/wd-service";
 import { z } from "zod";
+
+import { protectedAuthProcedure } from "../trpc";
 
 export const configRouter = {
   /**
    * 服务器配置
    */
-  serverConfig: publicProcedure.query(async ({ ctx }) => {
+  serverConfig: protectedAuthProcedure.query(async ({ ctx }) => {
     const result = await ctx.db.query.ServerConfig.findMany({
       with: {
         dbConfig: true,
@@ -36,7 +37,7 @@ export const configRouter = {
   /**
    * 设置当前服务器
    */
-  setCurrentServerId: publicProcedure
+  setCurrentServerId: protectedAuthProcedure
     .input(z.object({ serverId: z.string() }))
     .mutation(async ({ input, ctx }) => {
       const currentServerId = await ctx.db.query.AppConfig.findFirst({
@@ -59,7 +60,7 @@ export const configRouter = {
   /**
    * 添加服务器配置
    */
-  createServerConfig: publicProcedure
+  createServerConfig: protectedAuthProcedure
     .input(WdServerConfigNextSchema)
     .mutation(async ({ input, ctx }) => {
       const knex = wdKnex({
@@ -105,7 +106,7 @@ export const configRouter = {
   /**
    * 更新服务器配置
    */
-  updateServerConfig: publicProcedure
+  updateServerConfig: protectedAuthProcedure
     .input(WdServerConfigNextSchema)
     .mutation(async ({ input, ctx }) => {
       if (!input.serverId) {
@@ -165,17 +166,17 @@ export const configRouter = {
   /**
    * 删除服务器配置
    */
-  deleteServerConfig: publicProcedure
+  deleteServerConfig: protectedAuthProcedure
     .input(
       z.object({
         serverId: z.string(),
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       const targetServerId = await ctx.db.query.AppConfig.findFirst({
         where: and(
           eq(AppConfig.name, "currentServerId"),
-          eq(AppConfig.value, input.serverId)
+          eq(AppConfig.value, input.serverId),
         ),
       });
 

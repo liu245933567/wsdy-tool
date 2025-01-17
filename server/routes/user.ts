@@ -1,17 +1,80 @@
 import type { TRPCRouterRecord } from "@trpc/server";
-import type { UserAuthInfo } from "@wdt/schema";
+import { eq } from "@wdt/db";
+import { User } from "@wdt/db/schema";
+import { z } from "zod";
 
-import { publicProcedure } from "../trpc";
+import { protectedAuthProcedure, publicProcedure } from "../trpc";
+import { genJwtToken } from "../utils";
 
 export const userRouter = {
-  current: publicProcedure.query(() => {
-    const result: UserAuthInfo = {
-      id: "1",
-      phone: "17866615243",
-      name: "山有扶苏",
-      avatar:
-        "https://i0.hdslb.com/bfs/face/a5e0bf820f21f85639ab5b8cffe9deae89240b65.jpg@240w_240h_1c_1s_!web-avatar-nav.avif",
+  current: protectedAuthProcedure.query(({ ctx }) => {
+    return {
+      info: ctx.userInfo,
     };
-    return result;
   }),
+
+  /** 用户注册 */
+  register: publicProcedure
+    .input(
+      z.object({
+        email: z.string().email(),
+        password: z.string(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const list = await ctx.db.query.User.findMany();
+
+      if (list.length > 1) {
+        throw new Error("账号数量超过限制");
+      }
+
+      const target = await ctx.db.query.User.findFirst({
+        where: eq(User.email, input.email.toLowerCase()),
+      });
+
+      if (target) {
+        throw new Error("邮箱已注册，请直接登录或者使用其他邮箱注册");
+      }
+
+      const user = await ctx.db.insert(User).values({
+        email: input.email.toLowerCase(),
+        password: input.password,
+      });
+
+      return {
+        userInfo: user,
+      };
+    }),
+
+  /** 用户登录 */
+  login: publicProcedure
+    .input(
+      z.object({
+        email: z.string().email(),
+        password: z.string(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const user = await ctx.db.query.User.findFirst({
+        where: eq(User.email, input.email.toLowerCase()),
+      });
+
+      if (!user) {
+        throw new Error("用户不存在");
+      }
+
+      if (user.password !== input.password) {
+        throw new Error("密码错误");
+      }
+
+      const token = genJwtToken({
+        userId: user.userId,
+        email: user.email,
+      });
+
+      return {
+        userInfo: user,
+        token,
+      };
+    }),
 } satisfies TRPCRouterRecord;

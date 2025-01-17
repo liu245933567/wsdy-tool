@@ -19,6 +19,7 @@ import { WdIcon } from "./social";
 import "@/routeTree.gen";
 
 import { useIsElectron } from "@/hooks";
+import { cn } from "@/utils";
 import { Link, useLocation, useRouter } from "@tanstack/react-router";
 
 import { ElectronCloseButton, ElectronMinimizeButton } from "./close-button";
@@ -78,12 +79,14 @@ const navList = [
 
 interface BasicNavigationHeaderProps {
   theme: "light" | "dark";
+  className?: string;
   setThemeMode: (theme: "light" | "dark" | "system") => void;
 }
 
 export const BasicNavigationHeader = ({
   theme,
   setThemeMode,
+  className,
 }: BasicNavigationHeaderProps) => {
   const isElectron = useIsElectron();
 
@@ -94,7 +97,7 @@ export const BasicNavigationHeader = ({
   return (
     <Navbar
       isBordered
-      className="title-bar"
+      className={cn("title-bar", className)}
       isMenuOpen={isMenuOpen}
       onMenuOpenChange={setIsMenuOpen}
     >

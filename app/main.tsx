@@ -27,12 +27,14 @@ postMessage({ payload: "removeLoading" }, "*");
 // Set up a Router instance
 const router = createRouter();
 
-const rootElement = document.getElementById("root")!;
+const rootElement = document.getElementById("root");
+
+if (!rootElement) throw new Error("Root element not found");
 
 const root = ReactDOM.createRoot(rootElement);
 
 root.render(
   <React.StrictMode>
     <RouterProvider router={router} />
-  </React.StrictMode>
+  </React.StrictMode>,
 );
