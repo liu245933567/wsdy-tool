@@ -36,13 +36,22 @@ export const userRouter = {
         throw new Error("邮箱已注册，请直接登录或者使用其他邮箱注册");
       }
 
-      const user = await ctx.db.insert(User).values({
-        email: input.email.toLowerCase(),
-        password: input.password,
-      });
+      const user = await ctx.db
+        .insert(User)
+        .values({
+          email: input.email.toLowerCase(),
+          password: input.password,
+        })
+        .returning();
+
+      const { userId, email } = user[0];
 
       return {
         userInfo: user,
+        authorization: genJwtToken({
+          userId,
+          email,
+        }),
       };
     }),
 
@@ -67,14 +76,14 @@ export const userRouter = {
         throw new Error("密码错误");
       }
 
-      const token = genJwtToken({
+      const authorization = genJwtToken({
         userId: user.userId,
         email: user.email,
       });
 
       return {
         userInfo: user,
-        token,
+        authorization,
       };
     }),
 } satisfies TRPCRouterRecord;

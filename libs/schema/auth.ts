@@ -7,14 +7,19 @@ export const sendRegistrationCodeSchema = z.object({
 
 export type SendRegistrationCode = z.infer<typeof sendRegistrationCodeSchema>;
 
-export const verifySchema = z.object({
-  confirmationCode: z.string(),
-  email: z.string().email(),
-  password: z
-    .string()
-    .min(8, { message: "Password must be at least 8 characters." })
-    .max(64, { message: "Password must be at most 64 characters." }),
-});
+export const verifySchema = z
+  .object({
+    email: z.string().email(),
+    password: z
+      .string()
+      .min(8, { message: "密码至少8位" })
+      .max(64, { message: "密码最多64位" }),
+    confirmPassword: z.string().min(1),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "密码不一致",
+    path: ["confirmPassword"],
+  });
 
 export type Verify = z.infer<typeof verifySchema>;
 

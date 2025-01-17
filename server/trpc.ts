@@ -13,7 +13,6 @@ interface TRPCContext {
   logger?: BaseLogger;
   db: DBInstance;
   authorization?: string;
-  runMigrate: () => Promise<void>;
 }
 
 const t = initTRPC.context<TRPCContext>().create({

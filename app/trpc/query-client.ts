@@ -1,10 +1,10 @@
+import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import {
   defaultShouldDehydrateQuery,
   QueryClient,
 } from "@tanstack/react-query";
-import SuperJSON from "superjson";
-import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { persistQueryClient } from "@tanstack/react-query-persist-client";
+import SuperJSON from "superjson";
 
 export const createQueryClient = () => {
   const queryClient = new QueryClient({
@@ -31,7 +31,7 @@ export const createQueryClient = () => {
     storage: typeof window !== "undefined" ? window.localStorage : undefined,
   });
 
-  persistQueryClient({
+  void persistQueryClient({
     queryClient,
     persister: localStoragePersister,
     maxAge: 24 * 60 * 60 * 1000,

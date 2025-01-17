@@ -19,8 +19,6 @@ import { Route as AuthRouteImport } from './routes/auth/route'
 import { Route as IndexImport } from './routes/index'
 import { Route as UserRegImport } from './routes/user/reg'
 import { Route as UserAuthImport } from './routes/user/auth'
-import { Route as AuthRegImport } from './routes/auth/reg'
-import { Route as AuthLoginImport } from './routes/auth/login'
 import { Route as RoleGidRouteImport } from './routes/role/$gid/route'
 import { Route as RoleGidWuhunIndexImport } from './routes/role/$gid/wuhun/index'
 import { Route as RoleGidTaiyinIndexImport } from './routes/role/$gid/taiyin/index'
@@ -37,6 +35,8 @@ const SettingIndexLazyImport = createFileRoute('/setting/')()
 const EtcIndexLazyImport = createFileRoute('/etc/')()
 const DashboardIndexLazyImport = createFileRoute('/dashboard/')()
 const CommentIndexLazyImport = createFileRoute('/comment/')()
+const AuthRegLazyImport = createFileRoute('/auth/reg')()
+const AuthLoginLazyImport = createFileRoute('/auth/login')()
 const RoleGidIndexLazyImport = createFileRoute('/role/$gid/')()
 const DashboardRolesIndexLazyImport = createFileRoute('/dashboard/roles/')()
 const DashboardRankIndexLazyImport = createFileRoute('/dashboard/rank/')()
@@ -112,6 +112,18 @@ const CommentIndexLazyRoute = CommentIndexLazyImport.update({
   getParentRoute: () => rootRoute,
 } as any).lazy(() => import('./routes/comment/index.lazy').then((d) => d.Route))
 
+const AuthRegLazyRoute = AuthRegLazyImport.update({
+  id: '/reg',
+  path: '/reg',
+  getParentRoute: () => AuthRouteRoute,
+} as any).lazy(() => import('./routes/auth/reg.lazy').then((d) => d.Route))
+
+const AuthLoginLazyRoute = AuthLoginLazyImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AuthRouteRoute,
+} as any).lazy(() => import('./routes/auth/login.lazy').then((d) => d.Route))
+
 const UserRegRoute = UserRegImport.update({
   id: '/user/reg',
   path: '/user/reg',
@@ -122,18 +134,6 @@ const UserAuthRoute = UserAuthImport.update({
   id: '/user/auth',
   path: '/user/auth',
   getParentRoute: () => rootRoute,
-} as any)
-
-const AuthRegRoute = AuthRegImport.update({
-  id: '/reg',
-  path: '/reg',
-  getParentRoute: () => AuthRouteRoute,
-} as any)
-
-const AuthLoginRoute = AuthLoginImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => AuthRouteRoute,
 } as any)
 
 const RoleGidRouteRoute = RoleGidRouteImport.update({
@@ -340,20 +340,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RoleGidRouteImport
       parentRoute: typeof rootRoute
     }
-    '/auth/login': {
-      id: '/auth/login'
-      path: '/login'
-      fullPath: '/auth/login'
-      preLoaderRoute: typeof AuthLoginImport
-      parentRoute: typeof AuthRouteImport
-    }
-    '/auth/reg': {
-      id: '/auth/reg'
-      path: '/reg'
-      fullPath: '/auth/reg'
-      preLoaderRoute: typeof AuthRegImport
-      parentRoute: typeof AuthRouteImport
-    }
     '/user/auth': {
       id: '/user/auth'
       path: '/user/auth'
@@ -367,6 +353,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/user/reg'
       preLoaderRoute: typeof UserRegImport
       parentRoute: typeof rootRoute
+    }
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginLazyImport
+      parentRoute: typeof AuthRouteImport
+    }
+    '/auth/reg': {
+      id: '/auth/reg'
+      path: '/reg'
+      fullPath: '/auth/reg'
+      preLoaderRoute: typeof AuthRegLazyImport
+      parentRoute: typeof AuthRouteImport
     }
     '/comment/': {
       id: '/comment/'
@@ -556,13 +556,13 @@ declare module '@tanstack/react-router' {
 // Create and export the route tree
 
 interface AuthRouteRouteChildren {
-  AuthLoginRoute: typeof AuthLoginRoute
-  AuthRegRoute: typeof AuthRegRoute
+  AuthLoginLazyRoute: typeof AuthLoginLazyRoute
+  AuthRegLazyRoute: typeof AuthRegLazyRoute
 }
 
 const AuthRouteRouteChildren: AuthRouteRouteChildren = {
-  AuthLoginRoute: AuthLoginRoute,
-  AuthRegRoute: AuthRegRoute,
+  AuthLoginLazyRoute: AuthLoginLazyRoute,
+  AuthRegLazyRoute: AuthRegLazyRoute,
 }
 
 const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
@@ -639,10 +639,10 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/role/$gid': typeof RoleGidRouteRouteWithChildren
-  '/auth/login': typeof AuthLoginRoute
-  '/auth/reg': typeof AuthRegRoute
   '/user/auth': typeof UserAuthRoute
   '/user/reg': typeof UserRegRoute
+  '/auth/login': typeof AuthLoginLazyRoute
+  '/auth/reg': typeof AuthRegLazyRoute
   '/comment': typeof CommentIndexLazyRoute
   '/dashboard/': typeof DashboardIndexLazyRoute
   '/etc': typeof EtcIndexLazyRoute
@@ -675,10 +675,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
   '/about': typeof AboutRoute
-  '/auth/login': typeof AuthLoginRoute
-  '/auth/reg': typeof AuthRegRoute
   '/user/auth': typeof UserAuthRoute
   '/user/reg': typeof UserRegRoute
+  '/auth/login': typeof AuthLoginLazyRoute
+  '/auth/reg': typeof AuthRegLazyRoute
   '/comment': typeof CommentIndexLazyRoute
   '/dashboard': typeof DashboardIndexLazyRoute
   '/etc': typeof EtcIndexLazyRoute
@@ -714,10 +714,10 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/role/$gid': typeof RoleGidRouteRouteWithChildren
-  '/auth/login': typeof AuthLoginRoute
-  '/auth/reg': typeof AuthRegRoute
   '/user/auth': typeof UserAuthRoute
   '/user/reg': typeof UserRegRoute
+  '/auth/login': typeof AuthLoginLazyRoute
+  '/auth/reg': typeof AuthRegLazyRoute
   '/comment/': typeof CommentIndexLazyRoute
   '/dashboard/': typeof DashboardIndexLazyRoute
   '/etc/': typeof EtcIndexLazyRoute
@@ -754,10 +754,10 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/about'
     | '/role/$gid'
-    | '/auth/login'
-    | '/auth/reg'
     | '/user/auth'
     | '/user/reg'
+    | '/auth/login'
+    | '/auth/reg'
     | '/comment'
     | '/dashboard/'
     | '/etc'
@@ -789,10 +789,10 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/about'
-    | '/auth/login'
-    | '/auth/reg'
     | '/user/auth'
     | '/user/reg'
+    | '/auth/login'
+    | '/auth/reg'
     | '/comment'
     | '/dashboard'
     | '/etc'
@@ -826,10 +826,10 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/about'
     | '/role/$gid'
-    | '/auth/login'
-    | '/auth/reg'
     | '/user/auth'
     | '/user/reg'
+    | '/auth/login'
+    | '/auth/reg'
     | '/comment/'
     | '/dashboard/'
     | '/etc/'
@@ -955,19 +955,19 @@ export const routeTree = rootRoute
         "/role/$gid/baggage/send-jewelry/"
       ]
     },
-    "/auth/login": {
-      "filePath": "auth/login.tsx",
-      "parent": "/auth"
-    },
-    "/auth/reg": {
-      "filePath": "auth/reg.tsx",
-      "parent": "/auth"
-    },
     "/user/auth": {
       "filePath": "user/auth.tsx"
     },
     "/user/reg": {
       "filePath": "user/reg.tsx"
+    },
+    "/auth/login": {
+      "filePath": "auth/login.lazy.tsx",
+      "parent": "/auth"
+    },
+    "/auth/reg": {
+      "filePath": "auth/reg.lazy.tsx",
+      "parent": "/auth"
     },
     "/comment/": {
       "filePath": "comment/index.lazy.tsx"

@@ -7,6 +7,16 @@ import electron from "vite-plugin-electron/simple";
 
 import pkg from "./package.json";
 
+export const alias = {
+  "@": path.join(__dirname, "app"),
+  "@wdt/server": path.join(__dirname, "server"),
+  "@wdt/schema": path.join(__dirname, "libs/schema"),
+  "@wdt/wd-service": path.join(__dirname, "libs/wdb"),
+  "@wdt/wd-utils": path.join(__dirname, "libs/utils"),
+  "@wdt/wd-content": path.join(__dirname, "libs/wcontent"),
+  "@wdt/db": path.join(__dirname, "db"),
+};
+
 // https://vitejs.dev/config/
 export default defineConfig(({ command }) => {
   rmSync("dist-electron", { recursive: true, force: true });
@@ -14,16 +24,6 @@ export default defineConfig(({ command }) => {
   const isServe = command === "serve";
   const isBuild = command === "build";
   const sourcemap = isServe || !!process.env.VSCODE_DEBUG;
-
-  const alias = {
-    "@": path.join(__dirname, "app"),
-    "@wdt/server": path.join(__dirname, "server"),
-    "@wdt/schema": path.join(__dirname, "libs/schema"),
-    "@wdt/wd-service": path.join(__dirname, "libs/wdb"),
-    "@wdt/wd-utils": path.join(__dirname, "libs/utils"),
-    "@wdt/wd-content": path.join(__dirname, "libs/wcontent"),
-    "@wdt/db": path.join(__dirname, "db"),
-  };
 
   const serverConfig =
     (process.env.VSCODE_DEBUG &&
@@ -55,7 +55,7 @@ export default defineConfig(({ command }) => {
               onstart(args) {
                 if (process.env.VSCODE_DEBUG) {
                   console.log(
-                    /* For `.vscode/.debug.script.mjs` */ "[startup] Electron App"
+                    /* For `.vscode/.debug.script.mjs` */ "[startup] Electron App",
                   );
                 } else {
                   args.startup();
@@ -71,7 +71,7 @@ export default defineConfig(({ command }) => {
                   outDir: "dist-electron/main",
                   rollupOptions: {
                     external: Object.keys(
-                      "dependencies" in pkg ? pkg.dependencies : {}
+                      "dependencies" in pkg ? pkg.dependencies : {},
                     ),
                   },
                 },
@@ -91,7 +91,7 @@ export default defineConfig(({ command }) => {
                   outDir: "dist-electron/preload",
                   rollupOptions: {
                     external: Object.keys(
-                      "dependencies" in pkg ? pkg.dependencies : {}
+                      "dependencies" in pkg ? pkg.dependencies : {},
                     ),
                   },
                 },

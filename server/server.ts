@@ -2,6 +2,7 @@
 import path from "node:path";
 import { fileURLToPath } from "url";
 import type { CreateFastifyContextOptions } from "@trpc/server/adapters/fastify";
+import cookie from "@fastify/cookie";
 // import fastifyStatic from "@fastify/static";
 import { fastifyTRPCPlugin } from "@trpc/server/adapters/fastify";
 import { createDb } from "@wdt/db/client";
@@ -18,12 +19,14 @@ const { db, runMigrate } = createDb(
 );
 
 const createTRPCContext = ({ req, res }: CreateFastifyContextOptions) => {
+  const authorization = req.cookies.authorization;
+
   return {
     req,
     res,
     db,
     logger: req.log,
-    runMigrate,
+    authorization,
   };
 };
 
@@ -78,6 +81,8 @@ export function createServer(opts: ServerOptions) {
     prefix,
     trpcOptions: { router: appRouter, createContext: createTRPCContext },
   });
+
+  void server.register(cookie);
 
   // if (!dev) {
   //   void server.register(fastifyStatic, {
