@@ -39,7 +39,15 @@ const NavButtons = () => {
         variant="light"
         onPress={() => history.back()}
       >
-        <Icon icon="solar:arrow-left-linear" width={22} />
+        <Icon icon="ic:baseline-arrow-back" width={22} />
+      </Button>
+      <Button
+        isIconOnly
+        radius="full"
+        variant="light"
+        onPress={() => window.location.reload()}
+      >
+        <Icon icon="ic:twotone-refresh" width={22} />
       </Button>
     </div>
   );

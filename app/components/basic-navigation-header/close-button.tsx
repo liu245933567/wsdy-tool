@@ -20,7 +20,7 @@ export function ElectronMinimizeButton({
   return (
     <Button
       onPress={(evt) => {
-        void window.ipcRenderer.invoke("minimize-window");
+        void window.ipcRenderer?.invoke("minimize-window");
         onPress?.(evt);
       }}
       {...props}
@@ -60,7 +60,7 @@ export function ElectronCloseButton({
                   color="danger"
                   variant="light"
                   onPress={() => {
-                    void window.ipcRenderer.invoke("close-window");
+                    void window.ipcRenderer?.invoke("close-window");
                   }}
                 >
                   确认退出
@@ -71,7 +71,7 @@ export function ElectronCloseButton({
                     onClose();
 
                     setTimeout(() => {
-                      void window.ipcRenderer.invoke("minimize-to-tray");
+                      void window.ipcRenderer?.invoke("minimize-to-tray");
                     }, 500);
                   }}
                 >

@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import type { ProgressInfo } from "electron-updater";
 import { useCallback, useEffect, useState } from "react";
+import { useIsElectron } from "@/hooks";
 import { cn, formatBytes } from "@/utils";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import {
@@ -26,6 +27,8 @@ export const UpdateButton = () => {
   const [updateError, setUpdateError] = useState<ErrorType>();
   const [progressInfo, setProgressInfo] = useState<Partial<ProgressInfo>>();
 
+  const isElectron = useIsElectron();
+
   const [modalBtn, setModalBtn] = useState<{
     cancelText?: string;
     okText?: string;
@@ -37,7 +40,7 @@ export const UpdateButton = () => {
       setProgressInfo({
         percent: 0,
       });
-      void window.ipcRenderer.invoke("start-download");
+      void window.ipcRenderer?.invoke("start-download");
     },
   });
 
@@ -46,7 +49,7 @@ export const UpdateButton = () => {
     /**
      * @type {import('electron-updater').UpdateCheckResult | null | { message: string, error: Error }}
      */
-    const result = await window.ipcRenderer.invoke("check-update");
+    const result = await window.ipcRenderer?.invoke("check-update");
 
     setChecking(false);
     onOpen();
@@ -66,7 +69,7 @@ export const UpdateButton = () => {
           ...state,
           cancelText: "取消",
           okText: "更新",
-          onOk: () => void window.ipcRenderer.invoke("start-download"),
+          onOk: () => void window.ipcRenderer?.invoke("start-download"),
         }));
         setUpdateAvailable(true);
       } else {
@@ -101,23 +104,23 @@ export const UpdateButton = () => {
         ...state,
         cancelText: "稍后更新",
         okText: "立即退出并更新",
-        onOk: () => void window.ipcRenderer.invoke("quit-and-install"),
+        onOk: () => void window.ipcRenderer?.invoke("quit-and-install"),
       }));
     },
     [],
   );
 
   useEffect(() => {
-    window.ipcRenderer.on("update-can-available", onUpdateCanAvailable);
-    window.ipcRenderer.on("update-error", onUpdateError);
-    window.ipcRenderer.on("download-progress", onDownloadProgress);
-    window.ipcRenderer.on("update-downloaded", onUpdateDownloaded);
+    window.ipcRenderer?.on("update-can-available", onUpdateCanAvailable);
+    window.ipcRenderer?.on("update-error", onUpdateError);
+    window.ipcRenderer?.on("download-progress", onDownloadProgress);
+    window.ipcRenderer?.on("update-downloaded", onUpdateDownloaded);
 
     return () => {
-      window.ipcRenderer.off("update-can-available", onUpdateCanAvailable);
-      window.ipcRenderer.off("update-error", onUpdateError);
-      window.ipcRenderer.off("download-progress", onDownloadProgress);
-      window.ipcRenderer.off("update-downloaded", onUpdateDownloaded);
+      window.ipcRenderer?.off("update-can-available", onUpdateCanAvailable);
+      window.ipcRenderer?.off("update-error", onUpdateError);
+      window.ipcRenderer?.off("download-progress", onDownloadProgress);
+      window.ipcRenderer?.off("update-downloaded", onUpdateDownloaded);
     };
   }, [
     onUpdateCanAvailable,
@@ -195,6 +198,10 @@ export const UpdateButton = () => {
 
     return <div>{JSON.stringify(versionInfo ?? {}, null, 2)}</div>;
   };
+
+  if (!isElectron) {
+    return null;
+  }
 
   return (
     <>

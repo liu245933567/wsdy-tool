@@ -1,7 +1,8 @@
+import type { TRPCClientErrorBase } from "@trpc/client";
 import { Icon } from "@iconify/react";
-import { TRPCClientErrorBase } from "@trpc/client";
 
 interface ErrorPlaceholderProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   error: Error | string | TRPCClientErrorBase<any>;
 }
 

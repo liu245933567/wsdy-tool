@@ -1,9 +1,11 @@
 import type { NavigateOptions, ToOptions } from "@tanstack/react-router";
 import { BasicNavigationHeader } from "@/components/basic-navigation-header";
 import { useThemeNextUI } from "@/hooks";
+import { Icon } from "@iconify/react";
 import { NextUIProvider } from "@nextui-org/react";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import {
+  CatchBoundary,
   createRootRouteWithContext,
   Outlet,
   useRouter,
@@ -38,10 +40,22 @@ function RootComponent() {
       <main className="flex min-h-screen flex-col">
         <BasicNavigationHeader setThemeMode={setThemeMode} theme={theme} />
 
-        <Outlet />
-        {/* <div className="mx-auto max-w-7xl p-4">
+        <CatchBoundary
+          getResetKey={() => "reset"}
+          onCatch={(error) => console.error(error)}
+          errorComponent={({ error }) => {
+            return (
+              <div className="flex min-h-80 flex-col items-center justify-center gap-4 p-4">
+                <div>
+                  <Icon icon="material-symbols:error-outline" width={64} />
+                </div>
+                <div>Error: {error.message}</div>
+              </div>
+            );
+          }}
+        >
           <Outlet />
-        </div> */}
+        </CatchBoundary>
       </main>
       <ToastContainer
         theme={theme}
