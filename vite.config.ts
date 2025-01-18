@@ -40,6 +40,9 @@ export default defineConfig(({ command }) => {
     resolve: {
       alias,
     },
+    define: {
+      __APP_VERSION__: JSON.stringify(pkg.version),
+    },
     plugins: [
       TanStackRouterVite({
         routesDirectory: "app/routes",

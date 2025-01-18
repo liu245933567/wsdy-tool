@@ -1,8 +1,7 @@
+import type { WdServerConfigNextSchema } from "@wdt/schema";
+import { CommingSoon, ErrorPlaceholder } from "@/components";
 import { trpc, trpcQueryUtils } from "@/trpc";
-import { createLazyFileRoute } from "@tanstack/react-router";
-import { ServerConfigDrawer } from "./-components/server-config-drawer";
-import { CommingSoon, EmptyPlaceholder, ErrorPlaceholder } from "@/components";
-import { WdServerConfigNextSchema } from "@wdt/schema";
+import { Icon } from "@iconify/react";
 import {
   Button,
   Card,
@@ -13,8 +12,10 @@ import {
   Tab,
   Tabs,
 } from "@nextui-org/react";
-import { Icon } from "@iconify/react";
+import { createLazyFileRoute } from "@tanstack/react-router";
 import { toast } from "react-toastify";
+
+import { ServerConfigDrawer } from "./-components/server-config-drawer";
 
 const ServerItem = ({
   server,
@@ -34,7 +35,7 @@ const ServerItem = ({
 
   const deleteMutation = trpc.config.deleteServerConfig.useMutation({
     onSuccess: () => {
-      trpcQueryUtils.config.serverConfig.invalidate();
+      void trpcQueryUtils.config.serverConfig.invalidate();
     },
     onError: (error) => {
       toast.error(error.message || "删除失败");
@@ -44,14 +45,14 @@ const ServerItem = ({
   const setCurrentServerIdMutation = trpc.config.setCurrentServerId.useMutation(
     {
       onSuccess: () => {
-        trpcQueryUtils.config.serverConfig.invalidate();
+        void trpcQueryUtils.invalidate();
       },
-    }
+    },
   );
 
   return (
     <Card>
-      <CardHeader className="text-md flex justify-between items-center">
+      <CardHeader className="text-md flex items-center justify-between">
         <div className="flex items-center">
           <Icon icon="mdi:server" className="mr-2" />
           {server.serverName}
@@ -76,8 +77,11 @@ const ServerItem = ({
               }
               variant="faded"
               onClick={() => {
+                if (!server.serverId) {
+                  return;
+                }
                 setCurrentServerIdMutation.mutate({
-                  serverId: server.serverId!,
+                  serverId: server.serverId,
                 });
               }}
               className="cursor-pointer"
@@ -102,7 +106,10 @@ const ServerItem = ({
           size="sm"
           isLoading={deleteMutation.isPending}
           onPress={() => {
-            deleteMutation.mutate({ serverId: server.serverId! });
+            if (!server.serverId) {
+              return;
+            }
+            deleteMutation.mutate({ serverId: server.serverId });
           }}
         >
           <Icon icon="mdi:delete" width={16} />

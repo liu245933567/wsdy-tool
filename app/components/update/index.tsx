@@ -138,7 +138,7 @@ export const UpdateButton = () => {
               icon="fluent-mdl2:status-error-full"
               width={16}
               className="text-danger-500"
-            />{" "}
+            />
             下载最新版本失败:
           </p>
           <p className="text-small text-default-500">{updateError.message}</p>
@@ -200,7 +200,16 @@ export const UpdateButton = () => {
   };
 
   if (!isElectron) {
-    return null;
+    return (
+      <Button
+        className="h-10 w-[163px] border-1 border-default-100 px-[16px] py-[10px] text-small font-medium leading-5"
+        radius="full"
+        color="primary"
+        variant="bordered"
+      >
+        当前版本 v{window.__APP_VERSION__}
+      </Button>
+    );
   }
 
   return (

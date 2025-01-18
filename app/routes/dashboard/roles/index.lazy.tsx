@@ -41,6 +41,18 @@ import { debounce } from "lodash-es";
 import { toast } from "react-toastify";
 import { useIsClient } from "usehooks-ts";
 
+const ListWrapper = ({
+  children,
+}: {
+  children: React.ReactNode | React.ReactNode[];
+}) => {
+  return (
+    <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+      {children}
+    </div>
+  );
+};
+
 export const Route = createLazyFileRoute("/dashboard/roles/")({
   component: RouteComponent,
 });
@@ -341,7 +353,7 @@ function RouteComponent() {
 
     if (allRolesQuery.isPending || allRolesQuery.isFetching || !isClient) {
       return (
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+        <ListWrapper>
           {Array.from({ length: 20 }).map((_, index) => (
             <Card key={index}>
               <CardBody className="py-2">
@@ -349,7 +361,7 @@ function RouteComponent() {
               </CardBody>
             </Card>
           ))}
-        </div>
+        </ListWrapper>
       );
     }
 
@@ -365,7 +377,7 @@ function RouteComponent() {
     }
 
     return (
-      <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+      <ListWrapper>
         {list.map((roleItem) => {
           const { gid } = roleItem;
           return (
@@ -463,7 +475,7 @@ function RouteComponent() {
             </Card>
           );
         })}
-      </div>
+      </ListWrapper>
     );
   };
 
