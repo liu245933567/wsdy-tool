@@ -1,6 +1,6 @@
 import type { ButtonProps, ListboxItemProps } from "@nextui-org/react";
 import { useMemo } from "react";
-import { trpc } from "@/trpc";
+import { trpc, trpcQueryUtils } from "@/trpc";
 import { cn } from "@/utils";
 import { Icon } from "@iconify/react/dist/iconify.js";
 import {
@@ -96,14 +96,32 @@ export const DashboardSidebar = ({
 
   const { navData, pathname } = useDashboardLinks();
 
+  const setCurrentServerIdMutation = trpc.config.setCurrentServerId.useMutation(
+    {
+      onSuccess() {
+        void trpcQueryUtils.invalidate();
+      },
+    },
+  );
+
   return (
-    <div className="w-56 p-4">
+    <div>
       <div className="flex items-center justify-center">
         <Select
           aria-label="server-select"
           selectedKeys={selectedServerId}
           className="w-full"
           startContent={<Icon icon="mdi:server" />}
+          selectionMode="single"
+          isLoading={setCurrentServerIdMutation.isPending}
+          isDisabled={setCurrentServerIdMutation.isPending}
+          onSelectionChange={(value) => {
+            const val = [...value].pop() as string;
+
+            setCurrentServerIdMutation.mutate({
+              serverId: val,
+            });
+          }}
         >
           {configs.map((config) => {
             return (
@@ -181,7 +199,7 @@ export const DashboardSidebarDrawer = ({
         isOpen={isOpen}
         closeButton={<span />}
         classNames={{
-          body: "p-0",
+          body: "p-4",
         }}
         placement="left"
         className="w-56"

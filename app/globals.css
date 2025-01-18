@@ -9,3 +9,47 @@
 .title-bar a {
   -webkit-app-region: no-drag;
 }
+
+/* 修改滚动条的宽度 */
+::-webkit-scrollbar {
+  width: 8px; /* 垂直滚动条宽度 */
+  height: 8px; /* 水平滚动条高度 */
+}
+
+/* 修改滚动条轨道样式 */
+::-webkit-scrollbar-track {
+  background: #f1f1f1; /* 滚动条轨道背景 */
+  border-radius: 4px; /* 轨道的圆角 */
+}
+
+/* 修改滚动条滑块样式 */
+::-webkit-scrollbar-thumb {
+  background: #888; /* 滚动条滑块颜色 */
+  border-radius: 4px; /* 滑块的圆角 */
+}
+
+/* 滚动条滑块在鼠标悬停时的样式 */
+::-webkit-scrollbar-thumb:hover {
+  background: #555; /* 悬停时的颜色 */
+}
+
+/* 修改水平滚动条 */
+::-webkit-scrollbar-horizontal {
+  height: 8px;
+}
+
+/* 修改垂直滚动条 */
+::-webkit-scrollbar-vertical {
+  width: 8px;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  ::-webkit-scrollbar {
+    display: none; /* 在移动设备上隐藏滚动条 */
+  }
+
+  * {
+    -ms-overflow-style: none; /* IE 和 Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+}

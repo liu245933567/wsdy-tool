@@ -3,6 +3,7 @@ import { CommingSoon, ErrorPlaceholder } from "@/components";
 import { trpc, trpcQueryUtils } from "@/trpc";
 import { Icon } from "@iconify/react";
 import {
+  Alert,
   Button,
   Card,
   CardBody,
@@ -177,7 +178,17 @@ function RouteComponent() {
     <div className="flex flex-col gap-4 p-4">
       <Tabs aria-label="settings">
         <Tab key="server" title="服务器">
-          <div>{renderServerList()}</div>
+          <div className="flex flex-col gap-4">
+            {!serverConfigQuery.data?.currentServerId && (
+              <Alert
+                color="warning"
+                className="mb-4"
+                title="友情提示"
+                description="您还没有应用一个服务器，无法使用其他功能"
+              />
+            )}
+            {renderServerList()}
+          </div>
         </Tab>
         <Tab key="dummy" title="虚拟终端">
           <CommingSoon />

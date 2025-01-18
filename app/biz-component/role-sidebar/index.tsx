@@ -78,45 +78,41 @@ export function RoleSidebar({
   const { navData, pathname } = useRoleLinks({ gid });
 
   return (
-    <div className="p-4">
-      <div>
-        <Listbox
-          className="list-none"
-          classNames={{
-            list: "items-center",
-          }}
-          hideSelectedIcon
-          as="nav"
-          itemClasses={{
-            base: cn(
-              "h-[36px] min-h-9 rounded-large px-3 data-[selected=true]:bg-default-100",
-            ),
-            title: cn(
-              "text-small font-medium text-default-500 group-data-[selected=true]:text-foreground",
-            ),
-          }}
-          aria-label="Listbox menu with icons"
-          variant="faded"
-          selectedKeys={[pathname]}
-          selectionMode="single"
-        >
-          {navData.map((link) => {
-            return (
-              <ListboxItem
-                aria-label={link.href}
-                endContent={null}
-                key={link.href}
-                onPress={() => {
-                  onHrefChange?.(link.href);
-                }}
-                {...link}
-                {...listboxItemProps}
-              />
-            );
-          })}
-        </Listbox>
-      </div>
-    </div>
+    <Listbox
+      className="list-none"
+      classNames={{
+        list: "items-center",
+      }}
+      hideSelectedIcon
+      as="nav"
+      itemClasses={{
+        base: cn(
+          "h-[36px] min-h-9 rounded-large px-3 data-[selected=true]:bg-default-100",
+        ),
+        title: cn(
+          "text-small font-medium text-default-500 group-data-[selected=true]:text-foreground",
+        ),
+      }}
+      aria-label="Listbox menu with icons"
+      variant="faded"
+      selectedKeys={[pathname]}
+      selectionMode="single"
+    >
+      {navData.map((link) => {
+        return (
+          <ListboxItem
+            aria-label={link.href}
+            endContent={null}
+            key={link.href}
+            onPress={() => {
+              onHrefChange?.(link.href);
+            }}
+            {...link}
+            {...listboxItemProps}
+          />
+        );
+      })}
+    </Listbox>
   );
 }
 
@@ -151,7 +147,7 @@ export const RoleSidebarDrawer = ({
         isOpen={isOpen}
         closeButton={<span />}
         classNames={{
-          body: "p-0",
+          body: "px-2 py-4",
         }}
         placement="left"
         className="w-56"

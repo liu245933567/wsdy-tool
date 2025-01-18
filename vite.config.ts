@@ -4,6 +4,7 @@ import { TanStackRouterVite } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import electron from "vite-plugin-electron/simple";
+import { nodePolyfills } from 'vite-plugin-node-polyfills'
 
 import pkg from "./package.json";
 
@@ -49,6 +50,7 @@ export default defineConfig(({ command }) => {
         generatedRouteTree: "app/routeTree.gen.ts",
       }),
       react(),
+      nodePolyfills(),
       process.env.ONLY_WEB
         ? undefined
         : electron({

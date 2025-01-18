@@ -503,6 +503,7 @@ function RouteComponent() {
           isCompact
           showControls
           showShadow
+          size="sm"
           color="primary"
           page={table.getState().pagination.pageIndex + 1}
           total={table.getPageCount()}
@@ -513,10 +514,10 @@ function RouteComponent() {
   };
 
   return (
-    <div className="relative flex flex-col gap-4">
-      <div className="sticky top-4 z-10 flex gap-4">{renderHeader()}</div>
+    <div className="flex h-full flex-col gap-4">
+      <div className="flex gap-4">{renderHeader()}</div>
 
-      <div>{renderContent()}</div>
+      <div className="flex-grow overflow-y-auto">{renderContent()}</div>
 
       {renderFooter()}
     </div>

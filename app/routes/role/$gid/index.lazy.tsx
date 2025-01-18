@@ -14,20 +14,20 @@ function RouteComponent() {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       <div className="flex flex-col gap-4">
-        <Alert description="在您对玩家数据进行操作之前，请确认该玩家已下线; 当您对 content 不熟悉时，不要轻易通过编辑器对其进行修改，一旦格式错误将会导致角色无法正常读取; ">
-          {/* <Link to="/role/$gid/info-content" params={{ gid: params.gid }}>
-           
-          </Link> */}
-          <Button
-            size="sm"
-            as={Link}
-            to="/role/$gid/info-content"
-            className="mt-2 w-full"
-            variant="bordered"
-          >
-            进入 Content 编辑
-          </Button>
-        </Alert>
+        <div>
+          <Alert description="在您对玩家数据进行操作之前，请确认该玩家已下线; 当您对 content 不熟悉时，不要轻易通过编辑器对其进行修改，一旦格式错误将会导致角色无法正常读取; ">
+            <Button
+              size="sm"
+              as={Link}
+              to="/role/$gid/info-content"
+              className="mt-2 w-full"
+              variant="bordered"
+            >
+              进入 Content 编辑
+            </Button>
+          </Alert>
+        </div>
+
         <InfoCrad gid={params.gid} />
       </div>
       <div className="flex flex-col gap-4">
