@@ -20,6 +20,7 @@ import { Route as IndexImport } from './routes/index'
 import { Route as UserRegImport } from './routes/user/reg'
 import { Route as UserAuthImport } from './routes/user/auth'
 import { Route as RoleGidRouteImport } from './routes/role/$gid/route'
+import { Route as RoleGidInfoContentImport } from './routes/role/$gid/info-content'
 import { Route as RoleGidWuhunIndexImport } from './routes/role/$gid/wuhun/index'
 import { Route as RoleGidTaiyinIndexImport } from './routes/role/$gid/taiyin/index'
 import { Route as RoleGidChildIndexImport } from './routes/role/$gid/child/index'
@@ -231,6 +232,12 @@ const DashboardAccountIndexLazyRoute = DashboardAccountIndexLazyImport.update({
   import('./routes/dashboard/account/index.lazy').then((d) => d.Route),
 )
 
+const RoleGidInfoContentRoute = RoleGidInfoContentImport.update({
+  id: '/info-content',
+  path: '/info-content',
+  getParentRoute: () => RoleGidRouteRoute,
+} as any)
+
 const RoleGidPetIndexLazyRoute = RoleGidPetIndexLazyImport.update({
   id: '/pet/',
   path: '/pet/',
@@ -402,6 +409,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/tool'
       preLoaderRoute: typeof ToolIndexLazyImport
       parentRoute: typeof rootRoute
+    }
+    '/role/$gid/info-content': {
+      id: '/role/$gid/info-content'
+      path: '/info-content'
+      fullPath: '/role/$gid/info-content'
+      preLoaderRoute: typeof RoleGidInfoContentImport
+      parentRoute: typeof RoleGidRouteImport
     }
     '/dashboard/account/': {
       id: '/dashboard/account/'
@@ -602,6 +616,7 @@ const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
 )
 
 interface RoleGidRouteRouteChildren {
+  RoleGidInfoContentRoute: typeof RoleGidInfoContentRoute
   RoleGidIndexLazyRoute: typeof RoleGidIndexLazyRoute
   RoleGidBaggageSendEquipmentRoute: typeof RoleGidBaggageSendEquipmentRoute
   RoleGidChildIndexRoute: typeof RoleGidChildIndexRoute
@@ -616,6 +631,7 @@ interface RoleGidRouteRouteChildren {
 }
 
 const RoleGidRouteRouteChildren: RoleGidRouteRouteChildren = {
+  RoleGidInfoContentRoute: RoleGidInfoContentRoute,
   RoleGidIndexLazyRoute: RoleGidIndexLazyRoute,
   RoleGidBaggageSendEquipmentRoute: RoleGidBaggageSendEquipmentRoute,
   RoleGidChildIndexRoute: RoleGidChildIndexRoute,
@@ -648,6 +664,7 @@ export interface FileRoutesByFullPath {
   '/etc': typeof EtcIndexLazyRoute
   '/setting': typeof SettingIndexLazyRoute
   '/tool': typeof ToolIndexLazyRoute
+  '/role/$gid/info-content': typeof RoleGidInfoContentRoute
   '/dashboard/account': typeof DashboardAccountIndexLazyRoute
   '/dashboard/batch-send': typeof DashboardBatchSendIndexLazyRoute
   '/dashboard/chat': typeof DashboardChatIndexLazyRoute
@@ -684,6 +701,7 @@ export interface FileRoutesByTo {
   '/etc': typeof EtcIndexLazyRoute
   '/setting': typeof SettingIndexLazyRoute
   '/tool': typeof ToolIndexLazyRoute
+  '/role/$gid/info-content': typeof RoleGidInfoContentRoute
   '/dashboard/account': typeof DashboardAccountIndexLazyRoute
   '/dashboard/batch-send': typeof DashboardBatchSendIndexLazyRoute
   '/dashboard/chat': typeof DashboardChatIndexLazyRoute
@@ -723,6 +741,7 @@ export interface FileRoutesById {
   '/etc/': typeof EtcIndexLazyRoute
   '/setting/': typeof SettingIndexLazyRoute
   '/tool/': typeof ToolIndexLazyRoute
+  '/role/$gid/info-content': typeof RoleGidInfoContentRoute
   '/dashboard/account/': typeof DashboardAccountIndexLazyRoute
   '/dashboard/batch-send/': typeof DashboardBatchSendIndexLazyRoute
   '/dashboard/chat/': typeof DashboardChatIndexLazyRoute
@@ -763,6 +782,7 @@ export interface FileRouteTypes {
     | '/etc'
     | '/setting'
     | '/tool'
+    | '/role/$gid/info-content'
     | '/dashboard/account'
     | '/dashboard/batch-send'
     | '/dashboard/chat'
@@ -798,6 +818,7 @@ export interface FileRouteTypes {
     | '/etc'
     | '/setting'
     | '/tool'
+    | '/role/$gid/info-content'
     | '/dashboard/account'
     | '/dashboard/batch-send'
     | '/dashboard/chat'
@@ -835,6 +856,7 @@ export interface FileRouteTypes {
     | '/etc/'
     | '/setting/'
     | '/tool/'
+    | '/role/$gid/info-content'
     | '/dashboard/account/'
     | '/dashboard/batch-send/'
     | '/dashboard/chat/'
@@ -942,6 +964,7 @@ export const routeTree = rootRoute
     "/role/$gid": {
       "filePath": "role/$gid/route.tsx",
       "children": [
+        "/role/$gid/info-content",
         "/role/$gid/",
         "/role/$gid/baggage/send-equipment",
         "/role/$gid/child/",
@@ -984,6 +1007,10 @@ export const routeTree = rootRoute
     },
     "/tool/": {
       "filePath": "tool/index.lazy.tsx"
+    },
+    "/role/$gid/info-content": {
+      "filePath": "role/$gid/info-content.tsx",
+      "parent": "/role/$gid"
     },
     "/dashboard/account/": {
       "filePath": "dashboard/account/index.lazy.tsx",

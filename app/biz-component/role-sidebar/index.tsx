@@ -78,7 +78,7 @@ export function RoleSidebar({
   const { navData, pathname } = useRoleLinks({ gid });
 
   return (
-    <div className="w-56 p-4">
+    <div className="p-4">
       <div>
         <Listbox
           className="list-none"

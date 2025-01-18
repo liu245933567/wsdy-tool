@@ -2,7 +2,7 @@ import type { Href } from "@react-types/shared";
 import { useRef } from "react";
 import { RoleSidebar, RoleSidebarDrawer } from "@/biz-component/role-sidebar";
 import { RolesSelectDrawer } from "@/biz-component/roles-select-drawer";
-import { NavPortal } from "@/components";
+import { FirstChildLayout } from "@/components/layout";
 import { trpc } from "@/trpc";
 import { Icon } from "@iconify/react";
 import {
@@ -71,16 +71,16 @@ function RouteComponent() {
   };
 
   return (
-    <div className="flex flex-grow">
-      <div className="hidden border-r-small border-r-default-200 md:block dark:border-r-default-100">
+    <FirstChildLayout
+      sidebar={
         <RoleSidebar
           gid={gid}
           onHrefChange={(href) => {
             beforeHref.current = href;
           }}
         />
-      </div>
-      <NavPortal>
+      }
+      navPortal={
         <Breadcrumbs className="ml-4">
           <BreadcrumbItem href="/dashboard/roles">
             <Icon
@@ -101,10 +101,9 @@ function RouteComponent() {
             />
           </BreadcrumbItem>
         </Breadcrumbs>
-      </NavPortal>
-      <div className="flex-grow p-4">
-        <Outlet />
-      </div>
-    </div>
+      }
+    >
+      <Outlet />
+    </FirstChildLayout>
   );
 }

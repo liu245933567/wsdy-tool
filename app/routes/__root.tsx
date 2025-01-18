@@ -79,7 +79,7 @@ function RootComponent() {
       navigate={(to, options) => router.navigate({ to, ...options })}
       useHref={(to) => router.buildLocation({ to }).href}
     >
-      <main className="flex min-h-screen flex-col">
+      <main className="flex h-screen flex-col">
         <BasicNavigationHeader
           className={cn(hiddenTitleBar && "hidden")}
           setThemeMode={setThemeMode}
