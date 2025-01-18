@@ -1,29 +1,29 @@
-import { rmSync } from "node:fs";
-import path from "node:path";
-import { TanStackRouterVite } from "@tanstack/router-plugin/vite";
-import react from "@vitejs/plugin-react";
-import MagicString from "magic-string";
-import { defineConfig, Plugin } from "vite";
-import electron from "vite-plugin-electron/simple";
-import { nodePolyfills } from "vite-plugin-node-polyfills";
+import { rmSync } from 'node:fs';
+import path from 'node:path';
+import { TanStackRouterVite } from '@tanstack/router-plugin/vite';
+import react from '@vitejs/plugin-react';
+import MagicString from 'magic-string';
+import { defineConfig, Plugin } from 'vite';
+import electron from 'vite-plugin-electron/simple';
+import { nodePolyfills } from 'vite-plugin-node-polyfills';
 
-import pkg from "./package.json";
+import pkg from './package.json';
 
 export const alias = {
-  "@": path.join(__dirname, "app"),
-  "@wdt/server": path.join(__dirname, "server"),
-  "@wdt/schema": path.join(__dirname, "libs/schema"),
-  "@wdt/wd-service": path.join(__dirname, "libs/wdb"),
-  "@wdt/wd-utils": path.join(__dirname, "libs/utils"),
-  "@wdt/wd-content": path.join(__dirname, "libs/wcontent"),
-  "@wdt/db": path.join(__dirname, "db"),
+  '@': path.join(__dirname, 'app'),
+  '@wdt/server': path.join(__dirname, 'server'),
+  '@wdt/schema': path.join(__dirname, 'libs/schema'),
+  '@wdt/wd-service': path.join(__dirname, 'libs/wdb'),
+  '@wdt/wd-utils': path.join(__dirname, 'libs/utils'),
+  '@wdt/wd-content': path.join(__dirname, 'libs/wcontent'),
+  '@wdt/db': path.join(__dirname, 'db'),
 };
 
 function shims(): Plugin {
   return {
-    name: "node-shims",
+    name: 'node-shims',
     renderChunk(code, chunk) {
-      if (!chunk.fileName.endsWith(".js")) {
+      if (!chunk.fileName.endsWith('.js')) {
         return;
       }
       // console.log('transform', chunk.fileName)
@@ -45,16 +45,16 @@ const require = __createRequire(import.meta.url)
         map: s.generateMap(),
       };
     },
-    apply: "build",
+    apply: 'build',
   };
 }
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command }) => {
-  rmSync("dist-electron", { recursive: true, force: true });
+  rmSync('dist-electron', { recursive: true, force: true });
 
-  const isServe = command === "serve";
-  const isBuild = command === "build";
+  const isServe = command === 'serve';
+  const isBuild = command === 'build';
   const sourcemap = isServe || !!process.env.VSCODE_DEBUG;
 
   const serverConfig =
@@ -78,8 +78,8 @@ export default defineConfig(({ command }) => {
     plugins: [
       nodePolyfills(),
       TanStackRouterVite({
-        routesDirectory: "app/routes",
-        generatedRouteTree: "app/routeTree.gen.ts",
+        routesDirectory: 'app/routes',
+        generatedRouteTree: 'app/routeTree.gen.ts',
       }),
       react(),
       process.env.ONLY_WEB
@@ -87,11 +87,11 @@ export default defineConfig(({ command }) => {
         : electron({
             main: {
               // Shortcut of `build.lib.entry`
-              entry: "electron/main/index.ts",
+              entry: 'electron/main/index.ts',
               onstart(args) {
                 if (process.env.VSCODE_DEBUG) {
                   console.log(
-                    /* For `.vscode/.debug.script.mjs` */ "[startup] Electron App",
+                    /* For `.vscode/.debug.script.mjs` */ '[startup] Electron App',
                   );
                 } else {
                   args.startup();
@@ -105,10 +105,10 @@ export default defineConfig(({ command }) => {
                 build: {
                   sourcemap,
                   minify: isBuild,
-                  outDir: "dist-electron/main",
+                  outDir: 'dist-electron/main',
                   rollupOptions: {
                     external: Object.keys(
-                      "dependencies" in pkg ? pkg.dependencies : {},
+                      'dependencies' in pkg ? pkg.dependencies : {},
                     ),
                   },
                 },
@@ -117,18 +117,18 @@ export default defineConfig(({ command }) => {
             preload: {
               // Shortcut of `build.rollupOptions.input`.
               // Preload scripts may contain Web assets, so use the `build.rollupOptions.input` instead `build.lib.entry`.
-              input: "electron/preload/index.ts",
+              input: 'electron/preload/index.ts',
               vite: {
                 resolve: {
                   alias,
                 },
                 build: {
-                  sourcemap: sourcemap ? "inline" : undefined, // #332
+                  sourcemap: sourcemap ? 'inline' : undefined, // #332
                   minify: isBuild,
-                  outDir: "dist-electron/preload",
+                  outDir: 'dist-electron/preload',
                   rollupOptions: {
                     external: Object.keys(
-                      "dependencies" in pkg ? pkg.dependencies : {},
+                      'dependencies' in pkg ? pkg.dependencies : {},
                     ),
                   },
                 },
@@ -141,8 +141,12 @@ export default defineConfig(({ command }) => {
     ],
     server: {
       ...serverConfig,
+      headers: {
+        'Content-Security-Policy':
+          "script-src 'self' 'unsafe-eval' 'unsafe-inline';",
+      },
       proxy: {
-        "/trpc": "http://localhost:3001",
+        '/trpc': 'http://localhost:3001',
       },
     },
     clearScreen: false,

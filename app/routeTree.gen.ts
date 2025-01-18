@@ -35,9 +35,9 @@ const SettingIndexLazyImport = createFileRoute('/setting/')()
 const EtcIndexLazyImport = createFileRoute('/etc/')()
 const DashboardIndexLazyImport = createFileRoute('/dashboard/')()
 const CommentIndexLazyImport = createFileRoute('/comment/')()
+const ToolSdkLazyImport = createFileRoute('/tool/sdk')()
 const ToolLpcLazyImport = createFileRoute('/tool/lpc')()
 const ToolEtcPakLazyImport = createFileRoute('/tool/etc-pak')()
-const ToolChecksumLazyImport = createFileRoute('/tool/checksum')()
 const AuthRegLazyImport = createFileRoute('/auth/reg')()
 const AuthLoginLazyImport = createFileRoute('/auth/login')()
 const RoleGidIndexLazyImport = createFileRoute('/role/$gid/')()
@@ -121,6 +121,12 @@ const CommentIndexLazyRoute = CommentIndexLazyImport.update({
   getParentRoute: () => rootRoute,
 } as any).lazy(() => import('./routes/comment/index.lazy').then((d) => d.Route))
 
+const ToolSdkLazyRoute = ToolSdkLazyImport.update({
+  id: '/sdk',
+  path: '/sdk',
+  getParentRoute: () => ToolRouteRoute,
+} as any).lazy(() => import('./routes/tool/sdk.lazy').then((d) => d.Route))
+
 const ToolLpcLazyRoute = ToolLpcLazyImport.update({
   id: '/lpc',
   path: '/lpc',
@@ -132,12 +138,6 @@ const ToolEtcPakLazyRoute = ToolEtcPakLazyImport.update({
   path: '/etc-pak',
   getParentRoute: () => ToolRouteRoute,
 } as any).lazy(() => import('./routes/tool/etc-pak.lazy').then((d) => d.Route))
-
-const ToolChecksumLazyRoute = ToolChecksumLazyImport.update({
-  id: '/checksum',
-  path: '/checksum',
-  getParentRoute: () => ToolRouteRoute,
-} as any).lazy(() => import('./routes/tool/checksum.lazy').then((d) => d.Route))
 
 const AuthRegLazyRoute = AuthRegLazyImport.update({
   id: '/reg',
@@ -382,13 +382,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRegLazyImport
       parentRoute: typeof AuthRouteImport
     }
-    '/tool/checksum': {
-      id: '/tool/checksum'
-      path: '/checksum'
-      fullPath: '/tool/checksum'
-      preLoaderRoute: typeof ToolChecksumLazyImport
-      parentRoute: typeof ToolRouteImport
-    }
     '/tool/etc-pak': {
       id: '/tool/etc-pak'
       path: '/etc-pak'
@@ -401,6 +394,13 @@ declare module '@tanstack/react-router' {
       path: '/lpc'
       fullPath: '/tool/lpc'
       preLoaderRoute: typeof ToolLpcLazyImport
+      parentRoute: typeof ToolRouteImport
+    }
+    '/tool/sdk': {
+      id: '/tool/sdk'
+      path: '/sdk'
+      fullPath: '/tool/sdk'
+      preLoaderRoute: typeof ToolSdkLazyImport
       parentRoute: typeof ToolRouteImport
     }
     '/comment/': {
@@ -644,16 +644,16 @@ const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
 )
 
 interface ToolRouteRouteChildren {
-  ToolChecksumLazyRoute: typeof ToolChecksumLazyRoute
   ToolEtcPakLazyRoute: typeof ToolEtcPakLazyRoute
   ToolLpcLazyRoute: typeof ToolLpcLazyRoute
+  ToolSdkLazyRoute: typeof ToolSdkLazyRoute
   ToolIndexLazyRoute: typeof ToolIndexLazyRoute
 }
 
 const ToolRouteRouteChildren: ToolRouteRouteChildren = {
-  ToolChecksumLazyRoute: ToolChecksumLazyRoute,
   ToolEtcPakLazyRoute: ToolEtcPakLazyRoute,
   ToolLpcLazyRoute: ToolLpcLazyRoute,
+  ToolSdkLazyRoute: ToolSdkLazyRoute,
   ToolIndexLazyRoute: ToolIndexLazyRoute,
 }
 
@@ -704,9 +704,9 @@ export interface FileRoutesByFullPath {
   '/role/$gid': typeof RoleGidRouteRouteWithChildren
   '/auth/login': typeof AuthLoginLazyRoute
   '/auth/reg': typeof AuthRegLazyRoute
-  '/tool/checksum': typeof ToolChecksumLazyRoute
   '/tool/etc-pak': typeof ToolEtcPakLazyRoute
   '/tool/lpc': typeof ToolLpcLazyRoute
+  '/tool/sdk': typeof ToolSdkLazyRoute
   '/comment': typeof CommentIndexLazyRoute
   '/dashboard/': typeof DashboardIndexLazyRoute
   '/etc': typeof EtcIndexLazyRoute
@@ -742,9 +742,9 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth/login': typeof AuthLoginLazyRoute
   '/auth/reg': typeof AuthRegLazyRoute
-  '/tool/checksum': typeof ToolChecksumLazyRoute
   '/tool/etc-pak': typeof ToolEtcPakLazyRoute
   '/tool/lpc': typeof ToolLpcLazyRoute
+  '/tool/sdk': typeof ToolSdkLazyRoute
   '/comment': typeof CommentIndexLazyRoute
   '/dashboard': typeof DashboardIndexLazyRoute
   '/etc': typeof EtcIndexLazyRoute
@@ -784,9 +784,9 @@ export interface FileRoutesById {
   '/role/$gid': typeof RoleGidRouteRouteWithChildren
   '/auth/login': typeof AuthLoginLazyRoute
   '/auth/reg': typeof AuthRegLazyRoute
-  '/tool/checksum': typeof ToolChecksumLazyRoute
   '/tool/etc-pak': typeof ToolEtcPakLazyRoute
   '/tool/lpc': typeof ToolLpcLazyRoute
+  '/tool/sdk': typeof ToolSdkLazyRoute
   '/comment/': typeof CommentIndexLazyRoute
   '/dashboard/': typeof DashboardIndexLazyRoute
   '/etc/': typeof EtcIndexLazyRoute
@@ -827,9 +827,9 @@ export interface FileRouteTypes {
     | '/role/$gid'
     | '/auth/login'
     | '/auth/reg'
-    | '/tool/checksum'
     | '/tool/etc-pak'
     | '/tool/lpc'
+    | '/tool/sdk'
     | '/comment'
     | '/dashboard/'
     | '/etc'
@@ -864,9 +864,9 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth/login'
     | '/auth/reg'
-    | '/tool/checksum'
     | '/tool/etc-pak'
     | '/tool/lpc'
+    | '/tool/sdk'
     | '/comment'
     | '/dashboard'
     | '/etc'
@@ -904,9 +904,9 @@ export interface FileRouteTypes {
     | '/role/$gid'
     | '/auth/login'
     | '/auth/reg'
-    | '/tool/checksum'
     | '/tool/etc-pak'
     | '/tool/lpc'
+    | '/tool/sdk'
     | '/comment/'
     | '/dashboard/'
     | '/etc/'
@@ -1011,9 +1011,9 @@ export const routeTree = rootRoute
     "/tool": {
       "filePath": "tool/route.tsx",
       "children": [
-        "/tool/checksum",
         "/tool/etc-pak",
         "/tool/lpc",
+        "/tool/sdk",
         "/tool/"
       ]
     },
@@ -1045,16 +1045,16 @@ export const routeTree = rootRoute
       "filePath": "auth/reg.lazy.tsx",
       "parent": "/auth"
     },
-    "/tool/checksum": {
-      "filePath": "tool/checksum.lazy.tsx",
-      "parent": "/tool"
-    },
     "/tool/etc-pak": {
       "filePath": "tool/etc-pak.lazy.tsx",
       "parent": "/tool"
     },
     "/tool/lpc": {
       "filePath": "tool/lpc.lazy.tsx",
+      "parent": "/tool"
+    },
+    "/tool/sdk": {
+      "filePath": "tool/sdk.lazy.tsx",
       "parent": "/tool"
     },
     "/comment/": {

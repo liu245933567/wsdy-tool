@@ -107,7 +107,7 @@ export const CodeEditor = (props: CodeEditorProps) => {
       editorRef.current?.setValue(value);
     },
     getValue: () => {
-      return editorRef.current?.getValue() || "";
+      return editorRef.current?.getValue() ?? "";
     },
   };
 

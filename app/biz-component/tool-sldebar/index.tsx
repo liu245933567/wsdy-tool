@@ -1,8 +1,7 @@
-import type { ButtonProps, ListboxItemProps } from "@nextui-org/react";
-import { useMemo } from "react";
-import { trpc } from "@/trpc";
-import { cn } from "@/utils";
-import { Icon } from "@iconify/react/dist/iconify.js";
+import type { ButtonProps, ListboxItemProps } from '@nextui-org/react';
+import { useMemo } from 'react';
+import { cn } from '@/utils';
+import { Icon } from '@iconify/react/dist/iconify.js';
 import {
   Button,
   Drawer,
@@ -11,23 +10,27 @@ import {
   Listbox,
   ListboxItem,
   useDisclosure,
-} from "@nextui-org/react";
-import { useLocation } from "@tanstack/react-router";
+} from '@nextui-org/react';
+import { useLocation } from '@tanstack/react-router';
 
 export const useToolLinks = () => {
   const navData = useMemo<ListboxItemProps[]>(() => {
     return [
       {
-        children: "Checksum 计算",
-        href: "/tool/checksum",
+        children: 'Checksum 计算',
+        href: '/tool',
       },
       {
-        children: "LPC 编辑",
-        href: "/tool/lpc",
+        children: 'LPC 编辑',
+        href: '/tool/lpc',
       },
       {
-        children: "ETC 打包",
-        href: "/tool/etc-pak",
+        children: 'ETC 打包',
+        href: '/tool/etc-pak',
+      },
+      {
+        children: 'SDK 解密',
+        href: '/tool/sdk',
       },
     ];
   }, []);
@@ -52,24 +55,22 @@ interface DashboardSidebarProps {
  * @returns
  */
 export const ToolSidebar = ({ listboxItemProps }: DashboardSidebarProps) => {
-  const serverConfig = trpc.config.serverConfig.useQuery();
-
   const { navData, pathname } = useToolLinks();
 
   return (
     <Listbox
       className="list-none"
       classNames={{
-        list: "items-center",
+        list: 'items-center',
       }}
       hideSelectedIcon
       as="nav"
       itemClasses={{
         base: cn(
-          "h-[36px] min-h-9 rounded-large px-3 data-[selected=true]:bg-default-100",
+          'h-[36px] min-h-9 rounded-large px-3 data-[selected=true]:bg-default-100',
         ),
         title: cn(
-          "text-small font-medium text-default-500 group-data-[selected=true]:text-foreground",
+          'text-small font-medium text-default-500 group-data-[selected=true]:text-foreground',
         ),
       }}
       aria-label="Listbox menu with icons"
@@ -111,17 +112,17 @@ export const ToolSidebarDrawer = ({
         variant="light"
         startContent={<Icon icon="tabler:slash" width={16} />}
         endContent={<Icon icon="uil:arrow" className="rotate-90" width={14} />}
-        className={cn("h-7", className)}
+        className={cn('h-7', className)}
         {...restButtonProps}
       >
-        {pathTitle ?? "山有扶苏"}
+        {pathTitle ?? '山有扶苏'}
       </Button>
       <Drawer
         aria-label="dashboard-sidebar"
         isOpen={isOpen}
         closeButton={<span />}
         classNames={{
-          body: "p-4",
+          body: 'p-4',
         }}
         placement="left"
         className="w-56"

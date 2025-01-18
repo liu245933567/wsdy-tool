@@ -2,30 +2,29 @@ import * as path from "node:path";
 import { includeIgnoreFile } from "@eslint/compat";
 import eslint from "@eslint/js";
 import importPlugin from "eslint-plugin-import";
-import tseslint from "typescript-eslint";
 import reactPlugin from "eslint-plugin-react";
 import hooksPlugin from "eslint-plugin-react-hooks";
-// import turboPlugin from "eslint-plugin-turbo";
+import tseslint from "typescript-eslint";
+
+import turboPlugin from "eslint-plugin-turbo";
 
 /** @type {Awaited<import('typescript-eslint').Config>} */
-export const reactConfig = tseslint.config(
-  {
-    files: ["**/*.ts", "**/*.tsx"],
-    plugins: {
-      react: reactPlugin,
-      "react-hooks": hooksPlugin,
-    },
-    rules: {
-      ...reactPlugin.configs["jsx-runtime"].rules,
-      ...hooksPlugin.configs.recommended.rules,
-    },
-    languageOptions: {
-      globals: {
-        React: "writable",
-      },
+export const reactConfig = tseslint.config({
+  files: ["**/*.ts", "**/*.tsx"],
+  plugins: {
+    react: reactPlugin,
+    "react-hooks": hooksPlugin,
+  },
+  rules: {
+    ...reactPlugin.configs["jsx-runtime"].rules,
+    ...hooksPlugin.configs.recommended.rules,
+  },
+  languageOptions: {
+    globals: {
+      React: "writable",
     },
   },
-);
+});
 
 /**
  * All packages that leverage t3-env should use this rule
@@ -65,7 +64,7 @@ export const baseConfig = tseslint.config(
     files: ["**/*.js", "**/*.ts", "**/*.tsx"],
     plugins: {
       import: importPlugin,
-      // turbo: turboPlugin,
+      turbo: turboPlugin,
     },
     extends: [
       eslint.configs.recommended,
@@ -103,7 +102,6 @@ export const baseConfig = tseslint.config(
   },
 );
 
-
 /** @type {import('typescript-eslint').Config} */
 export default [
   {
@@ -120,4 +118,3 @@ export default [
     },
   },
 ];
-

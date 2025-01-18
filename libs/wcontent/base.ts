@@ -1,4 +1,13 @@
+import type { ExpressionStatement } from 'estree';
+import esprima from 'esprima';
 import { cloneDeep } from 'lodash-es';
+import staticEval from 'static-eval';
+
+const currentEval = <T>(text: string) => {
+  const ast = (esprima.parse(`(${text})`).body[0] as ExpressionStatement)
+    .expression;
+  return staticEval(ast, {}) as T;
+};
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ParseData = Record<string | number, any>;
@@ -83,6 +92,7 @@ export class BaseContent<Data extends ParseData> {
     const decodeSpecialValue = (value: ParseData) => {
       for (const key in value) {
         if (typeof value[key] === 'object') {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
           decodeSpecialValue(value[key]);
           continue;
         }
@@ -93,7 +103,7 @@ export class BaseContent<Data extends ParseData> {
           const spIndex = value[key].indexOf(':');
           const k = value[key].slice(0, spIndex);
           const v = value[key].slice(spIndex + 1, value[key].length);
-          const tuple = [k, eval(`(${v})`)];
+          const tuple = [k, currentEval(`(${v})`)];
 
           value[key] = tuple;
         }
@@ -101,11 +111,11 @@ export class BaseContent<Data extends ParseData> {
     };
 
     try {
-      const obj = eval(`(${text})`);
+      const obj = currentEval<T>(`(${text})`);
 
       decodeSpecialValue(obj);
 
-      return obj as T;
+      return obj;
     } catch (error) {
       const originMesssage = (error as Error).message;
       (error as Error).message =
@@ -137,6 +147,7 @@ export class BaseContent<Data extends ParseData> {
         }
 
         if (typeof value[key] === 'object') {
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
           encodeSpecialValue(value[key]);
         }
       }

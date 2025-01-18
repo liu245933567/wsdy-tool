@@ -1,13 +1,13 @@
-import type { DBInstance } from "@wdt/db/client";
-import type { BaseLogger } from "pino";
-import { initTRPC, TRPCError } from "@trpc/server";
-import { count, eq } from "@wdt/db";
-import { AppConfig, ServerConfig, User } from "@wdt/db/schema";
-import { wdKnex } from "@wdt/wd-service";
-import superjson from "superjson";
-import { ZodError } from "zod";
+import type { DBInstance } from '@wdt/db/client';
+import type { BaseLogger } from 'pino';
+import { initTRPC, TRPCError } from '@trpc/server';
+import { count, eq } from '@wdt/db';
+import { AppConfig, ServerConfig, User } from '@wdt/db/schema';
+import { wdKnex } from '@wdt/wd-service';
+import superjson from 'superjson';
+import { ZodError } from 'zod';
 
-import { isElectron, verifyJwtToken } from "./utils";
+import { isElectron, verifyJwtToken } from './utils';
 
 interface TRPCContext {
   logger?: BaseLogger;
@@ -17,13 +17,17 @@ interface TRPCContext {
 
 const t = initTRPC.context<TRPCContext>().create({
   transformer: superjson,
-  errorFormatter: ({ shape, error }) => ({
-    ...shape,
-    data: {
-      ...shape.data,
-      zodError: error.cause instanceof ZodError ? error.cause.flatten() : null,
-    },
-  }),
+  errorFormatter: ({ shape, error }) => {
+    console.log('error = ',error);
+    return {
+      ...shape,
+      data: {
+        ...shape.data,
+        zodError:
+          error.cause instanceof ZodError ? error.cause.flatten() : null,
+      },
+    };
+  },
 });
 
 export const createCallerFactory = t.createCallerFactory;
@@ -56,8 +60,8 @@ const authMiddleware = t.middleware(async ({ next, ctx }) => {
       ctx: {
         ...ctx,
         userInfo: {
-          userId: "shanyoufusu",
-          email: "245933567@qq.com",
+          userId: 'shanyoufusu',
+          email: '245933567@qq.com',
         },
       },
     });
@@ -69,15 +73,15 @@ const authMiddleware = t.middleware(async ({ next, ctx }) => {
 
   if (total === 0) {
     throw new TRPCError({
-      code: "UNAUTHORIZED",
-      message: "当前还未注册用户",
+      code: 'UNAUTHORIZED',
+      message: '当前还未注册用户',
     });
   }
 
   if (!ctx.authorization) {
     throw new TRPCError({
-      code: "UNAUTHORIZED",
-      message: "请先登录",
+      code: 'UNAUTHORIZED',
+      message: '请先登录',
     });
   }
 
@@ -92,8 +96,8 @@ const authMiddleware = t.middleware(async ({ next, ctx }) => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (error) {
     throw new TRPCError({
-      code: "UNAUTHORIZED",
-      message: "请先登录",
+      code: 'UNAUTHORIZED',
+      message: '请先登录',
     });
   }
 });
@@ -109,13 +113,13 @@ export const protectedProcedure = t.procedure
   .use(authMiddleware)
   .use(async ({ ctx, next }) => {
     const currentServer = await ctx.db.query.AppConfig.findFirst({
-      where: eq(AppConfig.name, "currentServerId"),
+      where: eq(AppConfig.name, 'currentServerId'),
     });
 
     if (!currentServer?.value) {
       throw new TRPCError({
-        code: "UNAUTHORIZED",
-        message: "未设置当前服务器",
+        code: 'UNAUTHORIZED',
+        message: '未设置当前服务器',
       });
     }
 
@@ -128,8 +132,8 @@ export const protectedProcedure = t.procedure
 
     if (!serverConfig) {
       throw new TRPCError({
-        code: "UNAUTHORIZED",
-        message: "获取服务器信息失败",
+        code: 'UNAUTHORIZED',
+        message: '获取服务器信息失败',
       });
     }
 
