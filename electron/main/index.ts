@@ -1,19 +1,12 @@
 /* eslint-disable turbo/no-undeclared-env-vars */
-import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { createDb } from "@wdt/db/client";
 import { appRouter } from "@wdt/server";
 import { app, BrowserWindow, ipcMain, Menu, shell, Tray } from "electron";
 import { createIPCHandler } from "trpc-electron/main";
 
 import { update } from "./update";
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const require = createRequire(import.meta.url);
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 // The built directory structure
 //
@@ -88,7 +81,7 @@ function createWindow() {
     icon: path.join(process.env.VITE_PUBLIC, "favicon.ico"),
     webPreferences: {
       preload,
-      devTools: process.env.NODE_ENV === "development",
+      // devTools: process.env.NODE_ENV === "development",
       // Warning: Enable nodeIntegration and disable contextIsolation is not secure in production
       // nodeIntegration: true,
 
@@ -102,9 +95,9 @@ function createWindow() {
     // #298
     void win.loadURL(VITE_DEV_SERVER_URL);
     // Open devTool if the app is not packaged
-    // win.webContents.openDevTools({
-    //   mode: "detach",
-    // });
+    win.webContents.openDevTools({
+      mode: "detach",
+    });
   } else {
     void win.loadFile(indexHtml);
   }

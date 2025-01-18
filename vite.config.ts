@@ -2,9 +2,10 @@ import { rmSync } from "node:fs";
 import path from "node:path";
 import { TanStackRouterVite } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import MagicString from "magic-string";
+import { defineConfig, Plugin } from "vite";
 import electron from "vite-plugin-electron/simple";
-import { nodePolyfills } from 'vite-plugin-node-polyfills'
+import { nodePolyfills } from "vite-plugin-node-polyfills";
 
 import pkg from "./package.json";
 
@@ -17,6 +18,36 @@ export const alias = {
   "@wdt/wd-content": path.join(__dirname, "libs/wcontent"),
   "@wdt/db": path.join(__dirname, "db"),
 };
+
+function shims(): Plugin {
+  return {
+    name: "node-shims",
+    renderChunk(code, chunk) {
+      if (!chunk.fileName.endsWith(".js")) {
+        return;
+      }
+      // console.log('transform', chunk.fileName)
+      const s = new MagicString(code);
+      s.prepend(`
+import __path from 'path'
+import { fileURLToPath as __fileURLToPath } from 'url'
+import { createRequire as __createRequire } from 'module'
+
+const __getFilename = () => __fileURLToPath(import.meta.url)
+const __getDirname = () => __path.dirname(__getFilename())
+const __dirname = __getDirname()
+const __filename = __getFilename()
+const self = globalThis
+const require = __createRequire(import.meta.url)
+`);
+      return {
+        code: s.toString(),
+        map: s.generateMap(),
+      };
+    },
+    apply: "build",
+  };
+}
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command }) => {
@@ -45,12 +76,12 @@ export default defineConfig(({ command }) => {
       __APP_VERSION__: JSON.stringify(pkg.version),
     },
     plugins: [
+      nodePolyfills(),
       TanStackRouterVite({
         routesDirectory: "app/routes",
         generatedRouteTree: "app/routeTree.gen.ts",
       }),
       react(),
-      nodePolyfills(),
       process.env.ONLY_WEB
         ? undefined
         : electron({
@@ -70,6 +101,7 @@ export default defineConfig(({ command }) => {
                 resolve: {
                   alias,
                 },
+                plugins: [shims()],
                 build: {
                   sourcemap,
                   minify: isBuild,
@@ -105,7 +137,6 @@ export default defineConfig(({ command }) => {
             // Ployfill the Electron and Node.js API for Renderer process.
             // If you want use Node.js in Renderer process, the `nodeIntegration` needs to be enabled in the Main process.
             // See 👉 https://github.com/electron-vite/vite-plugin-electron-renderer
-            renderer: {},
           }),
     ],
     server: {
