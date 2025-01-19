@@ -1,14 +1,17 @@
-import { EditRoleInfoApiReq } from "@wdt/schema";
+import { EditRoleInfoApiReq } from '@wdt/schema';
 import {
+  clearBaggageService,
   coverRoleInfoService,
+  coverUserCarryService,
   editRoleInfoService,
+  getCarryListService,
   missionJumpService,
   queryRoleInfoService,
   resetDailyMissionService,
-} from "@wdt/wd-service";
-import { z } from "zod";
+} from '@wdt/wd-service';
+import { z } from 'zod';
 
-import { protectedProcedure } from "../trpc";
+import { protectedProcedure } from '../trpc';
 
 export const roleRouter = {
   /** 角色信息 */
@@ -40,5 +43,19 @@ export const roleRouter = {
         z.object({ gid: z.string(), titleId: z.string(), state: z.string() }),
       )
       .mutation(({ ctx, input }) => missionJumpService(ctx.wdKnex, input)),
+  },
+
+  baggage: {
+    info: protectedProcedure
+      .input(z.object({ gid: z.string() }))
+      .query(({ ctx, input }) => getCarryListService(ctx.wdKnex, input)),
+
+    delete: protectedProcedure
+      .input(z.object({ gid: z.string(), target: z.string().array() }))
+      .mutation(({ ctx, input }) => clearBaggageService(ctx.wdKnex, input)),
+
+    cover: protectedProcedure
+      .input(z.object({ gid: z.string(), content: z.string() }))
+      .mutation(({ ctx, input }) => coverUserCarryService(ctx.wdKnex, input)),
   },
 };

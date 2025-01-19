@@ -20,9 +20,11 @@ import { Route as AuthRouteImport } from './routes/auth/route'
 import { Route as IndexImport } from './routes/index'
 import { Route as RoleGidRouteImport } from './routes/role/$gid/route'
 import { Route as RoleGidInfoContentImport } from './routes/role/$gid/info-content'
+import { Route as RoleGidBaggageRouteImport } from './routes/role/$gid/baggage/route'
 import { Route as RoleGidWuhunIndexImport } from './routes/role/$gid/wuhun/index'
 import { Route as RoleGidTaiyinIndexImport } from './routes/role/$gid/taiyin/index'
 import { Route as RoleGidChildIndexImport } from './routes/role/$gid/child/index'
+import { Route as RoleGidBaggageIndexImport } from './routes/role/$gid/baggage/index'
 import { Route as RoleGidBaggageSendEquipmentImport } from './routes/role/$gid/baggage/send-equipment'
 import { Route as RoleGidBaggageSendJewelryIndexImport } from './routes/role/$gid/baggage/send-jewelry/index'
 import { Route as RoleGidBaggageSendHorcruxIndexImport } from './routes/role/$gid/baggage/send-horcrux/index'
@@ -252,6 +254,12 @@ const RoleGidInfoContentRoute = RoleGidInfoContentImport.update({
   getParentRoute: () => RoleGidRouteRoute,
 } as any)
 
+const RoleGidBaggageRouteRoute = RoleGidBaggageRouteImport.update({
+  id: '/baggage',
+  path: '/baggage',
+  getParentRoute: () => RoleGidRouteRoute,
+} as any)
+
 const RoleGidPetIndexLazyRoute = RoleGidPetIndexLazyImport.update({
   id: '/pet/',
   path: '/pet/',
@@ -294,32 +302,38 @@ const RoleGidChildIndexRoute = RoleGidChildIndexImport.update({
   getParentRoute: () => RoleGidRouteRoute,
 } as any)
 
+const RoleGidBaggageIndexRoute = RoleGidBaggageIndexImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => RoleGidBaggageRouteRoute,
+} as any)
+
 const RoleGidBaggageSendEquipmentRoute =
   RoleGidBaggageSendEquipmentImport.update({
-    id: '/baggage/send-equipment',
-    path: '/baggage/send-equipment',
-    getParentRoute: () => RoleGidRouteRoute,
+    id: '/send-equipment',
+    path: '/send-equipment',
+    getParentRoute: () => RoleGidBaggageRouteRoute,
   } as any)
 
 const RoleGidBaggageSendJewelryIndexRoute =
   RoleGidBaggageSendJewelryIndexImport.update({
-    id: '/baggage/send-jewelry/',
-    path: '/baggage/send-jewelry/',
-    getParentRoute: () => RoleGidRouteRoute,
+    id: '/send-jewelry/',
+    path: '/send-jewelry/',
+    getParentRoute: () => RoleGidBaggageRouteRoute,
   } as any)
 
 const RoleGidBaggageSendHorcruxIndexRoute =
   RoleGidBaggageSendHorcruxIndexImport.update({
-    id: '/baggage/send-horcrux/',
-    path: '/baggage/send-horcrux/',
-    getParentRoute: () => RoleGidRouteRoute,
+    id: '/send-horcrux/',
+    path: '/send-horcrux/',
+    getParentRoute: () => RoleGidBaggageRouteRoute,
   } as any)
 
 const RoleGidBaggageContentEditorIndexRoute =
   RoleGidBaggageContentEditorIndexImport.update({
-    id: '/baggage/content-editor/',
-    path: '/baggage/content-editor/',
-    getParentRoute: () => RoleGidRouteRoute,
+    id: '/content-editor/',
+    path: '/content-editor/',
+    getParentRoute: () => RoleGidBaggageRouteRoute,
   } as any)
 
 // Populate the FileRoutesByPath interface
@@ -438,6 +452,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolIndexLazyImport
       parentRoute: typeof ToolRouteImport
     }
+    '/role/$gid/baggage': {
+      id: '/role/$gid/baggage'
+      path: '/baggage'
+      fullPath: '/role/$gid/baggage'
+      preLoaderRoute: typeof RoleGidBaggageRouteImport
+      parentRoute: typeof RoleGidRouteImport
+    }
     '/role/$gid/info-content': {
       id: '/role/$gid/info-content'
       path: '/info-content'
@@ -524,10 +545,17 @@ declare module '@tanstack/react-router' {
     }
     '/role/$gid/baggage/send-equipment': {
       id: '/role/$gid/baggage/send-equipment'
-      path: '/baggage/send-equipment'
+      path: '/send-equipment'
       fullPath: '/role/$gid/baggage/send-equipment'
       preLoaderRoute: typeof RoleGidBaggageSendEquipmentImport
-      parentRoute: typeof RoleGidRouteImport
+      parentRoute: typeof RoleGidBaggageRouteImport
+    }
+    '/role/$gid/baggage/': {
+      id: '/role/$gid/baggage/'
+      path: '/'
+      fullPath: '/role/$gid/baggage/'
+      preLoaderRoute: typeof RoleGidBaggageIndexImport
+      parentRoute: typeof RoleGidBaggageRouteImport
     }
     '/role/$gid/child/': {
       id: '/role/$gid/child/'
@@ -573,24 +601,24 @@ declare module '@tanstack/react-router' {
     }
     '/role/$gid/baggage/content-editor/': {
       id: '/role/$gid/baggage/content-editor/'
-      path: '/baggage/content-editor'
+      path: '/content-editor'
       fullPath: '/role/$gid/baggage/content-editor'
       preLoaderRoute: typeof RoleGidBaggageContentEditorIndexImport
-      parentRoute: typeof RoleGidRouteImport
+      parentRoute: typeof RoleGidBaggageRouteImport
     }
     '/role/$gid/baggage/send-horcrux/': {
       id: '/role/$gid/baggage/send-horcrux/'
-      path: '/baggage/send-horcrux'
+      path: '/send-horcrux'
       fullPath: '/role/$gid/baggage/send-horcrux'
       preLoaderRoute: typeof RoleGidBaggageSendHorcruxIndexImport
-      parentRoute: typeof RoleGidRouteImport
+      parentRoute: typeof RoleGidBaggageRouteImport
     }
     '/role/$gid/baggage/send-jewelry/': {
       id: '/role/$gid/baggage/send-jewelry/'
-      path: '/baggage/send-jewelry'
+      path: '/send-jewelry'
       fullPath: '/role/$gid/baggage/send-jewelry'
       preLoaderRoute: typeof RoleGidBaggageSendJewelryIndexImport
-      parentRoute: typeof RoleGidRouteImport
+      parentRoute: typeof RoleGidBaggageRouteImport
     }
   }
 }
@@ -661,34 +689,47 @@ const ToolRouteRouteWithChildren = ToolRouteRoute._addFileChildren(
   ToolRouteRouteChildren,
 )
 
+interface RoleGidBaggageRouteRouteChildren {
+  RoleGidBaggageSendEquipmentRoute: typeof RoleGidBaggageSendEquipmentRoute
+  RoleGidBaggageIndexRoute: typeof RoleGidBaggageIndexRoute
+  RoleGidBaggageContentEditorIndexRoute: typeof RoleGidBaggageContentEditorIndexRoute
+  RoleGidBaggageSendHorcruxIndexRoute: typeof RoleGidBaggageSendHorcruxIndexRoute
+  RoleGidBaggageSendJewelryIndexRoute: typeof RoleGidBaggageSendJewelryIndexRoute
+}
+
+const RoleGidBaggageRouteRouteChildren: RoleGidBaggageRouteRouteChildren = {
+  RoleGidBaggageSendEquipmentRoute: RoleGidBaggageSendEquipmentRoute,
+  RoleGidBaggageIndexRoute: RoleGidBaggageIndexRoute,
+  RoleGidBaggageContentEditorIndexRoute: RoleGidBaggageContentEditorIndexRoute,
+  RoleGidBaggageSendHorcruxIndexRoute: RoleGidBaggageSendHorcruxIndexRoute,
+  RoleGidBaggageSendJewelryIndexRoute: RoleGidBaggageSendJewelryIndexRoute,
+}
+
+const RoleGidBaggageRouteRouteWithChildren =
+  RoleGidBaggageRouteRoute._addFileChildren(RoleGidBaggageRouteRouteChildren)
+
 interface RoleGidRouteRouteChildren {
+  RoleGidBaggageRouteRoute: typeof RoleGidBaggageRouteRouteWithChildren
   RoleGidInfoContentRoute: typeof RoleGidInfoContentRoute
   RoleGidIndexLazyRoute: typeof RoleGidIndexLazyRoute
-  RoleGidBaggageSendEquipmentRoute: typeof RoleGidBaggageSendEquipmentRoute
   RoleGidChildIndexRoute: typeof RoleGidChildIndexRoute
   RoleGidTaiyinIndexRoute: typeof RoleGidTaiyinIndexRoute
   RoleGidWuhunIndexRoute: typeof RoleGidWuhunIndexRoute
   RoleGidChatIndexLazyRoute: typeof RoleGidChatIndexLazyRoute
   RoleGidMailIndexLazyRoute: typeof RoleGidMailIndexLazyRoute
   RoleGidPetIndexLazyRoute: typeof RoleGidPetIndexLazyRoute
-  RoleGidBaggageContentEditorIndexRoute: typeof RoleGidBaggageContentEditorIndexRoute
-  RoleGidBaggageSendHorcruxIndexRoute: typeof RoleGidBaggageSendHorcruxIndexRoute
-  RoleGidBaggageSendJewelryIndexRoute: typeof RoleGidBaggageSendJewelryIndexRoute
 }
 
 const RoleGidRouteRouteChildren: RoleGidRouteRouteChildren = {
+  RoleGidBaggageRouteRoute: RoleGidBaggageRouteRouteWithChildren,
   RoleGidInfoContentRoute: RoleGidInfoContentRoute,
   RoleGidIndexLazyRoute: RoleGidIndexLazyRoute,
-  RoleGidBaggageSendEquipmentRoute: RoleGidBaggageSendEquipmentRoute,
   RoleGidChildIndexRoute: RoleGidChildIndexRoute,
   RoleGidTaiyinIndexRoute: RoleGidTaiyinIndexRoute,
   RoleGidWuhunIndexRoute: RoleGidWuhunIndexRoute,
   RoleGidChatIndexLazyRoute: RoleGidChatIndexLazyRoute,
   RoleGidMailIndexLazyRoute: RoleGidMailIndexLazyRoute,
   RoleGidPetIndexLazyRoute: RoleGidPetIndexLazyRoute,
-  RoleGidBaggageContentEditorIndexRoute: RoleGidBaggageContentEditorIndexRoute,
-  RoleGidBaggageSendHorcruxIndexRoute: RoleGidBaggageSendHorcruxIndexRoute,
-  RoleGidBaggageSendJewelryIndexRoute: RoleGidBaggageSendJewelryIndexRoute,
 }
 
 const RoleGidRouteRouteWithChildren = RoleGidRouteRoute._addFileChildren(
@@ -712,6 +753,7 @@ export interface FileRoutesByFullPath {
   '/etc': typeof EtcIndexLazyRoute
   '/setting': typeof SettingIndexLazyRoute
   '/tool/': typeof ToolIndexLazyRoute
+  '/role/$gid/baggage': typeof RoleGidBaggageRouteRouteWithChildren
   '/role/$gid/info-content': typeof RoleGidInfoContentRoute
   '/dashboard/account': typeof DashboardAccountIndexLazyRoute
   '/dashboard/batch-send': typeof DashboardBatchSendIndexLazyRoute
@@ -725,6 +767,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/roles': typeof DashboardRolesIndexLazyRoute
   '/role/$gid/': typeof RoleGidIndexLazyRoute
   '/role/$gid/baggage/send-equipment': typeof RoleGidBaggageSendEquipmentRoute
+  '/role/$gid/baggage/': typeof RoleGidBaggageIndexRoute
   '/role/$gid/child': typeof RoleGidChildIndexRoute
   '/role/$gid/taiyin': typeof RoleGidTaiyinIndexRoute
   '/role/$gid/wuhun': typeof RoleGidWuhunIndexRoute
@@ -763,6 +806,7 @@ export interface FileRoutesByTo {
   '/dashboard/roles': typeof DashboardRolesIndexLazyRoute
   '/role/$gid': typeof RoleGidIndexLazyRoute
   '/role/$gid/baggage/send-equipment': typeof RoleGidBaggageSendEquipmentRoute
+  '/role/$gid/baggage': typeof RoleGidBaggageIndexRoute
   '/role/$gid/child': typeof RoleGidChildIndexRoute
   '/role/$gid/taiyin': typeof RoleGidTaiyinIndexRoute
   '/role/$gid/wuhun': typeof RoleGidWuhunIndexRoute
@@ -792,6 +836,7 @@ export interface FileRoutesById {
   '/etc/': typeof EtcIndexLazyRoute
   '/setting/': typeof SettingIndexLazyRoute
   '/tool/': typeof ToolIndexLazyRoute
+  '/role/$gid/baggage': typeof RoleGidBaggageRouteRouteWithChildren
   '/role/$gid/info-content': typeof RoleGidInfoContentRoute
   '/dashboard/account/': typeof DashboardAccountIndexLazyRoute
   '/dashboard/batch-send/': typeof DashboardBatchSendIndexLazyRoute
@@ -805,6 +850,7 @@ export interface FileRoutesById {
   '/dashboard/roles/': typeof DashboardRolesIndexLazyRoute
   '/role/$gid/': typeof RoleGidIndexLazyRoute
   '/role/$gid/baggage/send-equipment': typeof RoleGidBaggageSendEquipmentRoute
+  '/role/$gid/baggage/': typeof RoleGidBaggageIndexRoute
   '/role/$gid/child/': typeof RoleGidChildIndexRoute
   '/role/$gid/taiyin/': typeof RoleGidTaiyinIndexRoute
   '/role/$gid/wuhun/': typeof RoleGidWuhunIndexRoute
@@ -835,6 +881,7 @@ export interface FileRouteTypes {
     | '/etc'
     | '/setting'
     | '/tool/'
+    | '/role/$gid/baggage'
     | '/role/$gid/info-content'
     | '/dashboard/account'
     | '/dashboard/batch-send'
@@ -848,6 +895,7 @@ export interface FileRouteTypes {
     | '/dashboard/roles'
     | '/role/$gid/'
     | '/role/$gid/baggage/send-equipment'
+    | '/role/$gid/baggage/'
     | '/role/$gid/child'
     | '/role/$gid/taiyin'
     | '/role/$gid/wuhun'
@@ -885,6 +933,7 @@ export interface FileRouteTypes {
     | '/dashboard/roles'
     | '/role/$gid'
     | '/role/$gid/baggage/send-equipment'
+    | '/role/$gid/baggage'
     | '/role/$gid/child'
     | '/role/$gid/taiyin'
     | '/role/$gid/wuhun'
@@ -912,6 +961,7 @@ export interface FileRouteTypes {
     | '/etc/'
     | '/setting/'
     | '/tool/'
+    | '/role/$gid/baggage'
     | '/role/$gid/info-content'
     | '/dashboard/account/'
     | '/dashboard/batch-send/'
@@ -925,6 +975,7 @@ export interface FileRouteTypes {
     | '/dashboard/roles/'
     | '/role/$gid/'
     | '/role/$gid/baggage/send-equipment'
+    | '/role/$gid/baggage/'
     | '/role/$gid/child/'
     | '/role/$gid/taiyin/'
     | '/role/$gid/wuhun/'
@@ -1023,18 +1074,15 @@ export const routeTree = rootRoute
     "/role/$gid": {
       "filePath": "role/$gid/route.tsx",
       "children": [
+        "/role/$gid/baggage",
         "/role/$gid/info-content",
         "/role/$gid/",
-        "/role/$gid/baggage/send-equipment",
         "/role/$gid/child/",
         "/role/$gid/taiyin/",
         "/role/$gid/wuhun/",
         "/role/$gid/chat/",
         "/role/$gid/mail/",
-        "/role/$gid/pet/",
-        "/role/$gid/baggage/content-editor/",
-        "/role/$gid/baggage/send-horcrux/",
-        "/role/$gid/baggage/send-jewelry/"
+        "/role/$gid/pet/"
       ]
     },
     "/auth/login": {
@@ -1073,6 +1121,17 @@ export const routeTree = rootRoute
     "/tool/": {
       "filePath": "tool/index.lazy.tsx",
       "parent": "/tool"
+    },
+    "/role/$gid/baggage": {
+      "filePath": "role/$gid/baggage/route.tsx",
+      "parent": "/role/$gid",
+      "children": [
+        "/role/$gid/baggage/send-equipment",
+        "/role/$gid/baggage/",
+        "/role/$gid/baggage/content-editor/",
+        "/role/$gid/baggage/send-horcrux/",
+        "/role/$gid/baggage/send-jewelry/"
+      ]
     },
     "/role/$gid/info-content": {
       "filePath": "role/$gid/info-content.tsx",
@@ -1124,7 +1183,11 @@ export const routeTree = rootRoute
     },
     "/role/$gid/baggage/send-equipment": {
       "filePath": "role/$gid/baggage/send-equipment.tsx",
-      "parent": "/role/$gid"
+      "parent": "/role/$gid/baggage"
+    },
+    "/role/$gid/baggage/": {
+      "filePath": "role/$gid/baggage/index.tsx",
+      "parent": "/role/$gid/baggage"
     },
     "/role/$gid/child/": {
       "filePath": "role/$gid/child/index.tsx",
@@ -1152,15 +1215,15 @@ export const routeTree = rootRoute
     },
     "/role/$gid/baggage/content-editor/": {
       "filePath": "role/$gid/baggage/content-editor/index.tsx",
-      "parent": "/role/$gid"
+      "parent": "/role/$gid/baggage"
     },
     "/role/$gid/baggage/send-horcrux/": {
       "filePath": "role/$gid/baggage/send-horcrux/index.tsx",
-      "parent": "/role/$gid"
+      "parent": "/role/$gid/baggage"
     },
     "/role/$gid/baggage/send-jewelry/": {
       "filePath": "role/$gid/baggage/send-jewelry/index.tsx",
-      "parent": "/role/$gid"
+      "parent": "/role/$gid/baggage"
     }
   }
 }

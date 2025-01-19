@@ -1,15 +1,12 @@
-"use client";
+'use client';
 
-import type { RoleInfoSimpleSchema } from "@wdt/schema";
-import { useMemo, useState } from "react";
-import { AVATAR_ENUM } from "@/config";
-import { allRolesQueryOptions } from "@/config/query";
-import { trpc } from "@/trpc";
-import { Icon } from "@iconify/react";
-import type {
-  ButtonProps} from "@heroui/react";
+import type { ButtonProps } from '@heroui/react';
+import type { RoleInfoSimpleSchema } from '@wdt/schema';
+import { useMemo, useState } from 'react';
+import { AVATAR_ENUM } from '@/config';
+import { allRolesQueryOptions } from '@/config/query';
+import { trpc } from '@/trpc';
 import {
-  Avatar,
   Button,
   Drawer,
   DrawerBody,
@@ -20,9 +17,11 @@ import {
   ListboxItem,
   Spinner,
   useDisclosure,
-} from "@heroui/react";
-import { useDebounce } from "ahooks";
-import { useWindowSize } from "usehooks-ts";
+  User,
+} from '@heroui/react';
+import { Icon } from '@iconify/react';
+import { useDebounce } from 'ahooks';
+import { useWindowSize } from 'usehooks-ts';
 
 export const RolesSelectDrawer = ({
   children,
@@ -85,17 +84,16 @@ export const RolesSelectDrawer = ({
             }}
           >
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Avatar
-                  size="sm"
-                  src={AVATAR_ENUM[`${item.clazz}_${item.gender}`]}
-                />
-                <div className="text-md">{item.roleName}</div>
-                <div className="text-default-500">
-                  @{item.account.replace("110001", "")}
-                </div>
-              </div>
-              <div className="text-default-500">Lv.{item.level}</div>
+              <User
+                avatarProps={{
+                  size: 'sm',
+                  radius: 'sm',
+                  src: AVATAR_ENUM[`${item.clazz}_${item.gender}`],
+                }}
+                name={item.roleName}
+                description={`@${item.account.replace('110001', '')}`}
+              />
+              <div className="text-tiny">Lv.{item.level}</div>
             </div>
           </ListboxItem>
         )}
@@ -119,6 +117,7 @@ export const RolesSelectDrawer = ({
         onOpenChange={onOpenChange}
         placement="left"
         size="sm"
+        className="w-56"
         closeButton={<span />}
       >
         <DrawerContent>
@@ -135,7 +134,7 @@ export const RolesSelectDrawer = ({
                   onValueChange={(val) => setSearchString(val)}
                 />
               </DrawerHeader>
-              <DrawerBody>{renderContent(onClose)}</DrawerBody>
+              <DrawerBody className="px-0">{renderContent(onClose)}</DrawerBody>
             </>
           )}
         </DrawerContent>

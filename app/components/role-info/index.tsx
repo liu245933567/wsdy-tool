@@ -1,18 +1,18 @@
-import { AVATAR_ENUM } from "@/config";
-import { RoleInfoSimpleSchema } from "@wdt/schema";
-import { Chip, Skeleton, User } from "@heroui/react";
-import { pointsToYearsDaysPoints } from "@/utils";
+import type { RoleInfoSimpleSchema } from '@wdt/schema';
+import { AVATAR_ENUM } from '@/config';
+import { pointsToYearsDaysPoints } from '@/utils';
+import { Chip, Skeleton, User } from '@heroui/react';
 
 export const RoleInfo = ({ data }: { data: RoleInfoSimpleSchema }) => {
   return (
     <div className="flex w-full justify-between gap-2">
       <User
         avatarProps={{
-          size: "md",
-          radius: "sm",
+          size: 'md',
+          radius: 'sm',
           src: AVATAR_ENUM[`${data.clazz}_${data.gender}`],
         }}
-        description={`@${data.account?.replace("110001", "")}`}
+        description={`@${data.account.replace('110001', '')}`}
         name={data.roleName}
       />
       <div className="flex flex-col items-end">
@@ -25,12 +25,12 @@ export const RoleInfo = ({ data }: { data: RoleInfoSimpleSchema }) => {
             Lv.{data.level}
           </span>
           <Chip
-            color={data.status === 1 ? "primary" : "danger"}
+            color={data.status === 1 ? 'primary' : 'danger'}
             size="sm"
             variant="dot"
             className="h-4 border-none p-0"
           >
-            {data.status === 1 ? "在线" : "离线"}
+            {data.status === 1 ? '在线' : '离线'}
           </Chip>
         </div>
       </div>
