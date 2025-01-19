@@ -26,6 +26,9 @@ function RouteComponent() {
       </div>
       <NavSubPortal>
         <RolesListPickerDrawer
+          buttonProps={{
+            className: 'md:hidden',
+          }}
           selectGids={selectGids}
           onSelect={(gids) => {
             setSelectGids(gids);

@@ -81,7 +81,7 @@ function createWindow() {
     icon: path.join(process.env.VITE_PUBLIC, "favicon.ico"),
     webPreferences: {
       preload,
-      // devTools: process.env.NODE_ENV === "development",
+      devTools: process.env.NODE_ENV === "development",
       // Warning: Enable nodeIntegration and disable contextIsolation is not secure in production
       // nodeIntegration: true,
 
@@ -95,9 +95,9 @@ function createWindow() {
     // #298
     void win.loadURL(VITE_DEV_SERVER_URL);
     // Open devTool if the app is not packaged
-    win.webContents.openDevTools({
-      mode: "detach",
-    });
+    // win.webContents.openDevTools({
+    //   mode: "detach",
+    // });
   } else {
     void win.loadFile(indexHtml);
   }
