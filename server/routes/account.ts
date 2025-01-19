@@ -16,6 +16,7 @@ import {
 import { z } from 'zod';
 
 import { protectedProcedure } from '../trpc';
+import type { TRPCRouterRecord } from '@trpc/server';
 
 export const accountRouter = {
   /** 查询所有账号 */
@@ -64,4 +65,4 @@ export const accountRouter = {
     .mutation(({ ctx, input }) =>
       registerDafeiAccountService(ctx.wdKnex, input),
     ),
-};
+} satisfies TRPCRouterRecord;

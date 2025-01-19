@@ -17,7 +17,7 @@ import {
   DrawerContent,
   useDisclosure,
 } from '@heroui/react';
-import { Icon } from '@iconify/react/dist/iconify.js';
+import { Icon } from '@iconify/react';
 import { useMutation } from '@tanstack/react-query';
 import {
   RoleInfoSimpleSchema,

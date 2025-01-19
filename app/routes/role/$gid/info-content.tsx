@@ -2,7 +2,7 @@ import type { CodeEditorAction } from "@/components/code-editor";
 import { useEffect, useRef } from "react";
 import { CodeEditor, CodeEditorActionButton } from "@/components/code-editor";
 import { trpc } from "@/trpc";
-import { Icon } from "@iconify/react/dist/iconify.js";
+import { Icon } from "@iconify/react";
 import { Button, Skeleton } from "@heroui/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { BaseContent } from "@wdt/wd-content";

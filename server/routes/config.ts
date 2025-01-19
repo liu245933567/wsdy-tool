@@ -1,10 +1,11 @@
-import { and, eq } from "@wdt/db";
-import { AppConfig, DatabaseStoreConfig, ServerConfig } from "@wdt/db/schema";
-import { WdServerConfigNextSchema } from "@wdt/schema";
-import { getSerevrConfigService, wdKnex } from "@wdt/wd-service";
-import { z } from "zod";
+import type { TRPCRouterRecord } from '@trpc/server';
+import { and, eq } from '@wdt/db';
+import { AppConfig, DatabaseStoreConfig, ServerConfig } from '@wdt/db/schema';
+import { WdServerConfigNextSchema } from '@wdt/schema';
+import { getSerevrConfigService, wdKnex } from '@wdt/wd-service';
+import { z } from 'zod';
 
-import { protectedAuthProcedure } from "../trpc";
+import { protectedAuthProcedure } from '../trpc';
 
 export const configRouter = {
   /**
@@ -18,7 +19,7 @@ export const configRouter = {
     });
 
     const currentServerId = await ctx.db.query.AppConfig.findFirst({
-      where: eq(AppConfig.name, "currentServerId"),
+      where: eq(AppConfig.name, 'currentServerId'),
     });
 
     return {
@@ -41,12 +42,12 @@ export const configRouter = {
     .input(z.object({ serverId: z.string() }))
     .mutation(async ({ input, ctx }) => {
       const currentServerId = await ctx.db.query.AppConfig.findFirst({
-        where: eq(AppConfig.name, "currentServerId"),
+        where: eq(AppConfig.name, 'currentServerId'),
       });
 
       if (!currentServerId) {
         return ctx.db.insert(AppConfig).values({
-          name: "currentServerId",
+          name: 'currentServerId',
           value: input.serverId,
         });
       }
@@ -54,7 +55,7 @@ export const configRouter = {
       return ctx.db
         .update(AppConfig)
         .set({ value: input.serverId })
-        .where(eq(AppConfig.name, "currentServerId"));
+        .where(eq(AppConfig.name, 'currentServerId'));
     }),
 
   /**
@@ -110,7 +111,7 @@ export const configRouter = {
     .input(WdServerConfigNextSchema)
     .mutation(async ({ input, ctx }) => {
       if (!input.serverId) {
-        throw new Error("Server ID is required");
+        throw new Error('Server ID is required');
       }
 
       const serverConfig = await ctx.db.query.ServerConfig.findFirst({
@@ -118,7 +119,7 @@ export const configRouter = {
       });
 
       if (!serverConfig) {
-        throw new Error("Server config not found");
+        throw new Error('Server config not found');
       }
 
       const knex = wdKnex({
@@ -175,13 +176,13 @@ export const configRouter = {
     .mutation(async ({ input, ctx }) => {
       const targetServerId = await ctx.db.query.AppConfig.findFirst({
         where: and(
-          eq(AppConfig.name, "currentServerId"),
+          eq(AppConfig.name, 'currentServerId'),
           eq(AppConfig.value, input.serverId),
         ),
       });
 
       if (targetServerId) {
-        throw new Error("当前服务器正在被使用，无法被删除");
+        throw new Error('当前服务器正在被使用，无法被删除');
       }
 
       const serverConfig = await ctx.db.query.ServerConfig.findFirst({
@@ -189,7 +190,7 @@ export const configRouter = {
       });
 
       if (!serverConfig) {
-        throw new Error("Server config not found");
+        throw new Error('Server config not found');
       }
 
       await ctx.db
@@ -200,4 +201,4 @@ export const configRouter = {
         .delete(DatabaseStoreConfig)
         .where(eq(DatabaseStoreConfig.dbId, serverConfig.dbId));
     }),
-};
+} satisfies TRPCRouterRecord;

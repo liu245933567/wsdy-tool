@@ -1,23 +1,24 @@
-import { ChatInfoReqSchema } from '@wdt/schema';
+import type { ChatInfoReqSchema } from '@wdt/schema';
 import { decodeGb2312, encodeToGb2312 } from '@wdt/wd-utils';
-import { WdKnex } from './knex';
-import { WDBTable } from './table';
+
+import type { WdKnex } from './knex';
+import type { WDBTable } from './table';
 
 export const searchChatlogService = async (
   wdKnex: WdKnex,
-  param: ChatInfoReqSchema
+  param: ChatInfoReqSchema,
 ) => {
   const { page, pageSize, channel, message: msg, gid } = param;
 
   let condition = '';
 
   const conditions = Object.entries({ channel, msg, gid })
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
     .filter(
       ([key, value]) =>
         value !== undefined &&
         value !== '' &&
-        !(key === 'channel' && value === 0)
+        !(key === 'channel' && value === 0),
     )
     .map(([key, value]) => {
       if (key === 'gid') {
@@ -40,7 +41,7 @@ export const searchChatlogService = async (
   const sldb = wdKnex.useKnex('sldb');
 
   const [countRoes] = await sldb.raw<[WDBTable.CountTable[]]>(
-    `SELECT COUNT(*) AS count FROM chat_history ${condition}`
+    `SELECT COUNT(*) AS count FROM chat_history ${condition}`,
   );
 
   const startLimit = (page - 1) * pageSize;
@@ -48,7 +49,7 @@ export const searchChatlogService = async (
 
   const [rows] = await sldb.raw<[WDBTable.ChatHistoryTable[]]>(
     `SELECT id, update_time, gid, recv_gid, msg, channel FROM chat_history ${condition} ORDER BY update_time DESC LIMIT ?,?`,
-    [startLimit, endLimit]
+    [startLimit, endLimit],
   );
 
   return {
@@ -59,7 +60,7 @@ export const searchChatlogService = async (
           updateTime: item.update_time,
           gid: item.gid,
           recvGid: item.recv_gid,
-          channel: item.channel as number,
+          channel: item.channel,
           message: item.msg ? decodeGb2312(item.msg) : '',
         };
       }) || [],

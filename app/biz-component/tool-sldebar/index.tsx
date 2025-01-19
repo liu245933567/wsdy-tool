@@ -1,7 +1,7 @@
 import type { ButtonProps, ListboxItemProps } from "@heroui/react";
 import { useMemo } from 'react';
 import { cn } from '@/utils';
-import { Icon } from '@iconify/react/dist/iconify.js';
+import { Icon } from '@iconify/react';
 import {
   Button,
   Drawer,

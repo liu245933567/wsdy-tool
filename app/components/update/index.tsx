@@ -13,7 +13,7 @@ import {
   Progress,
   useDisclosure,
 } from '@heroui/react';
-import { Icon } from '@iconify/react/dist/iconify.js';
+import { Icon } from '@iconify/react';
 
 export const UpdateButton = () => {
   const { isOpen, onOpen, onClose, onOpenChange } = useDisclosure();

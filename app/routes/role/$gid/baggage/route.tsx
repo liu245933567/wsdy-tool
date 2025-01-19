@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { EditBaggage } from '@/biz-component/edit-baggage';
 import { cn } from '@/utils';
 import { Divider, Listbox, ListboxItem } from '@heroui/react';
-import { Icon } from '@iconify/react/dist/iconify.js';
+import { Icon } from '@iconify/react';
 import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router';
 import { useMediaQuery } from 'usehooks-ts';
 
