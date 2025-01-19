@@ -4,11 +4,15 @@ import {
   SendHorcruxApiReq,
   SendJewelryApiReq,
   SendMailApiReq,
+  UnifiedModifyDaoInfoApiReq,
+  UnifiedWuxueConditionSchema,
 } from '@wdt/schema';
 import {
+  changePetWuxueWithConditionsService,
   clearBaggageService,
   coverRoleInfoService,
   coverUserCarryService,
+  editRoleDaoInfoService,
   editRoleInfoService,
   getCarryListService,
   missionJumpService,
@@ -90,4 +94,20 @@ export const roleRouter = {
       .input(SendMailApiReq)
       .mutation(({ ctx, input }) => sendMailService(ctx.wdKnex, input)),
   },
+
+  /** 宠物武学平衡 */
+  containerwuxuebalance: protectedProcedure
+    .input(
+      z.object({
+        gid: z.string(),
+        conditionOption: UnifiedWuxueConditionSchema,
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      changePetWuxueWithConditionsService(ctx.wdKnex, input),
+    ),
+
+  daoedit: protectedProcedure
+    .input(UnifiedModifyDaoInfoApiReq)
+    .mutation(({ ctx, input }) => editRoleDaoInfoService(ctx.wdKnex, input)),
 };

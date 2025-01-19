@@ -1,6 +1,6 @@
 import type { TRPCRouterRecord } from '@trpc/server';
 import { ChatInfoSchema, TableSearchSchema } from '@wdt/schema';
-import { searchChatlogService } from '@wdt/wd-service';
+import { searchChatlogService, verifyAnyInlineService } from '@wdt/wd-service';
 
 import { protectedProcedure } from '../trpc';
 
@@ -11,4 +11,8 @@ export const otherRouter = {
     .query(({ ctx, input }) => {
       return searchChatlogService(ctx.wdKnex, input);
     }),
+  /** 验证是否在线 */
+  noonline: protectedProcedure.query(({ ctx }) => {
+    return verifyAnyInlineService(ctx.wdKnex);
+  }),
 } satisfies TRPCRouterRecord;
