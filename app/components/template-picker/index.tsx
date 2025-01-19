@@ -96,7 +96,7 @@ export const TemplatePiaker = <T extends object>(
           color="primary"
           isDisabled={!selectedTemplates.length}
           isLoading={isPending}
-          onClick={() => {
+          onPress={() => {
             mutate(
               selectedTemplates.map((items) => {
                 return items.data;
@@ -115,7 +115,7 @@ export const TemplatePiaker = <T extends object>(
         <Button
           color="primary"
           variant="light"
-          onClick={() => {
+          onPress={() => {
             clearSelectedTemplate();
           }}
         >

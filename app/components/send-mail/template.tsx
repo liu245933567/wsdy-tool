@@ -63,7 +63,7 @@ export const SendMailTemplate = ({
                   className={cn({
                     hidden: !deleteble,
                   })}
-                  onClick={() => {
+                  onPress={() => {
                     deleteHistory(templateName);
                   }}
                 >

@@ -1,7 +1,6 @@
-"use client";
+'use client';
 
-import React from "react";
-import { Icon } from "@iconify/react";
+import React from 'react';
 import {
   Button,
   Navbar,
@@ -12,17 +11,18 @@ import {
   NavbarMenuItem,
   NavbarMenuToggle,
   Tooltip,
-} from "@heroui/react";
+} from '@heroui/react';
+import { Icon } from '@iconify/react';
 
-import { WdIcon } from "./social";
+import { WdIcon } from './social';
 
-import "@/routeTree.gen";
+import '@/routeTree.gen';
 
-import { useIsElectron } from "@/hooks";
-import { cn } from "@/utils";
-import { Link, useLocation, useRouter } from "@tanstack/react-router";
+import { useIsElectron } from '@/hooks';
+import { cn } from '@/utils';
+import { Link, useLocation, useRouter } from '@tanstack/react-router';
 
-import { ElectronCloseButton, ElectronMinimizeButton } from "./close-button";
+import { ElectronCloseButton, ElectronMinimizeButton } from './close-button';
 
 const NavButtons = () => {
   const isElectron = useIsElectron();
@@ -56,20 +56,20 @@ const NavButtons = () => {
 
 const navList = [
   {
-    href: "/dashboard",
-    label: "管理面板",
+    href: '/dashboard',
+    label: '管理面板',
   },
   // {
   //   href: "/etc",
   //   label: "ETC 修改",
   // },
   {
-    href: "/tool",
-    label: "小工具",
+    href: '/tool',
+    label: '小工具',
   },
   {
-    href: "/about",
-    label: "关于",
+    href: '/about',
+    label: '关于',
   },
   // {
   //   href: "/comment",
@@ -78,9 +78,9 @@ const navList = [
 ] as const;
 
 interface BasicNavigationHeaderProps {
-  theme: "light" | "dark";
+  theme: 'light' | 'dark';
   className?: string;
-  setThemeMode: (theme: "light" | "dark" | "system") => void;
+  setThemeMode: (theme: 'light' | 'dark' | 'system') => void;
 }
 
 export const BasicNavigationHeader = ({
@@ -97,7 +97,7 @@ export const BasicNavigationHeader = ({
   return (
     <Navbar
       isBordered
-      className={cn("title-bar", className)}
+      className={cn('title-bar', className)}
       isMenuOpen={isMenuOpen}
       onMenuOpenChange={setIsMenuOpen}
     >
@@ -109,6 +109,7 @@ export const BasicNavigationHeader = ({
           <p className="ml-1 hidden font-bold text-inherit md:block">WDT</p>
         </Link>
         <div id="out-nav"></div>
+        <div id="out-nav-sub"></div>
       </NavbarBrand>
       <NavbarContent
         className="ml-4 hidden h-12 w-full max-w-fit gap-4 rounded-full bg-content2 px-4 sm:flex dark:bg-content1"
@@ -134,12 +135,12 @@ export const BasicNavigationHeader = ({
             radius="full"
             variant="light"
             onPress={() => {
-              setThemeMode(theme === "light" ? "dark" : "light");
+              setThemeMode(theme === 'light' ? 'dark' : 'light');
             }}
           >
             <Icon
               className="text-default-500"
-              icon={theme === "dark" ? "solar:sun-linear" : "solar:moon-linear"}
+              icon={theme === 'dark' ? 'solar:sun-linear' : 'solar:moon-linear'}
               width={24}
             />
           </Button>
@@ -160,7 +161,7 @@ export const BasicNavigationHeader = ({
           </Button>
         </NavbarItem>
 
-        <NavbarItem className={isElectron ? "flex" : "hidden"}>
+        <NavbarItem className={isElectron ? 'flex' : 'hidden'}>
           <Tooltip content="最小化">
             <ElectronMinimizeButton isIconOnly radius="full" variant="light">
               <Icon
@@ -172,7 +173,7 @@ export const BasicNavigationHeader = ({
           </Tooltip>
         </NavbarItem>
 
-        <NavbarItem className={isElectron ? "flex" : "hidden"}>
+        <NavbarItem className={isElectron ? 'flex' : 'hidden'}>
           <Tooltip content="退出应用">
             <ElectronCloseButton isIconOnly radius="full" variant="light">
               <Icon
@@ -193,8 +194,8 @@ export const BasicNavigationHeader = ({
             <NavbarMenuItem key={href} isActive={isActive}>
               <Link
                 className="w-full"
-                aria-current={isActive ? "page" : undefined}
-                color={isActive ? "primary" : "foreground"}
+                aria-current={isActive ? 'page' : undefined}
+                color={isActive ? 'primary' : 'foreground'}
                 to={href}
                 onClick={() => {
                   setIsMenuOpen(false);

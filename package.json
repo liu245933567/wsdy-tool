@@ -49,7 +49,7 @@
     "@iconify-icon/react": "^2.3.0",
     "@iconify/react": "^5.2.0",
     "@monaco-editor/react": "^4.6.0",
-    "@heroui/react": "2.6.14",
+    "@heroui/react": "^2.6.14",
     "@react-types/shared": "^3.26.0",
     "@t3-oss/env-core": "^0.11.1",
     "@tailwindcss/typography": "^0.5.16",
