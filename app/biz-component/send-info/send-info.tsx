@@ -311,7 +311,6 @@ export default function SendInfo({
                         variant="light"
                         color="danger"
                         onPress={() => {
-                          console.log('delete');
                           setSendItemInfo(
                             produce((draft) => {
                               draft.mails = draft.mails.filter(

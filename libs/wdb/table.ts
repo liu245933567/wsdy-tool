@@ -1,3 +1,4 @@
+// eslint-disable-next-line @typescript-eslint/no-namespace
 export declare namespace WDBTable {
   interface AaaTable {
     aaa: string; // varchar(32) NOT NULL DEFAULT ''

@@ -18,7 +18,6 @@ function RouteComponent() {
       decodeActionRef.current?.setValue(data.data);
     },
     onError: (error) => {
-      console.log(error.data?.zodError?.fieldErrors);
       toast.error(
         error.data?.zodError?.fieldErrors.encodeText?.[0] ?? '出错了',
       );

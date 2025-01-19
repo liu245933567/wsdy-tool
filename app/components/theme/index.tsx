@@ -5,7 +5,7 @@ const HeroThemeContext = createContext<ReturnType<typeof useTheme>>({
   theme: 'dark',
   themeMode: 'dark',
   setThemeMode: () => {
-    console.log('setThemeMode');
+    void 0;
   },
 });
 
