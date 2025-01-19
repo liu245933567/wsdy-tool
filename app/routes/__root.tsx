@@ -8,7 +8,7 @@ import { useThemeNextUI } from "@/hooks";
 import { trpcQueryUtils } from "@/trpc";
 import { cn } from "@/utils";
 import { Icon } from "@iconify/react";
-import { NextUIProvider } from "@nextui-org/react";
+import { HeroUIProvider } from "@heroui/react";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import {
   CatchBoundary,
@@ -75,7 +75,7 @@ function RootComponent() {
   const { theme, setThemeMode } = useThemeNextUI();
 
   return (
-    <NextUIProvider
+    <HeroUIProvider
       navigate={(to, options) => router.navigate({ to, ...options })}
       useHref={(to) => router.buildLocation({ to }).href}
     >
@@ -123,6 +123,6 @@ function RootComponent() {
           <ReactQueryDevtools />
         </>
       )}
-    </NextUIProvider>
+    </HeroUIProvider>
   );
 }

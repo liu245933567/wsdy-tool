@@ -7,7 +7,7 @@ import {
   DrawerFooter,
   DrawerHeader,
   useDisclosure,
-} from "@nextui-org/react";
+} from "@heroui/react";
 
 interface CommonDrawerProps {
   title?: React.ReactNode;

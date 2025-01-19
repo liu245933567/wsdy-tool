@@ -1,7 +1,7 @@
 import { DailyMissionCard } from "@/biz-component/role-info/daily-mission";
 import { InfoCrad } from "@/biz-component/role-info/info-card";
 import { CharMissionCrad } from "@/biz-component/role-info/mission-card";
-import { Alert, Button } from "@nextui-org/react";
+import { Alert, Button } from "@heroui/react";
 import { createLazyFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createLazyFileRoute("/role/$gid/")({

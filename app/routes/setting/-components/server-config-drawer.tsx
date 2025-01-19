@@ -9,7 +9,7 @@ import {
   DrawerHeader,
   Input,
   useDisclosure,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { Controller, SubmitHandler, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { WdServerConfigNextSchema } from "@wdt/schema";

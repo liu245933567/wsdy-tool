@@ -2,7 +2,7 @@
  * 敬请期待
  */
 import { Icon } from "@iconify-icon/react";
-import { Card, CardBody, CardHeader, Divider } from "@nextui-org/react";
+import { Card, CardBody, CardHeader, Divider } from "@heroui/react";
 
 export const CommingSoon = () => {
   return (

@@ -1,4 +1,4 @@
-import type { ButtonProps, ListboxItemProps } from "@nextui-org/react";
+import type { ButtonProps, ListboxItemProps } from "@heroui/react";
 import { useMemo } from "react";
 import { trpc, trpcQueryUtils } from "@/trpc";
 import { cn } from "@/utils";
@@ -13,7 +13,7 @@ import {
   Select,
   SelectItem,
   useDisclosure,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { useLocation } from "@tanstack/react-router";
 
 export const useDashboardLinks = () => {

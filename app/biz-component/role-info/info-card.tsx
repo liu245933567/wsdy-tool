@@ -17,7 +17,7 @@ import {
   Divider,
   SelectItem,
   Skeleton,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { EditRoleInfoPayload } from "@wdt/schema";
 import { pick } from "lodash-es";
 import numeral from "numeral";

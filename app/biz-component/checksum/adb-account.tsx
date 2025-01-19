@@ -1,4 +1,4 @@
-import { Button, Input } from '@nextui-org/react';
+import { Button, Input } from "@heroui/react";
 import crypto from 'crypto';
 import React from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';

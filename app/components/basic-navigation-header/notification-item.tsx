@@ -3,7 +3,7 @@
 import React from "react";
 import { cn } from "@/utils";
 import { Icon } from "@iconify/react";
-import { Avatar, Badge, Button } from "@nextui-org/react";
+import { Avatar, Badge, Button } from "@heroui/react";
 
 export type NotificationType = "default" | "request" | "file";
 

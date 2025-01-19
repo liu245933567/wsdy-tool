@@ -1,4 +1,4 @@
-import type { ButtonProps } from "@nextui-org/react";
+import type { ButtonProps } from "@heroui/react";
 import { useMemo } from "react";
 import { EmptyIcon } from "@/components";
 import { DAILY_MISSION_TITLE_ID } from "@/config";
@@ -12,7 +12,7 @@ import {
   CardHeader,
   Divider,
   Skeleton,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { toast } from "react-toastify";
 
 interface MissionItem {

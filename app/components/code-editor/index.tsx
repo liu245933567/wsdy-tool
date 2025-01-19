@@ -1,7 +1,7 @@
 "use client";
 
 import type { EditorProps } from "@monaco-editor/react";
-import type { ButtonProps } from "@nextui-org/react";
+import type { ButtonProps } from "@heroui/react";
 import { useImperativeHandle, useRef } from "react";
 import { useThemeNextUI } from "@/hooks";
 import { cn } from "@/utils";
@@ -15,7 +15,7 @@ import {
   CardHeader,
   Skeleton,
   Tooltip,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { useFullscreen } from "ahooks";
 import * as monaco from "monaco-editor/esm/vs/editor/editor.api.js";
 import { useIsClient } from "usehooks-ts";

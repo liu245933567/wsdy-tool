@@ -9,7 +9,7 @@ import {
   Select,
   SelectProps,
   SharedSelection,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { pick } from "lodash-es";
 import { useState } from "react";
 import type {

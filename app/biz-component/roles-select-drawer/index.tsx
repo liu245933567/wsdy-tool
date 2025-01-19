@@ -7,7 +7,7 @@ import { allRolesQueryOptions } from "@/config/query";
 import { trpc } from "@/trpc";
 import { Icon } from "@iconify/react";
 import type {
-  ButtonProps} from "@nextui-org/react";
+  ButtonProps} from "@heroui/react";
 import {
   Avatar,
   Button,
@@ -20,7 +20,7 @@ import {
   ListboxItem,
   Spinner,
   useDisclosure,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { useDebounce } from "ahooks";
 import { useWindowSize } from "usehooks-ts";
 

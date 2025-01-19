@@ -21,3 +21,7 @@ pnpm dev:electron
 # 打包桌面应用
 pnpm build:electron
 ```
+
+https://gitee.com/Liu-Yonghui/wdsy-tool/releases/download/latest/wdsy-tool_2.0.0-rc.4.exe
+
+https://wdt.oneddd.com/app/releases/download/latest/latest.yml

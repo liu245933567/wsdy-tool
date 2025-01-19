@@ -12,7 +12,7 @@ import {
   NavbarMenuItem,
   NavbarMenuToggle,
   Tooltip,
-} from "@nextui-org/react";
+} from "@heroui/react";
 
 import { WdIcon } from "./social";
 

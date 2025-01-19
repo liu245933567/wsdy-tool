@@ -11,7 +11,7 @@ import {
   CardHeader,
   Divider,
   Skeleton,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { toast } from "react-toastify";
 
 interface MissionItem {

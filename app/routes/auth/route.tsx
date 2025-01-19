@@ -1,5 +1,5 @@
 import { WdIcon } from "@/components";
-import { User } from "@nextui-org/react";
+import { User } from "@heroui/react";
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/auth")({

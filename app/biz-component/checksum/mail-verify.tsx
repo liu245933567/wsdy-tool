@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Input } from "@nextui-org/react";
+import { Button, Input } from "@heroui/react";
 import { genChecksum } from "@wdt/wd-utils";
 import { SubmitHandler, useForm } from "react-hook-form";
 

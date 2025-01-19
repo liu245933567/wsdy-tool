@@ -27,7 +27,7 @@ import {
   PopoverTrigger,
   Radio,
   RadioGroup,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { createLazyFileRoute, Link } from "@tanstack/react-router";
 import {
   getCoreRowModel,

@@ -3,7 +3,7 @@ import { CustomVerify } from '@/biz-component/checksum/custom-verify';
 import { MailVerify } from '@/biz-component/checksum/mail-verify';
 import { UserCarryVerify } from '@/biz-component/checksum/user-carry-verify';
 import { UserDataVerify } from '@/biz-component/checksum/user-data-verify';
-import { Tab, Tabs } from '@nextui-org/react';
+import { Tab, Tabs } from "@heroui/react";
 import { createLazyFileRoute } from '@tanstack/react-router';
 
 export const Route = createLazyFileRoute('/tool/')({

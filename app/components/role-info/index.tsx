@@ -1,6 +1,6 @@
 import { AVATAR_ENUM } from "@/config";
 import { RoleInfoSimpleSchema } from "@wdt/schema";
-import { Chip, Skeleton, User } from "@nextui-org/react";
+import { Chip, Skeleton, User } from "@heroui/react";
 import { pointsToYearsDaysPoints } from "@/utils";
 
 export const RoleInfo = ({ data }: { data: RoleInfoSimpleSchema }) => {

@@ -1,6 +1,6 @@
 import { UpdateButton } from "@/components/update";
 import { Icon } from "@iconify-icon/react";
-import { Button } from "@nextui-org/react";
+import { Button } from "@heroui/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({

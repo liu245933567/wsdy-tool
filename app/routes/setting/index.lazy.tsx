@@ -12,7 +12,7 @@ import {
   Chip,
   Tab,
   Tabs,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { createLazyFileRoute } from "@tanstack/react-router";
 import { toast } from "react-toastify";
 

@@ -1,4 +1,4 @@
-import type { ButtonProps } from "@nextui-org/react";
+import type { ButtonProps } from "@heroui/react";
 import {
   Button,
   Modal,
@@ -7,7 +7,7 @@ import {
   ModalFooter,
   ModalHeader,
   useDisclosure,
-} from "@nextui-org/react";
+} from "@heroui/react";
 
 interface ElectronCloseButtonProps extends ButtonProps {
   onClose?: () => void;

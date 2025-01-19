@@ -15,7 +15,7 @@ import {
   ModalHeader,
   Progress,
   useDisclosure,
-} from "@nextui-org/react";
+} from "@heroui/react";
 
 export const UpdateButton = () => {
   const { isOpen, onOpen, onClose, onOpenChange } = useDisclosure();

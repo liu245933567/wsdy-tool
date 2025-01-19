@@ -10,7 +10,7 @@ import {
   BreadcrumbItem,
   Breadcrumbs,
   Skeleton,
-} from "@nextui-org/react";
+} from "@heroui/react";
 import { createFileRoute, Outlet, useRouter } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/role/$gid")({

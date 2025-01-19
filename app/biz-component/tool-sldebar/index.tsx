@@ -1,4 +1,4 @@
-import type { ButtonProps, ListboxItemProps } from '@nextui-org/react';
+import type { ButtonProps, ListboxItemProps } from "@heroui/react";
 import { useMemo } from 'react';
 import { cn } from '@/utils';
 import { Icon } from '@iconify/react/dist/iconify.js';
@@ -10,7 +10,7 @@ import {
   Listbox,
   ListboxItem,
   useDisclosure,
-} from '@nextui-org/react';
+} from "@heroui/react";
 import { useLocation } from '@tanstack/react-router';
 
 export const useToolLinks = () => {

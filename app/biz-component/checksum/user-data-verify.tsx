@@ -1,4 +1,4 @@
-import { Button, Input, Textarea } from '@nextui-org/react';
+import { Button, Input, Textarea } from "@heroui/react";
 import { genChecksum } from '@wdt/wd-utils';
 import React from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';

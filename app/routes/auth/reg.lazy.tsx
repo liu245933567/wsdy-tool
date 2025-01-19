@@ -5,7 +5,7 @@ import React from "react";
 import { trpc } from "@/trpc";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Icon } from "@iconify/react";
-import { Button, Input } from "@nextui-org/react";
+import { Button, Input } from "@heroui/react";
 import { createLazyFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { verifySchema } from "@wdt/schema";
 import { useCookieState } from "ahooks";
