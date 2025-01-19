@@ -1,10 +1,7 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-import type { ProgressInfo } from "electron-updater";
-import { useCallback, useEffect, useState } from "react";
-import { useIsElectron } from "@/hooks";
-import { cn, formatBytes } from "@/utils";
-import { Icon } from "@iconify/react/dist/iconify.js";
+import type { ProgressInfo } from 'electron-updater';
+import { useCallback, useEffect, useState } from 'react';
+import { useIsElectron } from '@/hooks';
+import { cn, formatBytes } from '@/utils';
 import {
   Button,
   Code,
@@ -15,7 +12,8 @@ import {
   ModalHeader,
   Progress,
   useDisclosure,
-} from "@heroui/react";
+} from '@heroui/react';
+import { Icon } from '@iconify/react/dist/iconify.js';
 
 export const UpdateButton = () => {
   const { isOpen, onOpen, onClose, onOpenChange } = useDisclosure();
@@ -40,7 +38,7 @@ export const UpdateButton = () => {
       setProgressInfo({
         percent: 0,
       });
-      void window.ipcRenderer?.invoke("start-download");
+      void window.ipcRenderer?.invoke('start-download');
     },
   });
 
@@ -49,7 +47,7 @@ export const UpdateButton = () => {
     /**
      * @type {import('electron-updater').UpdateCheckResult | null | { message: string, error: Error }}
      */
-    const result = await window.ipcRenderer?.invoke("check-update");
+    const result = await window.ipcRenderer?.invoke('check-update');
 
     setChecking(false);
     onOpen();
@@ -67,9 +65,9 @@ export const UpdateButton = () => {
       if (arg1.update) {
         setModalBtn((state) => ({
           ...state,
-          cancelText: "取消",
-          okText: "更新",
-          onOk: () => void window.ipcRenderer?.invoke("start-download"),
+          cancelText: '取消',
+          okText: '更新',
+          onOk: () => void window.ipcRenderer?.invoke('start-download'),
         }));
         setUpdateAvailable(true);
       } else {
@@ -102,25 +100,25 @@ export const UpdateButton = () => {
       setDownloading(false);
       setModalBtn((state) => ({
         ...state,
-        cancelText: "稍后更新",
-        okText: "立即退出并更新",
-        onOk: () => void window.ipcRenderer?.invoke("quit-and-install"),
+        cancelText: '稍后更新',
+        okText: '立即退出并更新',
+        onOk: () => void window.ipcRenderer?.invoke('quit-and-install'),
       }));
     },
     [],
   );
 
   useEffect(() => {
-    window.ipcRenderer?.on("update-can-available", onUpdateCanAvailable);
-    window.ipcRenderer?.on("update-error", onUpdateError);
-    window.ipcRenderer?.on("download-progress", onDownloadProgress);
-    window.ipcRenderer?.on("update-downloaded", onUpdateDownloaded);
+    window.ipcRenderer?.on('update-can-available', onUpdateCanAvailable);
+    window.ipcRenderer?.on('update-error', onUpdateError);
+    window.ipcRenderer?.on('download-progress', onDownloadProgress);
+    window.ipcRenderer?.on('update-downloaded', onUpdateDownloaded);
 
     return () => {
-      window.ipcRenderer?.off("update-can-available", onUpdateCanAvailable);
-      window.ipcRenderer?.off("update-error", onUpdateError);
-      window.ipcRenderer?.off("download-progress", onDownloadProgress);
-      window.ipcRenderer?.off("update-downloaded", onUpdateDownloaded);
+      window.ipcRenderer?.off('update-can-available', onUpdateCanAvailable);
+      window.ipcRenderer?.off('update-error', onUpdateError);
+      window.ipcRenderer?.off('download-progress', onDownloadProgress);
+      window.ipcRenderer?.off('update-downloaded', onUpdateDownloaded);
     };
   }, [
     onUpdateCanAvailable,
@@ -169,7 +167,7 @@ export const UpdateButton = () => {
               label={
                 <div className="gap-2">
                   <span>
-                    {progressInfo.percent === 100 ? "下载完成" : "下载中"}
+                    {progressInfo.percent === 100 ? '下载完成' : '下载中'}
                   </span>
                   <span
                     className={cn({
@@ -192,6 +190,17 @@ export const UpdateButton = () => {
               value={progressInfo.percent ?? 0}
             />
           )}
+        </div>
+      );
+    }
+
+    if (versionInfo && versionInfo.newVersion === versionInfo.version) {
+      return (
+        <div>
+          当前已是最新版本{' '}
+          <Code color="success" className="ml-2">
+            v{versionInfo.newVersion}
+          </Code>
         </div>
       );
     }
@@ -219,7 +228,7 @@ export const UpdateButton = () => {
           <ModalHeader>检查更新</ModalHeader>
           <ModalBody
             className={cn({
-              "mb-6": !updateAvailable,
+              'mb-6': !updateAvailable,
             })}
           >
             {renderBodyContext()}
@@ -233,13 +242,13 @@ export const UpdateButton = () => {
               color="danger"
               variant="light"
               isDisabled={downloading}
-              children={modalBtn.cancelText ?? "取消"}
+              children={modalBtn.cancelText ?? '取消'}
               onPress={modalBtn.onCancel}
             />
             <Button
               color="primary"
               isDisabled={downloading}
-              children={modalBtn.okText ?? "下一步"}
+              children={modalBtn.okText ?? '下一步'}
               onPress={modalBtn.onOk}
             />
           </ModalFooter>
@@ -254,7 +263,7 @@ export const UpdateButton = () => {
           void checkUpdate();
         }}
       >
-        {checking ? "检查中..." : "检查更新"}
+        {checking ? '检查中...' : '检查更新'}
       </Button>
     </>
   );

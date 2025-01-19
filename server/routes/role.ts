@@ -1,4 +1,4 @@
-import { EditRoleInfoApiReq } from '@wdt/schema';
+import { EditRoleInfoApiReq, SendJewelryApiReq } from '@wdt/schema';
 import {
   clearBaggageService,
   coverRoleInfoService,
@@ -8,6 +8,7 @@ import {
   missionJumpService,
   queryRoleInfoService,
   resetDailyMissionService,
+  sendJewelryService,
 } from '@wdt/wd-service';
 import { z } from 'zod';
 
@@ -58,4 +59,9 @@ export const roleRouter = {
       .input(z.object({ gid: z.string(), content: z.string() }))
       .mutation(({ ctx, input }) => coverUserCarryService(ctx.wdKnex, input)),
   },
+
+  /** 发送首饰 */
+  jewelry: protectedProcedure
+    .input(SendJewelryApiReq)
+    .mutation(({ ctx, input }) => sendJewelryService(ctx.wdKnex, input)),
 };
