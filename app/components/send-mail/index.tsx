@@ -40,7 +40,7 @@ export const SendMailDoc = ({ className }: { className?: string }) => {
         options: {
           minimap: { enabled: false },
           readOnly: true,
-          // lineNumbers: 'off',
+          lineNumbers: 'off',
           // wordWrap: 'on',
           // renderLineHighlight: 'none',
           // lineDecorationsWidth: 0,

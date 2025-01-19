@@ -12,3 +12,4 @@ export * from './pet';
 export * from './rank';
 export * from './role';
 export * from './store';
+export * from './utils';

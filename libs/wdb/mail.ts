@@ -1,4 +1,4 @@
-import {
+import type {
   MailInfoReqSchema,
   MailInfoResItemSchema,
   SendMailApiReq,
@@ -10,8 +10,9 @@ import {
   genRandomId,
 } from '@wdt/wd-utils';
 import dayjs from 'dayjs';
-import { QueryBuilder, WdKnex } from './knex';
-import { WDBTable } from './table';
+
+import type { QueryBuilder, WdKnex } from './knex';
+import type { WDBTable } from './table';
 
 /**
  * 发送邮件
@@ -20,7 +21,7 @@ import { WDBTable } from './table';
  */
 export const sendMailService = async (
   wdKnex: WdKnex,
-  params: SendMailApiReq
+  params: SendMailApiReq,
 ) => {
   const ddb = wdKnex.useKnex('ddb');
 
@@ -59,7 +60,7 @@ export const sendMailService = async (
         encodeToGb2312(misc),
         checksum,
       ];
-    }
+    },
   );
 
   const placeholders = excuteList
@@ -70,7 +71,7 @@ export const sendMailService = async (
 
   const res = await ddb.raw(
     `INSERT INTO mail (id, sender, to_gid, status, title, type, log_type, create_time, expired_time, attachment, fetch_mark, misc, checksum) VALUES ${placeholders}`,
-    values
+    values,
   );
 
   return res;
@@ -79,7 +80,7 @@ export const sendMailService = async (
 /** 查询邮件列表 */
 export const queryMailListService = async (
   wdKnex: WdKnex,
-  params: MailInfoReqSchema
+  params: MailInfoReqSchema,
 ) => {
   const ddb = wdKnex.useKnex('ddb');
 
@@ -148,26 +149,25 @@ export const queryMailListService = async (
   const rows = await listQuery;
 
   return {
-    data:
-      rows?.map<MailInfoResItemSchema>((item) => {
-        return {
-          id: item.id,
-          title: decodeGb2312(item.title),
-          gid: item.to_gid,
-          status: item.status,
-          createTime: item.create_time,
-          attachment: decodeGb2312(item.attachment),
-          message: decodeGb2312(item.misc),
-        };
-      }) || [],
-    total: countRow?.total || 0,
+    data: rows.map<MailInfoResItemSchema>((item) => {
+      return {
+        id: item.id,
+        title: decodeGb2312(item.title),
+        gid: item.to_gid,
+        status: item.status,
+        createTime: item.create_time,
+        attachment: decodeGb2312(item.attachment),
+        message: decodeGb2312(item.misc),
+      };
+    }),
+    total: countRow.total || 0,
   };
 };
 
 /** 删除邮件 */
 export const deleteMailService = async (
   wdKnex: WdKnex,
-  params: { ids: string[] }
+  params: { ids: string[] },
 ) => {
   const ddb = wdKnex.useKnex('ddb');
 
@@ -188,7 +188,7 @@ export const deleteMailService = async (
  */
 export const addAppointedMailService = async (
   wdKnex: WdKnex,
-  params: SendMailApiReq
+  params: SendMailApiReq,
 ) => {
   const ddb = wdKnex.useKnex('ddb');
 
@@ -196,7 +196,7 @@ export const addAppointedMailService = async (
 
   const excuteList = mails.map(
     ({ message = '祝您生活愉快~', title = '山有扶苏的祝福', attachment }) => {
-      const id = Math.floor(Math.random() * 100000) ;
+      const id = Math.floor(Math.random() * 100000);
       // const id = genRandomId();
       const send_time = 0;
       const duration_time = 259200;
@@ -220,7 +220,7 @@ export const addAppointedMailService = async (
       //   encodeToGb2312(`"${attachment}"`),
       //   encodeToGb2312(`({"${gid}",})`),
       // ];
-    }
+    },
   );
 
   const values = excuteList.flat();

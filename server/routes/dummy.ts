@@ -1,6 +1,6 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import { protectedProcedure } from "../trpc";
+import { protectedProcedure } from '../trpc';
 
 export const dummyRouter = {
   kickoff: protectedProcedure
@@ -11,10 +11,19 @@ export const dummyRouter = {
       }),
     )
     .mutation(() => {
-      throw new Error("该功能尚未完成");
-      return {
-        ok: true,
-        message: "kickoff success",
-      };
+      throw new Error('该功能尚未完成');
+    }),
+
+  /** 注册假人 */
+  register: protectedProcedure
+    .input(
+      z.object({
+        gid: z.string(),
+        account: z.string(),
+        password: z.string(),
+      }),
+    )
+    .mutation(() => {
+      throw new Error('该功能尚未完成');
     }),
 };

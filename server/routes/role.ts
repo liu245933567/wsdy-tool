@@ -1,4 +1,10 @@
-import { EditRoleInfoApiReq, SendJewelryApiReq } from '@wdt/schema';
+import {
+  EditRoleInfoApiReq,
+  SendEquipmentApiReq,
+  SendHorcruxApiReq,
+  SendJewelryApiReq,
+  SendMailApiReq,
+} from '@wdt/schema';
 import {
   clearBaggageService,
   coverRoleInfoService,
@@ -8,7 +14,10 @@ import {
   missionJumpService,
   queryRoleInfoService,
   resetDailyMissionService,
+  sendEquipService,
+  sendHorcruxService,
   sendJewelryService,
+  sendMailService,
 } from '@wdt/wd-service';
 import { z } from 'zod';
 
@@ -64,4 +73,21 @@ export const roleRouter = {
   jewelry: protectedProcedure
     .input(SendJewelryApiReq)
     .mutation(({ ctx, input }) => sendJewelryService(ctx.wdKnex, input)),
+
+  /** 发送装备 */
+  equipment: protectedProcedure
+    .input(SendEquipmentApiReq)
+    .mutation(({ ctx, input }) => sendEquipService(ctx.wdKnex, input)),
+
+  /** 发送魂器 */
+  horcrux: protectedProcedure
+    .input(SendHorcruxApiReq)
+    .mutation(({ ctx, input }) => sendHorcruxService(ctx.wdKnex, input)),
+
+  mail: {
+    /** 发送邮件 */
+    send: protectedProcedure
+      .input(SendMailApiReq)
+      .mutation(({ ctx, input }) => sendMailService(ctx.wdKnex, input)),
+  },
 };

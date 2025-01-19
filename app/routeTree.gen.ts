@@ -35,6 +35,7 @@ import { Route as RoleGidBaggageContentEditorIndexImport } from './routes/role/$
 const ToolIndexLazyImport = createFileRoute('/tool/')()
 const SettingIndexLazyImport = createFileRoute('/setting/')()
 const EtcIndexLazyImport = createFileRoute('/etc/')()
+const DocIndexLazyImport = createFileRoute('/doc/')()
 const DashboardIndexLazyImport = createFileRoute('/dashboard/')()
 const CommentIndexLazyImport = createFileRoute('/comment/')()
 const ToolSdkLazyImport = createFileRoute('/tool/sdk')()
@@ -108,6 +109,12 @@ const EtcIndexLazyRoute = EtcIndexLazyImport.update({
   path: '/etc/',
   getParentRoute: () => rootRoute,
 } as any).lazy(() => import('./routes/etc/index.lazy').then((d) => d.Route))
+
+const DocIndexLazyRoute = DocIndexLazyImport.update({
+  id: '/doc/',
+  path: '/doc/',
+  getParentRoute: () => rootRoute,
+} as any).lazy(() => import('./routes/doc/index.lazy').then((d) => d.Route))
 
 const DashboardIndexLazyRoute = DashboardIndexLazyImport.update({
   id: '/',
@@ -431,6 +438,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardIndexLazyImport
       parentRoute: typeof DashboardRouteImport
     }
+    '/doc/': {
+      id: '/doc/'
+      path: '/doc'
+      fullPath: '/doc'
+      preLoaderRoute: typeof DocIndexLazyImport
+      parentRoute: typeof rootRoute
+    }
     '/etc/': {
       id: '/etc/'
       path: '/etc'
@@ -750,6 +764,7 @@ export interface FileRoutesByFullPath {
   '/tool/sdk': typeof ToolSdkLazyRoute
   '/comment': typeof CommentIndexLazyRoute
   '/dashboard/': typeof DashboardIndexLazyRoute
+  '/doc': typeof DocIndexLazyRoute
   '/etc': typeof EtcIndexLazyRoute
   '/setting': typeof SettingIndexLazyRoute
   '/tool/': typeof ToolIndexLazyRoute
@@ -790,6 +805,7 @@ export interface FileRoutesByTo {
   '/tool/sdk': typeof ToolSdkLazyRoute
   '/comment': typeof CommentIndexLazyRoute
   '/dashboard': typeof DashboardIndexLazyRoute
+  '/doc': typeof DocIndexLazyRoute
   '/etc': typeof EtcIndexLazyRoute
   '/setting': typeof SettingIndexLazyRoute
   '/tool': typeof ToolIndexLazyRoute
@@ -833,6 +849,7 @@ export interface FileRoutesById {
   '/tool/sdk': typeof ToolSdkLazyRoute
   '/comment/': typeof CommentIndexLazyRoute
   '/dashboard/': typeof DashboardIndexLazyRoute
+  '/doc/': typeof DocIndexLazyRoute
   '/etc/': typeof EtcIndexLazyRoute
   '/setting/': typeof SettingIndexLazyRoute
   '/tool/': typeof ToolIndexLazyRoute
@@ -878,6 +895,7 @@ export interface FileRouteTypes {
     | '/tool/sdk'
     | '/comment'
     | '/dashboard/'
+    | '/doc'
     | '/etc'
     | '/setting'
     | '/tool/'
@@ -917,6 +935,7 @@ export interface FileRouteTypes {
     | '/tool/sdk'
     | '/comment'
     | '/dashboard'
+    | '/doc'
     | '/etc'
     | '/setting'
     | '/tool'
@@ -958,6 +977,7 @@ export interface FileRouteTypes {
     | '/tool/sdk'
     | '/comment/'
     | '/dashboard/'
+    | '/doc/'
     | '/etc/'
     | '/setting/'
     | '/tool/'
@@ -996,6 +1016,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   RoleGidRouteRoute: typeof RoleGidRouteRouteWithChildren
   CommentIndexLazyRoute: typeof CommentIndexLazyRoute
+  DocIndexLazyRoute: typeof DocIndexLazyRoute
   EtcIndexLazyRoute: typeof EtcIndexLazyRoute
   SettingIndexLazyRoute: typeof SettingIndexLazyRoute
 }
@@ -1008,6 +1029,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   RoleGidRouteRoute: RoleGidRouteRouteWithChildren,
   CommentIndexLazyRoute: CommentIndexLazyRoute,
+  DocIndexLazyRoute: DocIndexLazyRoute,
   EtcIndexLazyRoute: EtcIndexLazyRoute,
   SettingIndexLazyRoute: SettingIndexLazyRoute,
 }
@@ -1029,6 +1051,7 @@ export const routeTree = rootRoute
         "/about",
         "/role/$gid",
         "/comment/",
+        "/doc/",
         "/etc/",
         "/setting/"
       ]
@@ -1111,6 +1134,9 @@ export const routeTree = rootRoute
     "/dashboard/": {
       "filePath": "dashboard/index.lazy.tsx",
       "parent": "/dashboard"
+    },
+    "/doc/": {
+      "filePath": "doc/index.lazy.tsx"
     },
     "/etc/": {
       "filePath": "etc/index.lazy.tsx"

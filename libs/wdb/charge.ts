@@ -1,9 +1,9 @@
-import { WdAccountChargeReqSchema } from '@wdt/schema';
+import type { WdAccountChargeReqSchema } from '@wdt/schema';
 import { decodeGb2312, encodeToGb2312, genChecksum } from '@wdt/wd-utils';
 import axios from 'axios';
 import crypto from 'crypto';
-import { WdKnex } from './knex';
-import { WDBTable } from './table';
+import type { WdKnex } from './knex';
+import type { WDBTable } from './table';
 
 /**
  * 在线充值
