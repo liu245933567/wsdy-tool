@@ -1,20 +1,25 @@
-"use client";
+'use client';
 
-import type { QueryClient } from "@tanstack/react-query";
-import type { AppRouter } from "@wdt/server";
-import { isElectron } from "@/utils";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { httpBatchLink } from "@trpc/client";
-import { createTRPCQueryUtils, createTRPCReact } from "@trpc/react-query";
-import SuperJSON from "superjson";
-import { ipcLink } from "trpc-electron/renderer";
+import type { QueryClient } from '@tanstack/react-query';
+import type { AppRouter } from '@wdt/server';
+import { isElectron } from '@/utils';
+import { QueryClientProvider } from '@tanstack/react-query';
+import {
+  // httpBatchLink,
+  splitLink,
+  unstable_httpBatchStreamLink,
+  unstable_httpSubscriptionLink,
+} from '@trpc/client';
+import { createTRPCQueryUtils, createTRPCReact } from '@trpc/react-query';
+import SuperJSON from 'superjson';
+import { ipcLink } from 'trpc-electron/renderer';
 
-import { createQueryClient } from "./query-client";
+import { createQueryClient } from './query-client';
 
 let clientQueryClientSingleton: QueryClient | undefined = undefined;
 
 const getQueryClient = () => {
-  if (typeof window === "undefined") {
+  if (typeof window === 'undefined') {
     // Server: always make a new query client
     return createQueryClient();
   } else {
@@ -33,10 +38,21 @@ export const trpcClient = trpc.createClient({
       ? ipcLink({
           transformer: SuperJSON,
         })
-      : httpBatchLink({
-          url: "/trpc",
-          transformer: SuperJSON,
+      : splitLink({
+          condition: (op) => op.type === 'subscription',
+          true: unstable_httpSubscriptionLink({
+            url: '/trpc',
+            transformer: SuperJSON,
+          }),
+          false: unstable_httpBatchStreamLink({
+            url: '/trpc',
+            transformer: SuperJSON,
+          }),
         }),
+    // : httpBatchLink({
+    //     url: "/trpc",
+    //     transformer: SuperJSON,
+    //   }),
   ],
 });
 

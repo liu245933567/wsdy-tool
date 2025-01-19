@@ -1,26 +1,36 @@
-import { Spinner } from "@heroui/react";
+import { HeroUIProvider, Spinner } from '@heroui/react';
 import {
   createBrowserHistory,
   createHashHistory,
   createRouter as createTanStackRouter,
-} from "@tanstack/react-router";
+} from '@tanstack/react-router';
 
-import { routeTree } from "./routeTree.gen";
-import { TRPCReactProvider } from "./trpc";
-import { isElectron } from "./utils";
+import { HeroThemeProvider } from './components/theme';
+import { routeTree } from './routeTree.gen';
+import { TRPCReactProvider } from './trpc';
+import { isElectron } from './utils';
 
 export function createRouter() {
   const router = createTanStackRouter({
     routeTree,
-    defaultPreload: "intent",
+    defaultPreload: 'intent',
     history: isElectron ? createHashHistory() : createBrowserHistory(),
     defaultPendingComponent: () => (
-      <div className="flex h-full min-h-screen items-center justify-center text-2xl bg-gray-100">
+      <div className="flex h-full min-h-screen items-center justify-center text-2xl">
         <Spinner size="lg" />
       </div>
     ),
     Wrap: function WrapComponent({ children }) {
-      return <TRPCReactProvider>{children}</TRPCReactProvider>;
+      return (
+        <TRPCReactProvider>
+          <HeroUIProvider
+            navigate={(to, options) => router.navigate({ to, ...options })}
+            useHref={(to) => router.buildLocation({ to }).href}
+          >
+            <HeroThemeProvider>{children}</HeroThemeProvider>
+          </HeroUIProvider>
+        </TRPCReactProvider>
+      );
     },
   });
 
@@ -28,7 +38,7 @@ export function createRouter() {
 }
 
 // Register the router instance for type safety
-declare module "@tanstack/react-router" {
+declare module '@tanstack/react-router' {
   interface Register {
     router: ReturnType<typeof createRouter>;
   }
