@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NoticeContent } from '@/biz-component/notice';
 import { trpc } from '@/trpc';
-import { Button, Card, CardBody } from '@heroui/react';
+import { Button } from '@heroui/react';
 import { createFileRoute } from '@tanstack/react-router';
 import { produce } from 'immer';
 import { uniqueId } from 'lodash-es';
@@ -33,10 +33,10 @@ function AboutComponent() {
     },
   });
   return (
-    <div className=" p-2 ">
-      <div className="max-w-96 mx-auto">
-      <NoticeContent />
-      </div> 
+    <div className="p-2 pt-8">
+      <div className="mx-auto max-w-96">
+        <NoticeContent />
+      </div>
       <div className="hidden">
         <Button
           onPress={() => {

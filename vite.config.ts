@@ -86,12 +86,12 @@ export default defineConfig(({ command }) => {
         ? undefined
         : electron({
             main: {
-              // Shortcut of `build.lib.entry`
               entry: 'electron/main/index.ts',
               onstart(args) {
                 if (process.env.VSCODE_DEBUG) {
                   console.log(
-                    /* For `.vscode/.debug.script.mjs` */ '[startup] Electron App',
+                    /* For `.vscode/.debug.script.mjs` */
+                    '[startup] Electron App',
                   );
                 } else {
                   args.startup();
@@ -104,19 +104,25 @@ export default defineConfig(({ command }) => {
                 plugins: [shims()],
                 build: {
                   sourcemap,
-                  minify: isBuild,
+                  minify: isBuild ? 'terser' : false,
                   outDir: 'dist-electron/main',
+                  lib: false,
+                  commonjsOptions: {
+                    ignoreDynamicRequires: true,
+                  },
                   rollupOptions: {
                     external: Object.keys(
                       'dependencies' in pkg ? pkg.dependencies : {},
                     ),
+                    input: 'electron/main/index.ts',
+                    output: {
+                      entryFileNames: '[name].js',
+                    },
                   },
                 },
               },
             },
             preload: {
-              // Shortcut of `build.rollupOptions.input`.
-              // Preload scripts may contain Web assets, so use the `build.rollupOptions.input` instead `build.lib.entry`.
               input: 'electron/preload/index.ts',
               vite: {
                 resolve: {

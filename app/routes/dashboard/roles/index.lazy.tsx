@@ -1,17 +1,16 @@
-"use client";
+'use client';
 
 import type {
   ColumnDef,
   ColumnFiltersState,
   SortingState,
-} from "@tanstack/react-table";
-import type { RoleInfoSimpleSchema } from "@wdt/schema";
-import React, { useMemo, useRef, useState } from "react";
-import { EmptyIcon } from "@/components";
-import { RoleInfo, RoleInfoSkeleton } from "@/components/role-info";
-import { allRolesQueryOptions } from "@/config/query";
-import { trpc } from "@/trpc";
-import { Icon } from "@iconify/react";
+} from '@tanstack/react-table';
+import type { RoleInfoSimpleSchema } from '@wdt/schema';
+import React, { useMemo, useRef, useState } from 'react';
+import { EmptyIcon } from '@/components';
+import { RoleInfo, RoleInfoSkeleton } from '@/components/role-info';
+import { allRolesQueryOptions } from '@/config/query';
+import { trpc } from '@/trpc';
 import {
   Button,
   Card,
@@ -27,19 +26,20 @@ import {
   PopoverTrigger,
   Radio,
   RadioGroup,
-} from "@heroui/react";
-import { createLazyFileRoute, Link } from "@tanstack/react-router";
+} from '@heroui/react';
+import { Icon } from '@iconify/react';
+import { createLazyFileRoute, Link } from '@tanstack/react-router';
 import {
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
-} from "@tanstack/react-table";
-import { produce } from "immer";
-import { debounce } from "lodash-es";
-import { toast } from "react-toastify";
-import { useIsClient } from "usehooks-ts";
+} from '@tanstack/react-table';
+import { produce } from 'immer';
+import { debounce } from 'lodash-es';
+import { toast } from 'react-toastify';
+import { useIsClient } from 'usehooks-ts';
 
 const ListWrapper = ({
   children,
@@ -47,13 +47,13 @@ const ListWrapper = ({
   children: React.ReactNode | React.ReactNode[];
 }) => {
   return (
-    <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+    <div className="grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
       {children}
     </div>
   );
 };
 
-export const Route = createLazyFileRoute("/dashboard/roles/")({
+export const Route = createLazyFileRoute('/dashboard/roles/')({
   component: RouteComponent,
 });
 
@@ -74,32 +74,32 @@ function RouteComponent() {
 
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = useState<SortingState>([
-    { id: "level", desc: true },
+    { id: 'level', desc: true },
   ]);
 
   const columns = useMemo<ColumnDef<RoleInfoSimpleSchema>[]>(() => {
     return [
       {
         accessorFn: (row) => `${row.account} ${row.roleName}`,
-        id: "accountstring",
+        id: 'accountstring',
       },
       {
         accessorFn: (row) => `${row.gender}`,
-        id: "gender",
+        id: 'gender',
       },
       {
-        accessorKey: "level",
+        accessorKey: 'level',
       },
       {
         accessorFn: (row) => `${row.clazz}`,
-        id: "clazz",
+        id: 'clazz',
       },
       {
         accessorFn: (row) => `${row.status}`,
-        id: "status",
+        id: 'status',
       },
       {
-        accessorKey: "ability",
+        accessorKey: 'ability',
       },
     ];
   }, []);
@@ -166,7 +166,7 @@ function RouteComponent() {
 
   const debouncedSearch = useRef(
     debounce((query: string) => {
-      changeColumnFilters("accountstring", query);
+      changeColumnFilters('accountstring', query);
     }, 1000),
   );
 
@@ -205,11 +205,11 @@ function RouteComponent() {
                   orientation="horizontal"
                   label="在线状态"
                   value={(() => {
-                    const item = columnFilters.find((c) => c.id === "status");
-                    return item ? (item.value as string) : "all";
+                    const item = columnFilters.find((c) => c.id === 'status');
+                    return item ? (item.value as string) : 'all';
                   })()}
                   onValueChange={(v) => {
-                    changeColumnFilters("status", v === "all" ? undefined : v);
+                    changeColumnFilters('status', v === 'all' ? undefined : v);
                   }}
                 >
                   <Radio value="all">所有</Radio>
@@ -221,11 +221,11 @@ function RouteComponent() {
                   orientation="horizontal"
                   label="性别"
                   value={(() => {
-                    const item = columnFilters.find((c) => c.id === "gender");
-                    return item ? (item.value as string) : "all";
+                    const item = columnFilters.find((c) => c.id === 'gender');
+                    return item ? (item.value as string) : 'all';
                   })()}
                   onValueChange={(v) => {
-                    changeColumnFilters("gender", v === "all" ? undefined : v);
+                    changeColumnFilters('gender', v === 'all' ? undefined : v);
                   }}
                 >
                   <Radio value="all">所有</Radio>
@@ -237,11 +237,11 @@ function RouteComponent() {
                   orientation="horizontal"
                   label="门派"
                   value={(() => {
-                    const item = columnFilters.find((c) => c.id === "clazz");
-                    return item ? (item.value as string) : "all";
+                    const item = columnFilters.find((c) => c.id === 'clazz');
+                    return item ? (item.value as string) : 'all';
                   })()}
                   onValueChange={(v) => {
-                    changeColumnFilters("clazz", v === "all" ? undefined : v);
+                    changeColumnFilters('clazz', v === 'all' ? undefined : v);
                   }}
                 >
                   <Radio value="all">所有</Radio>
@@ -276,32 +276,32 @@ function RouteComponent() {
               aria-label="Sort"
               selectionMode="single"
               selectedKeys={sorting.map(
-                (s) => `${s.id}-${s.desc ? "desc" : "asc"}`,
+                (s) => `${s.id}-${s.desc ? 'desc' : 'asc'}`,
               )}
               items={[
                 {
-                  id: "level",
-                  key: "level-desc",
+                  id: 'level',
+                  key: 'level-desc',
                   desc: true,
-                  name: "等级(从高到低)",
+                  name: '等级(从高到低)',
                 },
                 {
-                  id: "level",
-                  key: "level-asc",
+                  id: 'level',
+                  key: 'level-asc',
                   desc: false,
-                  name: "等级(低到高)",
+                  name: '等级(低到高)',
                 },
                 {
-                  id: "ability",
-                  key: "ability-desc",
+                  id: 'ability',
+                  key: 'ability-desc',
                   desc: true,
-                  name: "道行(从高到低)",
+                  name: '道行(从高到低)',
                 },
                 {
-                  id: "ability",
-                  key: "ability-asc",
+                  id: 'ability',
+                  key: 'ability-asc',
                   desc: false,
-                  name: "道行(低到高)",
+                  name: '道行(低到高)',
                 },
               ]}
             >
@@ -345,7 +345,7 @@ function RouteComponent() {
         <div className="flex h-64 items-center justify-center">
           <Icon icon="ic:baseline-error-outline" width={24} />
           <div className="text-error-500 ml-2 text-sm">
-            {allRolesQuery.error.message || "查询角色失败了~"}
+            {allRolesQuery.error.message || '查询角色失败了~'}
           </div>
         </div>
       );
@@ -404,40 +404,40 @@ function RouteComponent() {
                         {[
                           ...[
                             {
-                              href: "/role/$gid/baggage/send-horcrux",
-                              name: "发送魂器",
+                              href: '/role/$gid/baggage/send-horcrux',
+                              name: '发送魂器',
                             },
                             {
-                              href: "/role/$gid/baggage/send-jewelry",
-                              name: "发送首饰",
+                              href: '/role/$gid/baggage/send-jewelry',
+                              name: '发送首饰',
                             },
                             {
-                              href: "/role/$gid/baggage/send-equipment",
-                              name: "发送装备",
+                              href: '/role/$gid/baggage/send-equipment',
+                              name: '发送装备',
                             },
                             {
-                              href: "/role/$gid/child",
-                              name: "领养娃娃",
+                              href: '/role/$gid/child',
+                              name: '领养娃娃',
                             },
                             {
-                              href: "/role/$gid/pet",
-                              name: "编辑宠物",
+                              href: '/role/$gid/pet',
+                              name: '编辑宠物',
                             },
                             {
-                              href: "/role/$gid/mail",
-                              name: "发送邮件",
+                              href: '/role/$gid/mail',
+                              name: '发送邮件',
                             },
                             {
-                              href: "/role/$gid/taiyin",
-                              name: "发送太阴之气",
+                              href: '/role/$gid/taiyin',
+                              name: '发送太阴之气',
                             },
                             {
-                              href: "/role/$gid/wuhun",
-                              name: "发送武魂精魄",
+                              href: '/role/$gid/wuhun',
+                              name: '发送武魂精魄',
                             },
                             {
-                              href: "/role/$gid/chat",
-                              name: "查看聊天记录",
+                              href: '/role/$gid/chat',
+                              name: '查看聊天记录',
                             },
                           ].map((item, index) => (
                             <DropdownItem
@@ -491,7 +491,7 @@ function RouteComponent() {
       return null;
     }
     const filterText =
-      columnFilters.length > 0 ? `匹配出 ${rowsLength} 条数据, ` : "";
+      columnFilters.length > 0 ? `匹配出 ${rowsLength} 条数据, ` : '';
     return (
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="text-xs">

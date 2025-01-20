@@ -50,7 +50,7 @@ const TaiyinContentEditor = ({ gid }: { gid: string }) => {
   return (
     <CodeEditor
       actionRef={contentActionRef}
-      className="h-[calc(100vh-190px)]"
+      className="h-[calc(100vh-100px)]"
       title="太阴之气 Content 编辑"
       actionRender={(action) => {
         return [

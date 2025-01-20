@@ -115,7 +115,7 @@ function RouteComponent() {
 
           return (
             <Card className="mb-4 break-inside-avoid" key={item.id}>
-              <CardBody>
+              <CardBody className="p-2">
                 <div className="flex items-center justify-between">
                   <Chip size="sm">{chanelInfo?.name || item.channel}</Chip>
                   <div className="text-tiny text-default-400">
@@ -126,14 +126,14 @@ function RouteComponent() {
                   <LinkName gid={item.gid} role={roleMap.get(item.gid)} />
                   {item.recvGid && (
                     <>
-                      对
+                      {' '}对 {' '}
                       <LinkName
                         gid={item.recvGid}
                         role={roleMap.get(item.recvGid)}
                       />
                     </>
                   )}
-                  说:&nbsp;
+                  {' '}说:&nbsp;
                   <span className="text-default-600">{item.message}</span>
                 </div>
               </CardBody>

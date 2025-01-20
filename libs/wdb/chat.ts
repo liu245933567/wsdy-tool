@@ -40,8 +40,6 @@ export const searchChatlogService = async (
 
   const rows = await listQuery;
 
-  console.log('rows = ', rows);
-
   return {
     data:
       rows?.map((item) => {
