@@ -137,7 +137,9 @@ export const ContainerPetList = ({
     return (
       <div className="overflow-hidden">
         <div>获取宠物列表失败</div>
-        <div className="break-all">{containerInfoQuery.error.message}</div>
+        <div className="max-h-[calc(100vh-130px)] overflow-y-auto break-all">
+          {containerInfoQuery.error.message}
+        </div>
       </div>
     );
   }

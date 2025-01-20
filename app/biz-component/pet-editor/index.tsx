@@ -9,6 +9,7 @@ import { toast } from 'react-toastify';
 
 export const UserContainerDataContentEditor = ({ gid }: { gid: string }) => {
   const containerInfoQuery = trpc.role.container.info.useQuery({ gid });
+
   const containerCoverMutation = trpc.role.container.cover.useMutation({
     onSuccess: () => {
       void containerInfoQuery.refetch();
@@ -29,6 +30,16 @@ export const UserContainerDataContentEditor = ({ gid }: { gid: string }) => {
       );
     }
   }, [containerInfoQuery.data]);
+
+  useEffect(() => {
+    if (
+      containerInfoQuery.error?.message.includes('Content Serialization Error')
+    ) {
+      const arr = containerInfoQuery.error.message.split('the content is:');
+
+      contentActionRef.current?.setValue(BaseContent.deformat(arr[1]));
+    }
+  }, [containerInfoQuery.error]);
 
   return (
     <CodeEditor

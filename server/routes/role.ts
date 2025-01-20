@@ -151,27 +151,26 @@ export const roleRouter = {
       .mutation(({ ctx, input }) =>
         coverUserContainerService(ctx.wdKnex, input),
       ),
+  },
+  /** 娃娃列表 */
+  child: {
+    list: protectedProcedure
+      .input(z.object({ gid: z.string() }))
+      .query(({ ctx, input }) => queryChildrenService(ctx.wdKnex, input)),
 
-    /** 娃娃列表 */
-    child: {
-      list: protectedProcedure
-        .input(z.object({ gid: z.string() }))
-        .query(({ ctx, input }) => queryChildrenService(ctx.wdKnex, input)),
+    /** 娃娃添加 */
+    add: protectedProcedure
+      .input(
+        z.object({
+          gid: z.string(),
+          children: EditAddChildDataSchema.array().min(1),
+        }),
+      )
+      .mutation(({ ctx, input }) => addChildService(ctx.wdKnex, input)),
 
-      /** 娃娃添加 */
-      add: protectedProcedure
-        .input(
-          z.object({
-            gid: z.string(),
-            children: EditAddChildDataSchema.array().min(1),
-          }),
-        )
-        .mutation(({ ctx, input }) => addChildService(ctx.wdKnex, input)),
-
-      /** 娃娃删除 */
-      delete: protectedProcedure
-        .input(z.object({ gid: z.string(), childId: z.string() }))
-        .mutation(({ ctx, input }) => childDeleteService(ctx.wdKnex, input)),
-    },
+    /** 娃娃删除 */
+    delete: protectedProcedure
+      .input(z.object({ gid: z.string(), childId: z.string() }))
+      .mutation(({ ctx, input }) => childDeleteService(ctx.wdKnex, input)),
   },
 } satisfies TRPCRouterRecord;
