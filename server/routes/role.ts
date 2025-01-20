@@ -4,6 +4,7 @@ import {
   EditAddChildDataSchema,
   EditPetInfoApiReq,
   EditRoleInfoApiReq,
+  MailInfoReqSchema,
   SendEquipmentApiReq,
   SendHorcruxApiReq,
   SendJewelryApiReq,
@@ -25,6 +26,7 @@ import {
   coverStoreDataContentWhjpService,
   coverUserCarryService,
   coverUserContainerService,
+  deleteMailService,
   deletePetInfoService,
   editRoleDaoInfoService,
   editRoleInfoService,
@@ -34,6 +36,7 @@ import {
   postPetInfoService,
   putPetInfoService,
   queryChildrenService,
+  queryMailListService,
   queryRoleInfoService,
   queryTaiyinStoreInfoService,
   queryWuhunStoreInfoService,
@@ -113,6 +116,16 @@ export const roleRouter = {
     send: protectedProcedure
       .input(SendMailApiReq)
       .mutation(({ ctx, input }) => sendMailService(ctx.wdKnex, input)),
+
+    /** 邮件列表 */
+    list: protectedProcedure
+      .input(MailInfoReqSchema)
+      .query(({ ctx, input }) => queryMailListService(ctx.wdKnex, input)),
+
+    /** 邮件删除 */
+    delete: protectedProcedure
+      .input(z.object({ ids: z.string().array() }))
+      .mutation(({ ctx, input }) => deleteMailService(ctx.wdKnex, input)),
   },
 
   /** 宠物武学平衡 */
