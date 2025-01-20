@@ -1,14 +1,15 @@
-import {
-  AddPetApiReqSchema,
+import type {
   EditPetInfoApiReq,
   GetPetListApiRes,
-  UnifiedWuxueConditionSchema,
+  UnifiedWuxueConditionSchema} from '@wdt/schema';
+import {
+  AddPetApiReqSchema
 } from '@wdt/schema';
 import { UserContainerDataContent } from '@wdt/wd-content';
 import { decodeGb2312, encodeToGb2312, genChecksum } from '@wdt/wd-utils';
-import { WdKnex } from './knex';
+import type { WdKnex } from './knex';
 import { verifyRoleInlineService } from './online';
-import { WDBTable } from './table';
+import type { WDBTable } from './table';
 
 /**
  * 获取角色下宠物信息

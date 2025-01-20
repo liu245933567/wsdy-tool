@@ -1,4 +1,8 @@
+import type { TRPCRouterRecord } from '@trpc/server';
 import {
+  AddPetApiReqSchema,
+  EditAddChildDataSchema,
+  EditPetInfoApiReq,
   EditRoleInfoApiReq,
   SendEquipmentApiReq,
   SendHorcruxApiReq,
@@ -8,14 +12,22 @@ import {
   UnifiedWuxueConditionSchema,
 } from '@wdt/schema';
 import {
+  addChildService,
   changePetWuxueWithConditionsService,
+  childDeleteService,
   clearBaggageService,
   coverRoleInfoService,
   coverUserCarryService,
+  coverUserContainerService,
+  deletePetInfoService,
   editRoleDaoInfoService,
   editRoleInfoService,
   getCarryListService,
+  getRoleCarryPats,
   missionJumpService,
+  postPetInfoService,
+  putPetInfoService,
+  queryChildrenService,
   queryRoleInfoService,
   resetDailyMissionService,
   sendEquipService,
@@ -107,7 +119,59 @@ export const roleRouter = {
       changePetWuxueWithConditionsService(ctx.wdKnex, input),
     ),
 
+  /** 角色道行修改 */
   daoedit: protectedProcedure
     .input(UnifiedModifyDaoInfoApiReq)
     .mutation(({ ctx, input }) => editRoleDaoInfoService(ctx.wdKnex, input)),
-};
+
+  container: {
+    /** 角色 container 信息 */
+    info: protectedProcedure
+      .input(z.object({ gid: z.string() }))
+      .query(({ ctx, input }) => getRoleCarryPats(ctx.wdKnex, input)),
+
+    /** 宠物编辑 */
+    petedit: protectedProcedure
+      .input(EditPetInfoApiReq)
+      .mutation(({ ctx, input }) => putPetInfoService(ctx.wdKnex, input)),
+
+    /** 宠物添加 */
+    petadd: protectedProcedure
+      .input(AddPetApiReqSchema)
+      .mutation(({ ctx, input }) => postPetInfoService(ctx.wdKnex, input)),
+
+    /** 宠物删除 */
+    petdelete: protectedProcedure
+      .input(z.object({ gid: z.string(), positionId: z.number() }))
+      .mutation(({ ctx, input }) => deletePetInfoService(ctx.wdKnex, input)),
+
+    /** 角色 container 覆盖 */
+    cover: protectedProcedure
+      .input(z.object({ gid: z.string(), content: z.string() }))
+      .mutation(({ ctx, input }) =>
+        coverUserContainerService(ctx.wdKnex, input),
+      ),
+
+    /** 娃娃列表 */
+    child: {
+      list: protectedProcedure
+        .input(z.object({ gid: z.string() }))
+        .query(({ ctx, input }) => queryChildrenService(ctx.wdKnex, input)),
+
+      /** 娃娃添加 */
+      add: protectedProcedure
+        .input(
+          z.object({
+            gid: z.string(),
+            children: EditAddChildDataSchema.array().min(1),
+          }),
+        )
+        .mutation(({ ctx, input }) => addChildService(ctx.wdKnex, input)),
+
+      /** 娃娃删除 */
+      delete: protectedProcedure
+        .input(z.object({ gid: z.string(), childId: z.string() }))
+        .mutation(({ ctx, input }) => childDeleteService(ctx.wdKnex, input)),
+    },
+  },
+} satisfies TRPCRouterRecord;

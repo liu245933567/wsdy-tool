@@ -1,3 +1,4 @@
+import type { TRPCRouterRecord } from '@trpc/server';
 import { z } from 'zod';
 
 import { protectedProcedure } from '../trpc';
@@ -26,4 +27,4 @@ export const dummyRouter = {
     .mutation(() => {
       throw new Error('该功能尚未完成');
     }),
-};
+} satisfies TRPCRouterRecord;

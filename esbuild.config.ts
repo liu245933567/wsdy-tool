@@ -1,8 +1,8 @@
-import fs from "node:fs";
-import path from "path";
-import { fileURLToPath } from "url";
-import * as esbuild from "esbuild";
-import esbuildPluginPino from "esbuild-plugin-pino";
+import fs from 'node:fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import * as esbuild from 'esbuild';
+import esbuildPluginPino from 'esbuild-plugin-pino';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,7 +15,7 @@ const createExternalPackageJsonPlugin = (options: {
   outdir?: string;
 }) => {
   return {
-    name: "external-package-json",
+    name: 'external-package-json',
     setup(build) {
       build.onEnd((result) => {
         const { external, outdir } = options;
@@ -41,22 +41,22 @@ const createExternalPackageJsonPlugin = (options: {
             continue;
           }
 
-          const packagePathSplit = key.split("/");
-          const nodeModulesIndex = packagePathSplit.indexOf("node_modules");
+          const packagePathSplit = key.split('/');
+          const nodeModulesIndex = packagePathSplit.indexOf('node_modules');
 
           let packagePathEndIndex = nodeModulesIndex + 2;
 
-          if (packagePathSplit[packagePathEndIndex]?.startsWith("@")) {
+          if (packagePathSplit[packagePathEndIndex]?.startsWith('@')) {
             packagePathEndIndex++;
           }
 
           const packagePath = packagePathSplit
             .slice(0, packagePathEndIndex)
-            .join("/");
+            .join('/');
 
           const jsonInfo = fs.readFileSync(
-            path.resolve(__dirname, packagePath, "package.json"),
-            "utf-8",
+            path.resolve(__dirname, packagePath, 'package.json'),
+            'utf-8',
           );
 
           const jsonInfoObj = JSON.parse(jsonInfo);
@@ -72,12 +72,12 @@ const createExternalPackageJsonPlugin = (options: {
           );
 
           const newPkg = {
-            type: "module",
+            type: 'module',
             dependencies,
           };
 
           fs.writeFileSync(
-            path.resolve(__dirname, `./${outdir}`, "package.json"),
+            path.resolve(__dirname, `./${outdir}`, 'package.json'),
             JSON.stringify(newPkg, null, 2),
           );
         }
@@ -91,11 +91,11 @@ const createExternalPackageJsonPlugin = (options: {
  */
 const copyStaticPlugin = ({ outdir }: { outdir?: string }) => {
   return {
-    name: "copy-static",
+    name: 'copy-static',
     setup(build) {
       build.onEnd(() => {
-        const originDist = path.resolve(__dirname, "./dist");
-        const targetDist = path.join(outdir ?? "dist-server", "static");
+        const originDist = path.resolve(__dirname, './dist');
+        const targetDist = path.join(outdir ?? 'dist-server', 'static');
 
         fs.cpSync(originDist, targetDist, { recursive: true });
       });
@@ -104,19 +104,20 @@ const copyStaticPlugin = ({ outdir }: { outdir?: string }) => {
 };
 
 const buildOptions: esbuild.BuildOptions = {
-  entryPoints: ["server/main.ts"],
+  entryPoints: ['server/main.ts'],
   bundle: true,
-  outdir: "dist-server",
-  format: "esm",
-  target: "esnext",
-  platform: "node",
+  outdir: 'dist-server',
+  format: 'esm',
+  target: 'esnext',
+  platform: 'node',
   minify: true,
   minifyIdentifiers: true,
   minifySyntax: true,
-  legalComments: "none",
+  legalComments: 'none',
   metafile: true,
+  external: ['knex', 'mysql2'],
   define: {
-    "process.env.NODE_ENV": JSON.stringify("production"),
+    'process.env.NODE_ENV': JSON.stringify('production'),
   },
   banner: {
     js: `import { fileURLToPath } from 'url';import { createRequire as topLevelCreateRequire } from 'module';import path from 'path';const require = topLevelCreateRequire(import.meta.url);const __filename = fileURLToPath(import.meta.url);const __dirname = path.dirname(__filename);`,
@@ -128,10 +129,10 @@ const result = await esbuild.build({
   plugins: [
     // nodeExternalsPlugin(),
     esbuildPluginPino({
-      transports: ["pino-pretty"],
+      transports: ['pino-pretty'],
     }),
-    createExternalPackageJsonPlugin(buildOptions),
-    copyStaticPlugin(buildOptions),
+    // createExternalPackageJsonPlugin(buildOptions),
+    // copyStaticPlugin(buildOptions),
   ],
 });
 
