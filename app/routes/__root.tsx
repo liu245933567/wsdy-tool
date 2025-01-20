@@ -3,6 +3,7 @@ import type {
   ParsedLocation,
   ToOptions,
 } from '@tanstack/react-router';
+import { BannerNotice } from '@/biz-component/notice';
 import { BasicNavigationHeader } from '@/components/basic-navigation-header';
 import { useHeroTheme } from '@/components/theme';
 import { trpcQueryUtils } from '@/trpc';
@@ -106,6 +107,7 @@ function RootComponent() {
           // pauseOnHover
           // transition: Bounce,
         />
+        <BannerNotice />
         {/* eslint-disable-next-line turbo/no-undeclared-env-vars */}
         {import.meta.env.DEV && (
           <>

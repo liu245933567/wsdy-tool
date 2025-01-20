@@ -19,8 +19,8 @@ hero:
       text: 关于扶苏
       link: https://github.com/vuejs/vitepress
   image:
-    src: /vitepress-logo-large.webp
-    alt: VitePress
+    src: https://img.oneddd.com/alpha/2024/10/31/672395443b7b7.png
+    alt: 山有扶苏 WDT
 
 features:
   - icon: 📝

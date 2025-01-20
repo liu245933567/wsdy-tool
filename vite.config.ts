@@ -140,6 +140,7 @@ export default defineConfig(({ command }) => {
           }),
     ],
     server: {
+      port: 3000,
       ...serverConfig,
       headers: {
         'Content-Security-Policy':

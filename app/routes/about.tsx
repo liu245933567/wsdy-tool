@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { NoticeContent } from '@/biz-component/notice';
 import { trpc } from '@/trpc';
-import { Button } from '@heroui/react';
+import { Button, Card, CardBody } from '@heroui/react';
 import { createFileRoute } from '@tanstack/react-router';
 import { produce } from 'immer';
 import { uniqueId } from 'lodash-es';
@@ -32,27 +33,32 @@ function AboutComponent() {
     },
   });
   return (
-    <div className="p-2">
-      <Button
-        onPress={() => {
-          fooMutation.mutate();
-        }}
-      >
-        About
-      </Button>
+    <div className=" p-2 ">
+      <div className="max-w-96 mx-auto">
+      <NoticeContent />
+      </div> 
+      <div className="hidden">
+        <Button
+          onPress={() => {
+            fooMutation.mutate();
+          }}
+        >
+          About
+        </Button>
 
-      <Button
-        onPress={() => {
-          console.log('1');
-        }}
-      >
-        asas{subscription.status}
-      </Button>
+        <Button
+          onPress={() => {
+            console.log('1');
+          }}
+        >
+          asas{subscription.status}
+        </Button>
 
-      <div>
-        {list.map((item) => {
-          return <div key={item.key}>{item.log}</div>;
-        })}
+        <div>
+          {list.map((item) => {
+            return <div key={item.key}>{item.log}</div>;
+          })}
+        </div>
       </div>
     </div>
   );
