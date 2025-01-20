@@ -1,13 +1,14 @@
-import {
+import type {
   QueryWuhunStoreInfoRes,
   SendTaiyinReq,
   SendWuhunReq,
 } from '@wdt/schema';
 import { StoreDataTaiyinContent, StoreDataWuhunContent } from '@wdt/wd-content';
 import { decodeGb2312, encodeToGb2312, genChecksum } from '@wdt/wd-utils';
-import { WdKnex } from './knex';
+
+import type { WdKnex } from './knex';
+import type { WDBTable } from './table';
 import { verifyRoleInlineService } from './online';
-import { WDBTable } from './table';
 
 /**
  * 查询仓库信息
@@ -20,13 +21,13 @@ export const queryStoreInfoService = async (
   param: {
     gid: string;
     branch: 'whjp_store' | 'tyzq_store';
-  }
+  },
 ) => {
   const ddb = wdKnex.useKnex('ddb');
 
   const [payloads] = await ddb.raw<[WDBTable.GidInfoTable[]]>(
     `SELECT content FROM store_data WHERE name = ? AND branch = ?`,
-    [param.gid, param.branch]
+    [param.gid, param.branch],
   );
 
   if (!payloads?.[0]) {
@@ -52,7 +53,7 @@ export const queryWuhunStoreInfoService = async (
   wdKnex: WdKnex,
   param: {
     gid: string;
-  }
+  },
 ): Promise<QueryWuhunStoreInfoRes> => {
   const { decodedContent } = await queryStoreInfoService(wdKnex, {
     ...param,
@@ -87,11 +88,13 @@ export const addWuhunService = async (wdKnex: WdKnex, params: SendWuhunReq) => {
 
   await ddb.raw(
     `UPDATE store_data SET content=?,checksum=? WHERE name=? AND branch=?`,
-    [encodeToGb2312(resultContent), checksum, params.gid, 'whjp_store']
+    [encodeToGb2312(resultContent), checksum, params.gid, 'whjp_store'],
   );
 
   return {
     result: 1,
+    success: true,
+    message: '添加武魂成功',
   };
 };
 
@@ -106,7 +109,7 @@ export const coverStoreDataContentWhjpService = async (
   param: {
     gid: string;
     content: string;
-  }
+  },
 ) => {
   await verifyRoleInlineService(wdKnex, param);
 
@@ -116,7 +119,7 @@ export const coverStoreDataContentWhjpService = async (
 
   await ddb.raw(
     `UPDATE store_data SET content=?,checksum=? WHERE name=? AND branch=?`,
-    [encodeToGb2312(param.content), checksum, param.gid, 'whjp_store']
+    [encodeToGb2312(param.content), checksum, param.gid, 'whjp_store'],
   );
 
   return {
@@ -134,7 +137,7 @@ export const queryTaiyinStoreInfoService = async (
   wdKnex: WdKnex,
   param: {
     gid: string;
-  }
+  },
 ): Promise<QueryWuhunStoreInfoRes> => {
   const { decodedContent } = await queryStoreInfoService(wdKnex, {
     ...param,
@@ -154,7 +157,7 @@ export const queryTaiyinStoreInfoService = async (
  */
 export const addTaiyinService = async (
   wdKnex: WdKnex,
-  params: SendTaiyinReq
+  params: SendTaiyinReq,
 ) => {
   const ddb = wdKnex.useKnex('ddb');
   const { content } = await queryTaiyinStoreInfoService(wdKnex, {
@@ -171,11 +174,12 @@ export const addTaiyinService = async (
 
   await ddb.raw(
     `UPDATE store_data SET content=?,checksum=? WHERE name=? AND branch=?`,
-    [encodeToGb2312(resultContent), checksum, params.gid, 'tyzq_store']
+    [encodeToGb2312(resultContent), checksum, params.gid, 'tyzq_store'],
   );
 
   return {
-    result: 1,
+    success: true,
+    message: '添加太阴之气成功',
   };
 };
 
@@ -190,7 +194,7 @@ export const coverStoreDataContentTyzqService = async (
   param: {
     gid: string;
     content: string;
-  }
+  },
 ) => {
   await verifyRoleInlineService(wdKnex, param);
 
@@ -200,7 +204,7 @@ export const coverStoreDataContentTyzqService = async (
 
   await ddb.raw(
     `UPDATE store_data SET content=?,checksum=? WHERE name=? AND branch=?`,
-    [encodeToGb2312(param.content), checksum, param.gid, 'tyzq_store']
+    [encodeToGb2312(param.content), checksum, param.gid, 'tyzq_store'],
   );
 
   return {

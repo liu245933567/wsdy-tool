@@ -8,15 +8,21 @@ import {
   SendHorcruxApiReq,
   SendJewelryApiReq,
   SendMailApiReq,
+  SendTaiyinReq,
+  SendWuhunReq,
   UnifiedModifyDaoInfoApiReq,
   UnifiedWuxueConditionSchema,
 } from '@wdt/schema';
 import {
   addChildService,
+  addTaiyinService,
+  addWuhunService,
   changePetWuxueWithConditionsService,
   childDeleteService,
   clearBaggageService,
   coverRoleInfoService,
+  coverStoreDataContentTyzqService,
+  coverStoreDataContentWhjpService,
   coverUserCarryService,
   coverUserContainerService,
   deletePetInfoService,
@@ -29,6 +35,8 @@ import {
   putPetInfoService,
   queryChildrenService,
   queryRoleInfoService,
+  queryTaiyinStoreInfoService,
+  queryWuhunStoreInfoService,
   resetDailyMissionService,
   sendEquipService,
   sendHorcruxService,
@@ -172,5 +180,39 @@ export const roleRouter = {
     delete: protectedProcedure
       .input(z.object({ gid: z.string(), childId: z.string() }))
       .mutation(({ ctx, input }) => childDeleteService(ctx.wdKnex, input)),
+  },
+
+  wuhun: {
+    info: protectedProcedure
+      .input(z.object({ gid: z.string() }))
+      .query(({ ctx, input }) => queryWuhunStoreInfoService(ctx.wdKnex, input)),
+
+    send: protectedProcedure
+      .input(SendWuhunReq)
+      .mutation(({ ctx, input }) => addWuhunService(ctx.wdKnex, input)),
+
+    cover: protectedProcedure
+      .input(z.object({ gid: z.string(), content: z.string() }))
+      .mutation(({ ctx, input }) =>
+        coverStoreDataContentWhjpService(ctx.wdKnex, input),
+      ),
+  },
+
+  taiyin: {
+    info: protectedProcedure
+      .input(z.object({ gid: z.string() }))
+      .query(({ ctx, input }) =>
+        queryTaiyinStoreInfoService(ctx.wdKnex, input),
+      ),
+
+    send: protectedProcedure
+      .input(SendTaiyinReq)
+      .mutation(({ ctx, input }) => addTaiyinService(ctx.wdKnex, input)),
+
+    cover: protectedProcedure
+      .input(z.object({ gid: z.string(), content: z.string() }))
+      .mutation(({ ctx, input }) =>
+        coverStoreDataContentTyzqService(ctx.wdKnex, input),
+      ),
   },
 } satisfies TRPCRouterRecord;
