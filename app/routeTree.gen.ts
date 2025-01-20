@@ -41,11 +41,11 @@ const CommentIndexLazyImport = createFileRoute('/comment/')()
 const ToolSdkLazyImport = createFileRoute('/tool/sdk')()
 const ToolLpcLazyImport = createFileRoute('/tool/lpc')()
 const ToolEtcPakLazyImport = createFileRoute('/tool/etc-pak')()
+const DashboardGiftMailLazyImport = createFileRoute('/dashboard/gift-mail')()
 const AuthRegLazyImport = createFileRoute('/auth/reg')()
 const AuthLoginLazyImport = createFileRoute('/auth/login')()
 const RoleGidIndexLazyImport = createFileRoute('/role/$gid/')()
 const DashboardRolesIndexLazyImport = createFileRoute('/dashboard/roles/')()
-const DashboardRankIndexLazyImport = createFileRoute('/dashboard/rank/')()
 const DashboardOtherIndexLazyImport = createFileRoute('/dashboard/other/')()
 const DashboardMailIndexLazyImport = createFileRoute('/dashboard/mail/')()
 const DashboardDummyIndexLazyImport = createFileRoute('/dashboard/dummy/')()
@@ -148,6 +148,14 @@ const ToolEtcPakLazyRoute = ToolEtcPakLazyImport.update({
   getParentRoute: () => ToolRouteRoute,
 } as any).lazy(() => import('./routes/tool/etc-pak.lazy').then((d) => d.Route))
 
+const DashboardGiftMailLazyRoute = DashboardGiftMailLazyImport.update({
+  id: '/gift-mail',
+  path: '/gift-mail',
+  getParentRoute: () => DashboardRouteRoute,
+} as any).lazy(() =>
+  import('./routes/dashboard/gift-mail.lazy').then((d) => d.Route),
+)
+
 const AuthRegLazyRoute = AuthRegLazyImport.update({
   id: '/reg',
   path: '/reg',
@@ -180,14 +188,6 @@ const DashboardRolesIndexLazyRoute = DashboardRolesIndexLazyImport.update({
   getParentRoute: () => DashboardRouteRoute,
 } as any).lazy(() =>
   import('./routes/dashboard/roles/index.lazy').then((d) => d.Route),
-)
-
-const DashboardRankIndexLazyRoute = DashboardRankIndexLazyImport.update({
-  id: '/rank/',
-  path: '/rank/',
-  getParentRoute: () => DashboardRouteRoute,
-} as any).lazy(() =>
-  import('./routes/dashboard/rank/index.lazy').then((d) => d.Route),
 )
 
 const DashboardOtherIndexLazyRoute = DashboardOtherIndexLazyImport.update({
@@ -403,6 +403,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRegLazyImport
       parentRoute: typeof AuthRouteImport
     }
+    '/dashboard/gift-mail': {
+      id: '/dashboard/gift-mail'
+      path: '/gift-mail'
+      fullPath: '/dashboard/gift-mail'
+      preLoaderRoute: typeof DashboardGiftMailLazyImport
+      parentRoute: typeof DashboardRouteImport
+    }
     '/tool/etc-pak': {
       id: '/tool/etc-pak'
       path: '/etc-pak'
@@ -536,13 +543,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardOtherIndexLazyImport
       parentRoute: typeof DashboardRouteImport
     }
-    '/dashboard/rank/': {
-      id: '/dashboard/rank/'
-      path: '/rank'
-      fullPath: '/dashboard/rank'
-      preLoaderRoute: typeof DashboardRankIndexLazyImport
-      parentRoute: typeof DashboardRouteImport
-    }
     '/dashboard/roles/': {
       id: '/dashboard/roles/'
       path: '/roles'
@@ -654,6 +654,7 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 )
 
 interface DashboardRouteRouteChildren {
+  DashboardGiftMailLazyRoute: typeof DashboardGiftMailLazyRoute
   DashboardIndexLazyRoute: typeof DashboardIndexLazyRoute
   DashboardAccountIndexLazyRoute: typeof DashboardAccountIndexLazyRoute
   DashboardBatchSendIndexLazyRoute: typeof DashboardBatchSendIndexLazyRoute
@@ -663,11 +664,11 @@ interface DashboardRouteRouteChildren {
   DashboardDummyIndexLazyRoute: typeof DashboardDummyIndexLazyRoute
   DashboardMailIndexLazyRoute: typeof DashboardMailIndexLazyRoute
   DashboardOtherIndexLazyRoute: typeof DashboardOtherIndexLazyRoute
-  DashboardRankIndexLazyRoute: typeof DashboardRankIndexLazyRoute
   DashboardRolesIndexLazyRoute: typeof DashboardRolesIndexLazyRoute
 }
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
+  DashboardGiftMailLazyRoute: DashboardGiftMailLazyRoute,
   DashboardIndexLazyRoute: DashboardIndexLazyRoute,
   DashboardAccountIndexLazyRoute: DashboardAccountIndexLazyRoute,
   DashboardBatchSendIndexLazyRoute: DashboardBatchSendIndexLazyRoute,
@@ -677,7 +678,6 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardDummyIndexLazyRoute: DashboardDummyIndexLazyRoute,
   DashboardMailIndexLazyRoute: DashboardMailIndexLazyRoute,
   DashboardOtherIndexLazyRoute: DashboardOtherIndexLazyRoute,
-  DashboardRankIndexLazyRoute: DashboardRankIndexLazyRoute,
   DashboardRolesIndexLazyRoute: DashboardRolesIndexLazyRoute,
 }
 
@@ -759,6 +759,7 @@ export interface FileRoutesByFullPath {
   '/role/$gid': typeof RoleGidRouteRouteWithChildren
   '/auth/login': typeof AuthLoginLazyRoute
   '/auth/reg': typeof AuthRegLazyRoute
+  '/dashboard/gift-mail': typeof DashboardGiftMailLazyRoute
   '/tool/etc-pak': typeof ToolEtcPakLazyRoute
   '/tool/lpc': typeof ToolLpcLazyRoute
   '/tool/sdk': typeof ToolSdkLazyRoute
@@ -778,7 +779,6 @@ export interface FileRoutesByFullPath {
   '/dashboard/dummy': typeof DashboardDummyIndexLazyRoute
   '/dashboard/mail': typeof DashboardMailIndexLazyRoute
   '/dashboard/other': typeof DashboardOtherIndexLazyRoute
-  '/dashboard/rank': typeof DashboardRankIndexLazyRoute
   '/dashboard/roles': typeof DashboardRolesIndexLazyRoute
   '/role/$gid/': typeof RoleGidIndexLazyRoute
   '/role/$gid/baggage/send-equipment': typeof RoleGidBaggageSendEquipmentRoute
@@ -800,6 +800,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth/login': typeof AuthLoginLazyRoute
   '/auth/reg': typeof AuthRegLazyRoute
+  '/dashboard/gift-mail': typeof DashboardGiftMailLazyRoute
   '/tool/etc-pak': typeof ToolEtcPakLazyRoute
   '/tool/lpc': typeof ToolLpcLazyRoute
   '/tool/sdk': typeof ToolSdkLazyRoute
@@ -818,7 +819,6 @@ export interface FileRoutesByTo {
   '/dashboard/dummy': typeof DashboardDummyIndexLazyRoute
   '/dashboard/mail': typeof DashboardMailIndexLazyRoute
   '/dashboard/other': typeof DashboardOtherIndexLazyRoute
-  '/dashboard/rank': typeof DashboardRankIndexLazyRoute
   '/dashboard/roles': typeof DashboardRolesIndexLazyRoute
   '/role/$gid': typeof RoleGidIndexLazyRoute
   '/role/$gid/baggage/send-equipment': typeof RoleGidBaggageSendEquipmentRoute
@@ -844,6 +844,7 @@ export interface FileRoutesById {
   '/role/$gid': typeof RoleGidRouteRouteWithChildren
   '/auth/login': typeof AuthLoginLazyRoute
   '/auth/reg': typeof AuthRegLazyRoute
+  '/dashboard/gift-mail': typeof DashboardGiftMailLazyRoute
   '/tool/etc-pak': typeof ToolEtcPakLazyRoute
   '/tool/lpc': typeof ToolLpcLazyRoute
   '/tool/sdk': typeof ToolSdkLazyRoute
@@ -863,7 +864,6 @@ export interface FileRoutesById {
   '/dashboard/dummy/': typeof DashboardDummyIndexLazyRoute
   '/dashboard/mail/': typeof DashboardMailIndexLazyRoute
   '/dashboard/other/': typeof DashboardOtherIndexLazyRoute
-  '/dashboard/rank/': typeof DashboardRankIndexLazyRoute
   '/dashboard/roles/': typeof DashboardRolesIndexLazyRoute
   '/role/$gid/': typeof RoleGidIndexLazyRoute
   '/role/$gid/baggage/send-equipment': typeof RoleGidBaggageSendEquipmentRoute
@@ -890,6 +890,7 @@ export interface FileRouteTypes {
     | '/role/$gid'
     | '/auth/login'
     | '/auth/reg'
+    | '/dashboard/gift-mail'
     | '/tool/etc-pak'
     | '/tool/lpc'
     | '/tool/sdk'
@@ -909,7 +910,6 @@ export interface FileRouteTypes {
     | '/dashboard/dummy'
     | '/dashboard/mail'
     | '/dashboard/other'
-    | '/dashboard/rank'
     | '/dashboard/roles'
     | '/role/$gid/'
     | '/role/$gid/baggage/send-equipment'
@@ -930,6 +930,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth/login'
     | '/auth/reg'
+    | '/dashboard/gift-mail'
     | '/tool/etc-pak'
     | '/tool/lpc'
     | '/tool/sdk'
@@ -948,7 +949,6 @@ export interface FileRouteTypes {
     | '/dashboard/dummy'
     | '/dashboard/mail'
     | '/dashboard/other'
-    | '/dashboard/rank'
     | '/dashboard/roles'
     | '/role/$gid'
     | '/role/$gid/baggage/send-equipment'
@@ -972,6 +972,7 @@ export interface FileRouteTypes {
     | '/role/$gid'
     | '/auth/login'
     | '/auth/reg'
+    | '/dashboard/gift-mail'
     | '/tool/etc-pak'
     | '/tool/lpc'
     | '/tool/sdk'
@@ -991,7 +992,6 @@ export interface FileRouteTypes {
     | '/dashboard/dummy/'
     | '/dashboard/mail/'
     | '/dashboard/other/'
-    | '/dashboard/rank/'
     | '/dashboard/roles/'
     | '/role/$gid/'
     | '/role/$gid/baggage/send-equipment'
@@ -1069,6 +1069,7 @@ export const routeTree = rootRoute
     "/dashboard": {
       "filePath": "dashboard/route.tsx",
       "children": [
+        "/dashboard/gift-mail",
         "/dashboard/",
         "/dashboard/account/",
         "/dashboard/batch-send/",
@@ -1078,7 +1079,6 @@ export const routeTree = rootRoute
         "/dashboard/dummy/",
         "/dashboard/mail/",
         "/dashboard/other/",
-        "/dashboard/rank/",
         "/dashboard/roles/"
       ]
     },
@@ -1115,6 +1115,10 @@ export const routeTree = rootRoute
     "/auth/reg": {
       "filePath": "auth/reg.lazy.tsx",
       "parent": "/auth"
+    },
+    "/dashboard/gift-mail": {
+      "filePath": "dashboard/gift-mail.lazy.tsx",
+      "parent": "/dashboard"
     },
     "/tool/etc-pak": {
       "filePath": "tool/etc-pak.lazy.tsx",
@@ -1193,10 +1197,6 @@ export const routeTree = rootRoute
     },
     "/dashboard/other/": {
       "filePath": "dashboard/other/index.lazy.tsx",
-      "parent": "/dashboard"
-    },
-    "/dashboard/rank/": {
-      "filePath": "dashboard/rank/index.lazy.tsx",
       "parent": "/dashboard"
     },
     "/dashboard/roles/": {

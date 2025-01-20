@@ -1,12 +1,13 @@
-import {
+import type {
   AdbConfigEditSchema,
   DatabaseTagSchema,
   MailConfigEditSchema,
 } from '@wdt/schema';
 import { BaseContent } from '@wdt/wd-content';
 import { decodeGb2312, encodeToGb2312 } from '@wdt/wd-utils';
-import { WdKnex } from './knex';
-import { WDBTable } from './table';
+
+import type { WdKnex } from './knex';
+import type { WDBTable } from './table';
 
 /**
  * 获取服务器配置
@@ -84,7 +85,7 @@ export const queryZoneInfoService = async (wdKnex: WdKnex) => {
   const adb = wdKnex.useKnex('adb');
 
   const [rows] = await adb.raw<[WDBTable.AaaTable[]]>(
-    'SELECT aaa, dist, ip FROM aaa ORDER BY aaa DESC'
+    'SELECT aaa, dist, ip FROM aaa ORDER BY aaa DESC',
   );
 
   if (!rows || rows.length === 0) {
@@ -109,13 +110,13 @@ export const readAdbConfigService = async (
   wdKnex: WdKnex,
   param: {
     name: string;
-  }
+  },
 ) => {
   const adb = wdKnex.useKnex('adb');
 
   const [rows] = await adb.raw<[WDBTable.ConfigTable[]]>(
     'SELECT value, name FROM config WHERE name = ?',
-    [param.name]
+    [param.name],
   );
 
   if (!rows || rows.length === 0 || !rows[0]) {
@@ -138,7 +139,7 @@ export const readAdbConfigService = async (
  */
 export const writeAdbConfigService = async (
   wdKnex: WdKnex,
-  params: AdbConfigEditSchema
+  params: AdbConfigEditSchema,
 ) => {
   const adb = wdKnex.useKnex('adb');
 
@@ -161,7 +162,7 @@ export const cleanTableService = async (
   params: {
     databaseTag: DatabaseTagSchema;
     tableName: string;
-  }
+  },
 ) => {
   const { tableName, databaseTag } = params;
   const db = wdKnex.useKnex(databaseTag);
@@ -171,13 +172,13 @@ export const cleanTableService = async (
   if (tableName === '*') {
     const [tableNameRows = []] = await db.raw<[WDBTable.TableNameTable[]]>(
       'SELECT table_name FROM information_schema.tables WHERE table_schema = ?',
-      [databaseName]
+      [databaseName],
     );
 
     await Promise.all(
       tableNameRows.map((item) =>
-        db.raw(`TRUNCATE TABLE \`${item.table_name}\``)
-      )
+        db.raw(`TRUNCATE TABLE \`${item.table_name}\``),
+      ),
     );
 
     return {
@@ -187,7 +188,7 @@ export const cleanTableService = async (
 
   const [rows] = await db.raw<[WDBTable.CountTable[]]>(
     'SELECT COUNT(*) as count FROM information_schema.tables WHERE table_schema = ? AND table_name = ?',
-    [databaseName, tableName]
+    [databaseName, tableName],
   );
 
   if (!rows || (rows[0] && rows[0].count === 0)) {
@@ -208,7 +209,7 @@ export const queryMailConfigService = async (wdKnex: WdKnex) => {
   const ddb = wdKnex.useKnex('ddb');
 
   const [rows] = await ddb.raw<[WDBTable.MailConfigTable[]]>(
-    'SELECT start_time, end_time, mail_title, mail_content, attachment, id FROM mail_config'
+    'SELECT start_time, end_time, mail_title, mail_content, attachment, id FROM mail_config',
   );
 
   if (!rows?.[0]) {
@@ -241,7 +242,7 @@ export const queryMailConfigService = async (wdKnex: WdKnex) => {
  */
 export const updateMailConfigService = async (
   wdKnex: WdKnex,
-  param: MailConfigEditSchema
+  param: MailConfigEditSchema,
 ) => {
   const ddb = wdKnex.useKnex('ddb');
 
@@ -256,7 +257,7 @@ export const updateMailConfigService = async (
       startTime,
       endTime,
       id,
-    ]
+    ],
   );
 
   return {

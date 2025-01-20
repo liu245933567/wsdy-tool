@@ -478,6 +478,10 @@ export const AccountTable = ({
       <Table
         aria-label="账号列表"
         topContent={topContent()}
+        classNames={{
+          base: 'h-[calc(100vh-100px)]',
+          table: 'min-h-[calc(100vh-150px)]',
+        }}
         topContentPlacement="outside"
         bottomContent={bottomContent()}
         bottomContentPlacement="outside"

@@ -1,8 +1,7 @@
-import type { ButtonProps, ListboxItemProps } from "@heroui/react";
-import { useMemo } from "react";
-import { trpc, trpcQueryUtils } from "@/trpc";
-import { cn } from "@/utils";
-import { Icon } from "@iconify/react";
+import type { ButtonProps, ListboxItemProps } from '@heroui/react';
+import { useMemo } from 'react';
+import { trpc, trpcQueryUtils } from '@/trpc';
+import { cn } from '@/utils';
 import {
   Button,
   Drawer,
@@ -13,55 +12,56 @@ import {
   Select,
   SelectItem,
   useDisclosure,
-} from "@heroui/react";
-import { useLocation } from "@tanstack/react-router";
+} from '@heroui/react';
+import { Icon } from '@iconify/react';
+import { useLocation } from '@tanstack/react-router';
 
 export const useDashboardLinks = () => {
   const navData = useMemo<ListboxItemProps[]>(() => {
     return [
       {
-        children: "首页",
-        href: "/dashboard",
+        children: '首页',
+        href: '/dashboard',
       },
       {
-        children: "角色管理",
-        href: "/dashboard/roles",
+        children: '角色管理',
+        href: '/dashboard/roles',
       },
       {
-        children: "账号管理",
-        href: "/dashboard/account",
+        children: '账号管理',
+        href: '/dashboard/account',
       },
       {
-        children: "批量发送",
-        href: "/dashboard/batch-send",
+        children: '批量发送',
+        href: '/dashboard/batch-send',
       },
       {
-        children: "虚拟玩家",
-        href: "/dashboard/dummy",
+        children: '虚拟玩家',
+        href: '/dashboard/dummy',
       },
       {
-        children: "聊天管理",
-        href: "/dashboard/chat",
+        children: '聊天管理',
+        href: '/dashboard/chat',
       },
       {
-        children: "数据清理",
-        href: "/dashboard/clean",
+        children: '数据清理',
+        href: '/dashboard/clean',
       },
       {
-        children: "平衡道/武",
-        href: "/dashboard/daoheng",
+        children: '平衡道/武',
+        href: '/dashboard/daoheng',
       },
       {
-        children: "邮件管理",
-        href: "/dashboard/mail",
+        children: '邮件管理',
+        href: '/dashboard/mail',
       },
       {
-        children: "排行管理",
-        href: "/dashboard/rank",
+        children: '上线邮件',
+        href: '/dashboard/gift-mail',
       },
       {
-        children: "其他功能",
-        href: "/dashboard/other",
+        children: '其他功能',
+        href: '/dashboard/other',
       },
     ];
   }, []);
@@ -92,7 +92,7 @@ export const DashboardSidebar = ({
 
   const configs = serverConfig.data?.serverConfigList ?? [];
 
-  const selectedServerId = new Set([serverConfig.data?.currentServerId ?? ""]);
+  const selectedServerId = new Set([serverConfig.data?.currentServerId ?? '']);
 
   const { navData, pathname } = useDashboardLinks();
 
@@ -136,16 +136,16 @@ export const DashboardSidebar = ({
         <Listbox
           className="list-none"
           classNames={{
-            list: "items-center",
+            list: 'items-center',
           }}
           hideSelectedIcon
           as="nav"
           itemClasses={{
             base: cn(
-              "h-[36px] min-h-9 rounded-large px-3 data-[selected=true]:bg-default-100",
+              'h-[36px] min-h-9 rounded-large px-3 data-[selected=true]:bg-default-100',
             ),
             title: cn(
-              "text-small font-medium text-default-500 group-data-[selected=true]:text-foreground",
+              'text-small font-medium text-default-500 group-data-[selected=true]:text-foreground',
             ),
           }}
           aria-label="Listbox menu with icons"
@@ -189,17 +189,17 @@ export const DashboardSidebarDrawer = ({
         variant="light"
         startContent={<Icon icon="tabler:slash" width={16} />}
         endContent={<Icon icon="uil:arrow" className="rotate-90" width={14} />}
-        className={cn("h-7", className)}
+        className={cn('h-7', className)}
         {...restButtonProps}
       >
-        {pathTitle ?? "山有扶苏"}
+        {pathTitle ?? '山有扶苏'}
       </Button>
       <Drawer
         aria-label="dashboard-sidebar"
         isOpen={isOpen}
         closeButton={<span />}
         classNames={{
-          body: "p-4",
+          body: 'p-4',
         }}
         placement="left"
         className="w-56"
