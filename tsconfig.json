@@ -29,6 +29,6 @@
       "@wdt/db/client": ["db/client.ts"]
     }
   },
-  "include": ["app", "electron", "libs", "server", "db", "test"],
+  "include": ["app", "electron", "libs", "server", "db", "test", ".vitepress"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
