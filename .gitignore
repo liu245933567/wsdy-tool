@@ -60,3 +60,5 @@ release
 *.db
 *.sqlite
 docs/.vitepress/cache/
+
+/logs

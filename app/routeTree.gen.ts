@@ -55,6 +55,9 @@ const DashboardChatIndexLazyImport = createFileRoute('/dashboard/chat/')()
 const DashboardBatchSendIndexLazyImport = createFileRoute(
   '/dashboard/batch-send/',
 )()
+const DashboardActionRecordIndexLazyImport = createFileRoute(
+  '/dashboard/action-record/',
+)()
 const DashboardAccountIndexLazyImport = createFileRoute('/dashboard/account/')()
 const RoleGidPetIndexLazyImport = createFileRoute('/role/$gid/pet/')()
 const RoleGidMailIndexLazyImport = createFileRoute('/role/$gid/mail/')()
@@ -245,6 +248,15 @@ const DashboardBatchSendIndexLazyRoute =
     getParentRoute: () => DashboardRouteRoute,
   } as any).lazy(() =>
     import('./routes/dashboard/batch-send/index.lazy').then((d) => d.Route),
+  )
+
+const DashboardActionRecordIndexLazyRoute =
+  DashboardActionRecordIndexLazyImport.update({
+    id: '/action-record/',
+    path: '/action-record/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/dashboard/action-record/index.lazy').then((d) => d.Route),
   )
 
 const DashboardAccountIndexLazyRoute = DashboardAccountIndexLazyImport.update({
@@ -494,6 +506,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardAccountIndexLazyImport
       parentRoute: typeof DashboardRouteImport
     }
+    '/dashboard/action-record/': {
+      id: '/dashboard/action-record/'
+      path: '/action-record'
+      fullPath: '/dashboard/action-record'
+      preLoaderRoute: typeof DashboardActionRecordIndexLazyImport
+      parentRoute: typeof DashboardRouteImport
+    }
     '/dashboard/batch-send/': {
       id: '/dashboard/batch-send/'
       path: '/batch-send'
@@ -657,6 +676,7 @@ interface DashboardRouteRouteChildren {
   DashboardGiftMailLazyRoute: typeof DashboardGiftMailLazyRoute
   DashboardIndexLazyRoute: typeof DashboardIndexLazyRoute
   DashboardAccountIndexLazyRoute: typeof DashboardAccountIndexLazyRoute
+  DashboardActionRecordIndexLazyRoute: typeof DashboardActionRecordIndexLazyRoute
   DashboardBatchSendIndexLazyRoute: typeof DashboardBatchSendIndexLazyRoute
   DashboardChatIndexLazyRoute: typeof DashboardChatIndexLazyRoute
   DashboardCleanIndexLazyRoute: typeof DashboardCleanIndexLazyRoute
@@ -671,6 +691,7 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardGiftMailLazyRoute: DashboardGiftMailLazyRoute,
   DashboardIndexLazyRoute: DashboardIndexLazyRoute,
   DashboardAccountIndexLazyRoute: DashboardAccountIndexLazyRoute,
+  DashboardActionRecordIndexLazyRoute: DashboardActionRecordIndexLazyRoute,
   DashboardBatchSendIndexLazyRoute: DashboardBatchSendIndexLazyRoute,
   DashboardChatIndexLazyRoute: DashboardChatIndexLazyRoute,
   DashboardCleanIndexLazyRoute: DashboardCleanIndexLazyRoute,
@@ -772,6 +793,7 @@ export interface FileRoutesByFullPath {
   '/role/$gid/baggage': typeof RoleGidBaggageRouteRouteWithChildren
   '/role/$gid/info-content': typeof RoleGidInfoContentRoute
   '/dashboard/account': typeof DashboardAccountIndexLazyRoute
+  '/dashboard/action-record': typeof DashboardActionRecordIndexLazyRoute
   '/dashboard/batch-send': typeof DashboardBatchSendIndexLazyRoute
   '/dashboard/chat': typeof DashboardChatIndexLazyRoute
   '/dashboard/clean': typeof DashboardCleanIndexLazyRoute
@@ -812,6 +834,7 @@ export interface FileRoutesByTo {
   '/tool': typeof ToolIndexLazyRoute
   '/role/$gid/info-content': typeof RoleGidInfoContentRoute
   '/dashboard/account': typeof DashboardAccountIndexLazyRoute
+  '/dashboard/action-record': typeof DashboardActionRecordIndexLazyRoute
   '/dashboard/batch-send': typeof DashboardBatchSendIndexLazyRoute
   '/dashboard/chat': typeof DashboardChatIndexLazyRoute
   '/dashboard/clean': typeof DashboardCleanIndexLazyRoute
@@ -857,6 +880,7 @@ export interface FileRoutesById {
   '/role/$gid/baggage': typeof RoleGidBaggageRouteRouteWithChildren
   '/role/$gid/info-content': typeof RoleGidInfoContentRoute
   '/dashboard/account/': typeof DashboardAccountIndexLazyRoute
+  '/dashboard/action-record/': typeof DashboardActionRecordIndexLazyRoute
   '/dashboard/batch-send/': typeof DashboardBatchSendIndexLazyRoute
   '/dashboard/chat/': typeof DashboardChatIndexLazyRoute
   '/dashboard/clean/': typeof DashboardCleanIndexLazyRoute
@@ -903,6 +927,7 @@ export interface FileRouteTypes {
     | '/role/$gid/baggage'
     | '/role/$gid/info-content'
     | '/dashboard/account'
+    | '/dashboard/action-record'
     | '/dashboard/batch-send'
     | '/dashboard/chat'
     | '/dashboard/clean'
@@ -942,6 +967,7 @@ export interface FileRouteTypes {
     | '/tool'
     | '/role/$gid/info-content'
     | '/dashboard/account'
+    | '/dashboard/action-record'
     | '/dashboard/batch-send'
     | '/dashboard/chat'
     | '/dashboard/clean'
@@ -985,6 +1011,7 @@ export interface FileRouteTypes {
     | '/role/$gid/baggage'
     | '/role/$gid/info-content'
     | '/dashboard/account/'
+    | '/dashboard/action-record/'
     | '/dashboard/batch-send/'
     | '/dashboard/chat/'
     | '/dashboard/clean/'
@@ -1072,6 +1099,7 @@ export const routeTree = rootRoute
         "/dashboard/gift-mail",
         "/dashboard/",
         "/dashboard/account/",
+        "/dashboard/action-record/",
         "/dashboard/batch-send/",
         "/dashboard/chat/",
         "/dashboard/clean/",
@@ -1169,6 +1197,10 @@ export const routeTree = rootRoute
     },
     "/dashboard/account/": {
       "filePath": "dashboard/account/index.lazy.tsx",
+      "parent": "/dashboard"
+    },
+    "/dashboard/action-record/": {
+      "filePath": "dashboard/action-record/index.lazy.tsx",
       "parent": "/dashboard"
     },
     "/dashboard/batch-send/": {

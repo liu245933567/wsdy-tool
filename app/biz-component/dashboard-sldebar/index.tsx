@@ -60,6 +60,10 @@ export const useDashboardLinks = () => {
         href: '/dashboard/gift-mail',
       },
       {
+        children: '操作记录',
+        href: '/dashboard/action-record',
+      },
+      {
         children: '其他功能',
         href: '/dashboard/other',
       },
