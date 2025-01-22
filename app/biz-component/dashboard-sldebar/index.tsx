@@ -64,6 +64,10 @@ export const useDashboardLinks = () => {
         href: '/dashboard/action-record',
       },
       {
+        children: '自定义邮件',
+        href: '/dashboard/custom-mail',
+      },
+      {
         children: '其他功能',
         href: '/dashboard/other',
       },

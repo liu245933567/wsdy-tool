@@ -1,15 +1,14 @@
 import type {
+  CreateCustomMailSchema,
   MailInfoReqSchema,
   MailInfoResItemSchema,
+  QueryCustomMailListItemSchema,
+  QueryCustomMailSchema,
   SendMailApiReq,
 } from '@wdt/schema';
-import {
-  decodeGb2312,
-  encodeToGb2312,
-  genChecksum,
-  genRandomId,
-} from '@wdt/wd-utils';
+import { decodeGb2312, encodeToGb2312, genChecksum } from '@wdt/wd-utils';
 import dayjs from 'dayjs';
+import { omit } from 'lodash-es';
 
 import type { QueryBuilder, WdKnex } from './knex';
 import type { WDBTable } from './table';
@@ -75,6 +74,136 @@ export const sendMailService = async (
   );
 
   return res;
+};
+
+export const queryCustomMailListService = async (
+  wdKnex: WdKnex,
+  params: QueryCustomMailSchema,
+) => {
+  const ddb = wdKnex.useKnex('ddb');
+
+  const { searchText, page, pageSize } = params;
+
+  const call = (query: QueryBuilder<WDBTable.DdbAccCompTable>) => {
+    if (searchText) {
+      const text = encodeToGb2312(searchText);
+      query
+        .where('id', 'like', `%${text}%`)
+        .orWhere('mail_title', 'like', `%${text}%`)
+        .orWhere('mail_content', 'like', `%${text}%`)
+        .orWhere('mail_memo', 'like', `%${text}%`)
+        .orWhere('memo', 'like', `%${text}%`);
+    }
+  };
+
+  const countQuery = ddb('acc_comp').count('id as total');
+
+  call(countQuery);
+
+  const countRow = (await countQuery.first()) as { total: number };
+
+  const listQuery = ddb<WDBTable.DdbAccCompTable>('acc_comp')
+    .select(['id', 'mail_title', 'mail_content', 'mail_memo', 'memo'])
+    .orderBy('id', 'desc')
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+
+  call(listQuery);
+
+  const rows = await listQuery;
+
+  return {
+    data: rows.map<QueryCustomMailListItemSchema>((item) => {
+      return {
+        id: decodeGb2312(item.id),
+        mailTitle: decodeGb2312(item.mail_title),
+        mailContent: decodeGb2312(item.mail_content),
+        mailMemo: decodeGb2312(item.mail_memo),
+        memo: decodeGb2312(item.memo),
+      };
+    }),
+    total: countRow.total || 0,
+  };
+};
+
+/**
+ * 新增或编辑自定义邮件
+ * @param wdKnex
+ * @param params
+ * @returns
+ */
+export const modifyCustomMailService = async (
+  wdKnex: WdKnex,
+  params: CreateCustomMailSchema,
+) => {
+  const ddb = wdKnex.useKnex('ddb');
+
+  const { id, mailTitle, mailContent, mailMemo, memo } = params;
+
+  const time = dayjs().format('YYYYMMDDHHmmss');
+
+  const data = {
+    id: encodeToGb2312(id.replace(/\s+/g, '')),
+    update_time: time,
+    send_time: time,
+    used: 1,
+    type: 0,
+    valid_time: 24 * 60 * 60,
+    mail_title: encodeToGb2312(mailTitle),
+    mail_content: encodeToGb2312(mailContent),
+    mail_memo: encodeToGb2312(mailMemo.replace(/\s+/g, '')),
+    memo: encodeToGb2312(memo.replace(/\s+/g, '')),
+  };
+
+  const checksum = genChecksum(
+    [
+      data.id,
+      data.update_time,
+      data.used,
+      data.send_time,
+      data.valid_time,
+      data.mail_title,
+      data.mail_content,
+      data.mail_memo,
+      data.memo,
+    ].join(''),
+  );
+
+  const tar = await ddb<WDBTable.DdbAccCompTable>('acc_comp')
+    .where('id', id)
+    .first();
+
+  if (tar) {
+    return ddb<WDBTable.DdbAccCompTable>('acc_comp')
+      .where('id', id)
+      .update({
+        ...omit(data, 'id'),
+        checksum,
+      });
+  }
+
+  return ddb<WDBTable.DdbAccCompTable>('acc_comp').insert({
+    ...data,
+    checksum,
+  });
+};
+
+/**
+ * 删除自定义邮件
+ */
+export const deleteCustomMailService = async (
+  wdKnex: WdKnex,
+  params: { ids: string[] },
+) => {
+  const ddb = wdKnex.useKnex('ddb');
+
+  const { ids } = params;
+
+  await ddb('acc_comp').whereIn('id', ids.map((id) => decodeGb2312(id))).delete();
+
+  return {
+    success: true,
+  };
 };
 
 /** 查询邮件列表 */
@@ -186,68 +315,68 @@ export const deleteMailService = async (
  * @param params
  * @returns
  */
-export const addAppointedMailService = async (
-  wdKnex: WdKnex,
-  params: SendMailApiReq,
-) => {
-  const ddb = wdKnex.useKnex('ddb');
+// export const addAppointedMailService = async (
+//   wdKnex: WdKnex,
+//   params: SendMailApiReq,
+// ) => {
+//   const ddb = wdKnex.useKnex('ddb');
 
-  const { gid, mails } = params;
+//   const { gid, mails } = params;
 
-  const excuteList = mails.map(
-    ({ message = '祝您生活愉快~', title = '山有扶苏的祝福', attachment }) => {
-      const id = Math.floor(Math.random() * 100000);
-      // const id = genRandomId();
-      const send_time = 0;
-      const duration_time = 259200;
+//   const excuteList = mails.map(
+//     ({ message = '祝您生活愉快~', title = '山有扶苏的祝福', attachment }) => {
+//       const id = Math.floor(Math.random() * 100000);
+//       // const id = genRandomId();
+//       const send_time = 0;
+//       const duration_time = 259200;
 
-      return {
-        id,
-        send_time,
-        duration_time,
-        mail_title: encodeToGb2312(title),
-        mail_content: encodeToGb2312(message),
-        attachment: encodeToGb2312(`"${attachment}"`),
-        char_gids: encodeToGb2312(`({"${gid}",})`),
-      };
+//       return {
+//         id,
+//         send_time,
+//         duration_time,
+//         mail_title: encodeToGb2312(title),
+//         mail_content: encodeToGb2312(message),
+//         attachment: encodeToGb2312(`"${attachment}"`),
+//         char_gids: encodeToGb2312(`({"${gid}",})`),
+//       };
 
-      // return [
-      //   id,
-      //   send_time,
-      //   duration_time,
-      //   encodeToGb2312(title),
-      //   encodeToGb2312(message),
-      //   encodeToGb2312(`"${attachment}"`),
-      //   encodeToGb2312(`({"${gid}",})`),
-      // ];
-    },
-  );
+//       // return [
+//       //   id,
+//       //   send_time,
+//       //   duration_time,
+//       //   encodeToGb2312(title),
+//       //   encodeToGb2312(message),
+//       //   encodeToGb2312(`"${attachment}"`),
+//       //   encodeToGb2312(`({"${gid}",})`),
+//       // ];
+//     },
+//   );
 
-  const values = excuteList.flat();
+//   const values = excuteList.flat();
 
-  // console.log('values = ', values);
+//   // console.log('values = ', values);
 
-  // const placeholders = excuteList
-  //   .map(() => '(?, ?, ?, ?, ?, ?, ?)')
-  //   .join(', ');
+//   // const placeholders = excuteList
+//   //   .map(() => '(?, ?, ?, ?, ?, ?, ?)')
+//   //   .join(', ');
 
-  // await ddb.raw(
-  //   `INSERT INTO appointed_mail (id, send_time, duration_time, mail_title, mail_content, attachment, char_gids) VALUES ${placeholders}`,
-  //   values
-  // );
+//   // await ddb.raw(
+//   //   `INSERT INTO appointed_mail (id, send_time, duration_time, mail_title, mail_content, attachment, char_gids) VALUES ${placeholders}`,
+//   //   values
+//   // );
 
-  // console.log('sql = ', ddb.raw(
-  //   `INSERT INTO appointed_mail (id, send_time, duration_time, mail_title, mail_content, attachment, char_gids) VALUES ${placeholders}`,
-  //   values
-  // ).toSQL().sql);
+//   // console.log('sql = ', ddb.raw(
+//   //   `INSERT INTO appointed_mail (id, send_time, duration_time, mail_title, mail_content, attachment, char_gids) VALUES ${placeholders}`,
+//   //   values
+//   // ).toSQL().sql);
 
-  // const result = await ddb<WDBTable.AppointedMailTable>('appointed_mail').insert(values[0]!);
+//   // const result = await ddb<WDBTable.AppointedMailTable>('appointed_mail').insert(values[0]!);
 
-  // console.log('sql = ', aa.toSQL().sql);
+//   // console.log('sql = ', aa.toSQL().sql);
 
-  // await aa;
+//   // await aa;
 
-  return {
-    success: true,
-  };
-};
+//   return {
+//     success: true,
+//   };
+// };

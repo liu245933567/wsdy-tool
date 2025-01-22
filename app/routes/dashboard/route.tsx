@@ -8,7 +8,7 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/dashboard")({
   component: RouteComponent,
-  loader: async () => {
+  beforeLoad: async () => {
     const serverConfig = await trpcQueryUtils.config.serverConfig.ensureData();
 
     if (

@@ -1,7 +1,14 @@
 import type { TRPCRouterRecord } from '@trpc/server';
-import { DatabaseTagSchema } from '@wdt/schema';
+import {
+  CreateCustomMailSchema,
+  DatabaseTagSchema,
+  QueryCustomMailSchema,
+} from '@wdt/schema';
 import {
   cleanTableService,
+  deleteCustomMailService,
+  modifyCustomMailService,
+  queryCustomMailListService,
   readAdbConfigService,
   writeAdbConfigService,
 } from '@wdt/wd-service';
@@ -44,5 +51,18 @@ export const dataRouter = {
       .mutation(({ ctx, input }) => {
         return writeAdbConfigService(ctx.wdKnex, input);
       }),
+  },
+  customMail: {
+    list: protectedProcedure
+      .input(QueryCustomMailSchema)
+      .query(({ ctx, input }) => queryCustomMailListService(ctx.wdKnex, input)),
+
+    modify: protectedProcedure
+      .input(CreateCustomMailSchema)
+      .mutation(({ ctx, input }) => modifyCustomMailService(ctx.wdKnex, input)),
+
+    delete: protectedProcedure
+      .input(z.object({ ids: z.string().array() }))
+      .mutation(({ ctx, input }) => deleteCustomMailService(ctx.wdKnex, input)),
   },
 } satisfies TRPCRouterRecord;

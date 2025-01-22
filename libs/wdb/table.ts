@@ -31,6 +31,28 @@ export declare namespace WDBTable {
     disable_active_channels?: string | null; // text
   }
 
+  interface DdbAccCompTable {
+    id: string; // varchar(32) NOT NULL
+    update_time: string; // varchar(32) NOT NULL
+    party_iid: string; // varchar(32) NOT NULL
+    account: string; // varchar(64) NOT NULL
+    dist: string; // varchar(32) NOT NULL
+    comp: string; // varchar(255) NOT NULL
+    gid: string; // varchar(32) NOT NULL
+    type: number; // tinyint(4) NOT NULL
+    ip: string; // varchar(32) NOT NULL
+    checksum: number; // int(32) NOT NULL
+    used: number; // int(2) NOT NULL
+    send_time: string; // varchar(32) NOT NULL
+    request_time: string; // varchar(32) NOT NULL
+    valid_time: number; // int(10) NOT NULL
+    para: string; // text NOT NULL
+    mail_title: string; // text NOT NULL
+    mail_content: string; // text NOT NULL
+    mail_memo: string; // text NOT NULL
+    memo: string; // text NOT NULL
+  }
+
   interface ChatHistoryTable {
     id: number;
     update_time: Date;
@@ -253,12 +275,12 @@ export declare namespace WDBTable {
   }
 
   interface AppointedMailTable {
-    id: string;           // varchar(32) NOT NULL
-    send_time: number;    // int(11) NOT NULL
+    id: string; // varchar(32) NOT NULL
+    send_time: number; // int(11) NOT NULL
     duration_time: number; // int(11) NOT NULL
-    mail_title: string;   // varchar(32) NOT NULL
+    mail_title: string; // varchar(32) NOT NULL
     mail_content: string; // text NOT NULL
-    attachment: string;   // text NOT NULL
-    char_gids: string;    // text NOT NULL
+    attachment: string; // text NOT NULL
+    char_gids: string; // text NOT NULL
   }
 }

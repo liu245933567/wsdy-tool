@@ -7,9 +7,9 @@ export const SendMailItem = z.object({
   attachment: z
     .string()
     .trim()
-    .regex(/^\#I.*\#I$/, '请检查输入的发送内容是否正确')
+    .regex(/^#I.*#I$/, '请检查输入的发送内容是否正确')
     .refine((value) => {
-      const count = (value.match(/#I/g) || []).length;
+      const count = (value.match(/#I/g) ?? []).length;
       return count % 2 === 0;
     }, '请检查输入的发送内容是否正确'),
   /** 邮件标题 */
@@ -47,7 +47,7 @@ export const MailConfigEditSchema = SendMailItem.merge(
     startTime: z.string().trim(),
     id: z.string(),
     endTime: z.string().trim(),
-  })
+  }),
 );
 
 export type MailConfigEditSchema = z.infer<typeof MailConfigEditSchema>;

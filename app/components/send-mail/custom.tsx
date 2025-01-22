@@ -25,6 +25,7 @@ export const SendMailCustom = ({
   onSaveTemplate,
   onSendSuccess,
   mutationFn,
+  renderSubmitButton,
 }: SendCustomCommonProps<SendMailItem>) => {
   const {
     register,
@@ -107,9 +108,17 @@ export const SendMailCustom = ({
         errorMessage={errors.templateName?.message}
         {...register('templateName')}
       />
-      <Button type="submit" color="primary" isLoading={isSubmitting}>
-        确认发送
-      </Button>
+
+      {renderSubmitButton ? (
+        renderSubmitButton({
+          isDisabled: false,
+          isLoading: isSubmitting,
+        })
+      ) : (
+        <Button type="submit" color="primary" isLoading={isSubmitting}>
+          确认发送
+        </Button>
+      )}
     </form>
   );
 };

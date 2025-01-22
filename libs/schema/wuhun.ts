@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import { TableSearchSchema } from './common';
 
 const SendWuhunAttrItem = z.object({
@@ -57,7 +58,7 @@ export const ChatInfoSchema = z.object({
 export type ChatInfoSchema = z.infer<typeof ChatInfoSchema>;
 
 export const ChatInfoReqSchema = TableSearchSchema.merge(
-  ChatInfoSchema.partial()
+  ChatInfoSchema.partial(),
 );
 
 export type ChatInfoReqSchema = z.infer<typeof ChatInfoReqSchema>;
@@ -78,7 +79,7 @@ export const MailInfoReqSchema = TableSearchSchema.merge(
       startTime: z.string(),
       endTime: z.string(),
     })
-    .partial()
+    .partial(),
 );
 
 export type MailInfoReqSchema = z.infer<typeof MailInfoReqSchema>;
@@ -94,3 +95,34 @@ const MailInfoResItemSchema = z.object({
 });
 
 export type MailInfoResItemSchema = z.infer<typeof MailInfoResItemSchema>;
+
+export const QueryCustomMailSchema = z.object({
+  searchText: z.string().optional(),
+  page: z.number(),
+  pageSize: z.number(),
+});
+
+export type QueryCustomMailSchema = z.infer<typeof QueryCustomMailSchema>;
+
+export interface QueryCustomMailListItemSchema {
+  id: string;
+  mailTitle: string;
+  mailContent: string;
+  mailMemo: string;
+  memo: string;
+}
+
+export const CreateCustomMailSchema = z.object({
+  /** 定制编号 */
+  id: z.string().min(1),
+  /** 邮件标题 */
+  mailTitle: z.string().min(1),
+  /** 邮件内容 */
+  mailContent: z.string().min(1),
+  /** 邮件备注 */
+  mailMemo: z.string().min(1),
+  /** 属性 */
+  memo: z.string().min(1),
+});
+
+export type CreateCustomMailSchema = z.infer<typeof CreateCustomMailSchema>;

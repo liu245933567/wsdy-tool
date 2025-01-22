@@ -50,6 +50,9 @@ const DashboardOtherIndexLazyImport = createFileRoute('/dashboard/other/')()
 const DashboardMailIndexLazyImport = createFileRoute('/dashboard/mail/')()
 const DashboardDummyIndexLazyImport = createFileRoute('/dashboard/dummy/')()
 const DashboardDaohengIndexLazyImport = createFileRoute('/dashboard/daoheng/')()
+const DashboardCustomMailIndexLazyImport = createFileRoute(
+  '/dashboard/custom-mail/',
+)()
 const DashboardCleanIndexLazyImport = createFileRoute('/dashboard/clean/')()
 const DashboardChatIndexLazyImport = createFileRoute('/dashboard/chat/')()
 const DashboardBatchSendIndexLazyImport = createFileRoute(
@@ -224,6 +227,15 @@ const DashboardDaohengIndexLazyRoute = DashboardDaohengIndexLazyImport.update({
 } as any).lazy(() =>
   import('./routes/dashboard/daoheng/index.lazy').then((d) => d.Route),
 )
+
+const DashboardCustomMailIndexLazyRoute =
+  DashboardCustomMailIndexLazyImport.update({
+    id: '/custom-mail/',
+    path: '/custom-mail/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/dashboard/custom-mail/index.lazy').then((d) => d.Route),
+  )
 
 const DashboardCleanIndexLazyRoute = DashboardCleanIndexLazyImport.update({
   id: '/clean/',
@@ -534,6 +546,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardCleanIndexLazyImport
       parentRoute: typeof DashboardRouteImport
     }
+    '/dashboard/custom-mail/': {
+      id: '/dashboard/custom-mail/'
+      path: '/custom-mail'
+      fullPath: '/dashboard/custom-mail'
+      preLoaderRoute: typeof DashboardCustomMailIndexLazyImport
+      parentRoute: typeof DashboardRouteImport
+    }
     '/dashboard/daoheng/': {
       id: '/dashboard/daoheng/'
       path: '/daoheng'
@@ -680,6 +699,7 @@ interface DashboardRouteRouteChildren {
   DashboardBatchSendIndexLazyRoute: typeof DashboardBatchSendIndexLazyRoute
   DashboardChatIndexLazyRoute: typeof DashboardChatIndexLazyRoute
   DashboardCleanIndexLazyRoute: typeof DashboardCleanIndexLazyRoute
+  DashboardCustomMailIndexLazyRoute: typeof DashboardCustomMailIndexLazyRoute
   DashboardDaohengIndexLazyRoute: typeof DashboardDaohengIndexLazyRoute
   DashboardDummyIndexLazyRoute: typeof DashboardDummyIndexLazyRoute
   DashboardMailIndexLazyRoute: typeof DashboardMailIndexLazyRoute
@@ -695,6 +715,7 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardBatchSendIndexLazyRoute: DashboardBatchSendIndexLazyRoute,
   DashboardChatIndexLazyRoute: DashboardChatIndexLazyRoute,
   DashboardCleanIndexLazyRoute: DashboardCleanIndexLazyRoute,
+  DashboardCustomMailIndexLazyRoute: DashboardCustomMailIndexLazyRoute,
   DashboardDaohengIndexLazyRoute: DashboardDaohengIndexLazyRoute,
   DashboardDummyIndexLazyRoute: DashboardDummyIndexLazyRoute,
   DashboardMailIndexLazyRoute: DashboardMailIndexLazyRoute,
@@ -797,6 +818,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/batch-send': typeof DashboardBatchSendIndexLazyRoute
   '/dashboard/chat': typeof DashboardChatIndexLazyRoute
   '/dashboard/clean': typeof DashboardCleanIndexLazyRoute
+  '/dashboard/custom-mail': typeof DashboardCustomMailIndexLazyRoute
   '/dashboard/daoheng': typeof DashboardDaohengIndexLazyRoute
   '/dashboard/dummy': typeof DashboardDummyIndexLazyRoute
   '/dashboard/mail': typeof DashboardMailIndexLazyRoute
@@ -838,6 +860,7 @@ export interface FileRoutesByTo {
   '/dashboard/batch-send': typeof DashboardBatchSendIndexLazyRoute
   '/dashboard/chat': typeof DashboardChatIndexLazyRoute
   '/dashboard/clean': typeof DashboardCleanIndexLazyRoute
+  '/dashboard/custom-mail': typeof DashboardCustomMailIndexLazyRoute
   '/dashboard/daoheng': typeof DashboardDaohengIndexLazyRoute
   '/dashboard/dummy': typeof DashboardDummyIndexLazyRoute
   '/dashboard/mail': typeof DashboardMailIndexLazyRoute
@@ -884,6 +907,7 @@ export interface FileRoutesById {
   '/dashboard/batch-send/': typeof DashboardBatchSendIndexLazyRoute
   '/dashboard/chat/': typeof DashboardChatIndexLazyRoute
   '/dashboard/clean/': typeof DashboardCleanIndexLazyRoute
+  '/dashboard/custom-mail/': typeof DashboardCustomMailIndexLazyRoute
   '/dashboard/daoheng/': typeof DashboardDaohengIndexLazyRoute
   '/dashboard/dummy/': typeof DashboardDummyIndexLazyRoute
   '/dashboard/mail/': typeof DashboardMailIndexLazyRoute
@@ -931,6 +955,7 @@ export interface FileRouteTypes {
     | '/dashboard/batch-send'
     | '/dashboard/chat'
     | '/dashboard/clean'
+    | '/dashboard/custom-mail'
     | '/dashboard/daoheng'
     | '/dashboard/dummy'
     | '/dashboard/mail'
@@ -971,6 +996,7 @@ export interface FileRouteTypes {
     | '/dashboard/batch-send'
     | '/dashboard/chat'
     | '/dashboard/clean'
+    | '/dashboard/custom-mail'
     | '/dashboard/daoheng'
     | '/dashboard/dummy'
     | '/dashboard/mail'
@@ -1015,6 +1041,7 @@ export interface FileRouteTypes {
     | '/dashboard/batch-send/'
     | '/dashboard/chat/'
     | '/dashboard/clean/'
+    | '/dashboard/custom-mail/'
     | '/dashboard/daoheng/'
     | '/dashboard/dummy/'
     | '/dashboard/mail/'
@@ -1103,6 +1130,7 @@ export const routeTree = rootRoute
         "/dashboard/batch-send/",
         "/dashboard/chat/",
         "/dashboard/clean/",
+        "/dashboard/custom-mail/",
         "/dashboard/daoheng/",
         "/dashboard/dummy/",
         "/dashboard/mail/",
@@ -1213,6 +1241,10 @@ export const routeTree = rootRoute
     },
     "/dashboard/clean/": {
       "filePath": "dashboard/clean/index.lazy.tsx",
+      "parent": "/dashboard"
+    },
+    "/dashboard/custom-mail/": {
+      "filePath": "dashboard/custom-mail/index.lazy.tsx",
       "parent": "/dashboard"
     },
     "/dashboard/daoheng/": {

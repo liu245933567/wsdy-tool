@@ -20,6 +20,10 @@ export interface SendThingCommonProps<T = object> {
    * https://github.com/heroui-inc/heroui/issues/4561
    */
   inDrawer?: boolean;
+  renderSubmitButton?: (props: {
+    isDisabled: boolean;
+    isLoading: boolean;
+  }) => React.ReactNode;
 }
 
 export type SendCustomCommonProps<T = object> = SendThingCommonProps<T> & {
