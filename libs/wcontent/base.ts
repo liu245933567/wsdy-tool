@@ -1,12 +1,8 @@
-import type { ExpressionStatement } from 'estree';
-import esprima from 'esprima';
-import { cloneDeep } from 'lodash-es';
-import staticEval from 'static-eval';
+ 
+import { cloneDeep } from 'lodash-es'; 
 
-const currentEval = <T>(text: string) => {
-  const ast = (esprima.parse(`(${text})`).body[0] as ExpressionStatement)
-    .expression;
-  return staticEval(ast, {}) as T;
+const currentEval = <T>(text: string) => { 
+  return eval(`(${text})`) as T;
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -92,7 +88,6 @@ export class BaseContent<Data extends ParseData> {
     const decodeSpecialValue = (value: ParseData) => {
       for (const key in value) {
         if (typeof value[key] === 'object') {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
           decodeSpecialValue(value[key]);
           continue;
         }
@@ -147,7 +142,6 @@ export class BaseContent<Data extends ParseData> {
         }
 
         if (typeof value[key] === 'object') {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
           encodeSpecialValue(value[key]);
         }
       }
