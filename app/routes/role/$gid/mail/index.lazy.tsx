@@ -43,16 +43,12 @@ function RouteComponent() {
               selectedKeys={isOnline ? ['online'] : ['offline']}
               onSelectionChange={(keys) => {
                 const vals = [...keys];
-                console.log('vals', vals);
                 if (vals[0] === 'online') {
-                  console.log('online');
                   setIsOnline(true);
                 } else {
-                  console.log('offline');
                   setIsOnline(false);
                 }
               }}
-              className="max-w-[300px]"
             >
               <DropdownItem
                 key="offline"

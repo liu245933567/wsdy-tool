@@ -1,6 +1,6 @@
 {
   "name": "wdsy-tool",
-  "version": "2.0.0-rc.10",
+  "version": "2.0.0-rc.13",
   "description": "一款专注于维护游戏数据的工具",
   "author": "山有扶苏 <245933567@qq.com>",
   "license": "MIT",
@@ -14,7 +14,7 @@
     "server:build": "cross-env ONLY_WEB=true vite build && pnpm server:rebuild && tsx esbuild.config.ts",
     "server:rebuild": "pnpm rebuild better-sqlite3",
     "electron:dev": "pnpm electron:rebuild && vite",
-    "electron:build": "vite build && pnpm electron:rebuild && electron-builder",
+    "electron:build": "pnpm electron:rebuild && vite build && electron-builder",
     "electron:rebuild": "electron-rebuild -f -w better-sqlite3",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
