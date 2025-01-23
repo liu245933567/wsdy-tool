@@ -202,7 +202,7 @@ export const deleteCustomMailService = async (
   await ddb('acc_comp')
     .whereIn(
       'id',
-      ids.map((id) => decodeGb2312(id)),
+      ids.map((id) => encodeToGb2312(id)),
     )
     .delete();
 

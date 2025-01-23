@@ -89,7 +89,7 @@ function RouteComponent() {
         />
       </div>
       <div className="xl:col-span-2">
-        <SendMailDoc className="h-full" />
+        <SendMailDoc className="h-[calc(100vh-100px)]" />
       </div>
     </div>
   );
