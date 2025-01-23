@@ -15,6 +15,7 @@ import {
   UnifiedWuxueConditionSchema,
 } from '@wdt/schema';
 import {
+  addAppointedMailService,
   addChildService,
   addTaiyinService,
   addWuhunService,
@@ -115,7 +116,11 @@ export const roleRouter = {
     /** 发送邮件 */
     send: protectedProcedure
       .input(SendMailApiReq)
-      .mutation(({ ctx, input }) => sendMailService(ctx.wdKnex, input)),
+      .mutation(({ ctx, input }) =>
+        input.isOnline
+          ? addAppointedMailService(ctx.wdKnex, input)
+          : sendMailService(ctx.wdKnex, input),
+      ),
 
     /** 邮件列表 */
     list: protectedProcedure

@@ -34,7 +34,7 @@ export const sendMailService = async (
 
       const randomNumber = Math.floor(Math.random() * 900) + 100;
 
-      const misc = `(["read_time":${create_time},"log_type":0,"para":([]),"message":"${message}",])`;
+      const misc = `(["log_type":0,"para":([]),"message":"${message}",])`;
 
       const maid = `${gid.slice(0, -1)}${create_time}${randomNumber}`;
 
@@ -199,7 +199,12 @@ export const deleteCustomMailService = async (
 
   const { ids } = params;
 
-  await ddb('acc_comp').whereIn('id', ids.map((id) => decodeGb2312(id))).delete();
+  await ddb('acc_comp')
+    .whereIn(
+      'id',
+      ids.map((id) => decodeGb2312(id)),
+    )
+    .delete();
 
   return {
     success: true,
@@ -315,68 +320,35 @@ export const deleteMailService = async (
  * @param params
  * @returns
  */
-// export const addAppointedMailService = async (
-//   wdKnex: WdKnex,
-//   params: SendMailApiReq,
-// ) => {
-//   const ddb = wdKnex.useKnex('ddb');
+export const addAppointedMailService = async (
+  wdKnex: WdKnex,
+  params: SendMailApiReq,
+) => {
+  const ddb = wdKnex.useKnex('ddb');
 
-//   const { gid, mails } = params;
+  const { gid, mails } = params;
 
-//   const excuteList = mails.map(
-//     ({ message = '祝您生活愉快~', title = '山有扶苏的祝福', attachment }) => {
-//       const id = Math.floor(Math.random() * 100000);
-//       // const id = genRandomId();
-//       const send_time = 0;
-//       const duration_time = 259200;
+  const excuteList = mails.map(
+    ({ message = '祝您生活愉快~', title = '山有扶苏的祝福', attachment }) => {
+      const id = Math.floor(Math.random() * 100000);
+      const send_time = 0;
+      const duration_time = 259200;
 
-//       return {
-//         id,
-//         send_time,
-//         duration_time,
-//         mail_title: encodeToGb2312(title),
-//         mail_content: encodeToGb2312(message),
-//         attachment: encodeToGb2312(`"${attachment}"`),
-//         char_gids: encodeToGb2312(`({"${gid}",})`),
-//       };
+      return {
+        id: `${id}`,
+        send_time,
+        duration_time,
+        mail_title: encodeToGb2312(title),
+        mail_content: encodeToGb2312(`"${message}"`),
+        attachment: encodeToGb2312(`"${attachment}"`),
+        char_gids: encodeToGb2312(`({"${gid}",})`),
+      };
+    },
+  );
 
-//       // return [
-//       //   id,
-//       //   send_time,
-//       //   duration_time,
-//       //   encodeToGb2312(title),
-//       //   encodeToGb2312(message),
-//       //   encodeToGb2312(`"${attachment}"`),
-//       //   encodeToGb2312(`({"${gid}",})`),
-//       // ];
-//     },
-//   );
+  await ddb<WDBTable.AppointedMailTable>('appointed_mail').insert(excuteList);
 
-//   const values = excuteList.flat();
-
-//   // console.log('values = ', values);
-
-//   // const placeholders = excuteList
-//   //   .map(() => '(?, ?, ?, ?, ?, ?, ?)')
-//   //   .join(', ');
-
-//   // await ddb.raw(
-//   //   `INSERT INTO appointed_mail (id, send_time, duration_time, mail_title, mail_content, attachment, char_gids) VALUES ${placeholders}`,
-//   //   values
-//   // );
-
-//   // console.log('sql = ', ddb.raw(
-//   //   `INSERT INTO appointed_mail (id, send_time, duration_time, mail_title, mail_content, attachment, char_gids) VALUES ${placeholders}`,
-//   //   values
-//   // ).toSQL().sql);
-
-//   // const result = await ddb<WDBTable.AppointedMailTable>('appointed_mail').insert(values[0]!);
-
-//   // console.log('sql = ', aa.toSQL().sql);
-
-//   // await aa;
-
-//   return {
-//     success: true,
-//   };
-// };
+  return {
+    success: true,
+  };
+};

@@ -3,29 +3,29 @@ import type {
   RoleInfoDetailSchema,
   RoleInfoSimpleSchema,
   UnifiedModifyDaoInfo,
-} from "@wdt/schema";
-import { UserDataContent } from "@wdt/wd-content";
-import { decodeGb2312, encodeToGb2312, genChecksum } from "@wdt/wd-utils";
+} from '@wdt/schema';
+import { UserDataContent } from '@wdt/wd-content';
+import { decodeGb2312, encodeToGb2312, genChecksum } from '@wdt/wd-utils';
 
-import type { WdKnex } from "./knex";
-import type { WDBTable } from "./table";
+import type { WdKnex } from './knex';
+import type { WDBTable } from './table';
 import {
   queryAccountByGidService,
   queryAccountMapService,
   queryCharOnlineMapService,
-} from "./data";
-import { verifyRoleInlineService } from "./online";
+} from './data';
+import { verifyRoleInlineService } from './online';
 
 type RoleListItem = Pick<
   RoleInfoDetailSchema,
-  | "account"
-  | "roleName"
-  | "clazz"
-  | "gender"
-  | "status"
-  | "level"
-  | "ability"
-  | "gid"
+  | 'account'
+  | 'roleName'
+  | 'clazz'
+  | 'gender'
+  | 'status'
+  | 'level'
+  | 'ability'
+  | 'gid'
 >;
 
 const formatRoleInfo = (
@@ -84,20 +84,18 @@ export const queryAllRoleService = async (wdKnex: WdKnex) => {
 
   const inLineMap = await queryCharOnlineMapService(wdKnex);
 
-  const ddb = wdKnex.useKnex("ddb");
+  const ddb = wdKnex.useKnex('ddb');
 
   const [payloads] = await ddb.raw<[WDBTable.GidInfoTable[]]>(
     `SELECT g.gid, g.name, u.content FROM gid_info g INNER JOIN user_data u ON g.gid = u.name WHERE g.type = 'user'`,
   );
 
   const roleList =
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     payloads.map<RoleInfoSimpleSchema>((item) => {
       return formatRoleInfo({
         ...item,
-        account: accountMap[item.gid] || "--",
+        account: accountMap[item.gid] || '--',
 
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
         isOnline: inLineMap[item.gid] || 0,
       });
     }) || [];
@@ -125,7 +123,7 @@ export const queryRoleInfoService = async (
     isOnline = true;
   }
 
-  const ddb = wdKnex.useKnex("ddb");
+  const ddb = wdKnex.useKnex('ddb');
 
   const account = await queryAccountByGidService(wdKnex, param);
 
@@ -134,7 +132,7 @@ export const queryRoleInfoService = async (
   );
 
   if (payloads.length < 1) {
-    throw new Error("查询角色信息失败");
+    throw new Error('查询角色信息失败');
   }
 
   const { gid, content, name } = payloads[0];
@@ -182,24 +180,24 @@ const modifyUserDataContent = async (
   param: { gid: string },
   fn: string | ((ins: UserDataContent) => void),
 ) => {
-  const ddb = wdKnex.useKnex("ddb");
+  const ddb = wdKnex.useKnex('ddb');
 
-  const data = await ddb<WDBTable.UserDataTable>("user_data")
-    .select("content")
-    .where("name", param.gid)
+  const data = await ddb<WDBTable.UserDataTable>('user_data')
+    .select('content')
+    .where('name', param.gid)
     .first();
 
   if (!data) {
-    throw new Error("角色信息查询失败");
+    throw new Error('角色信息查询失败');
   }
 
-  if (typeof fn === "string") {
-    await ddb<WDBTable.UserDataTable>("user_data")
+  if (typeof fn === 'string') {
+    await ddb<WDBTable.UserDataTable>('user_data')
       .update({
         content: encodeToGb2312(fn),
         checksum: genChecksum(`user_container${param.gid}${fn}`),
       })
-      .where("name", param.gid);
+      .where('name', param.gid);
 
     return {
       success: true,
@@ -214,12 +212,12 @@ const modifyUserDataContent = async (
 
   const resultContent = ins.currentContent;
 
-  await ddb<WDBTable.UserDataTable>("user_data")
+  await ddb<WDBTable.UserDataTable>('user_data')
     .update({
       content: encodeToGb2312(resultContent),
       checksum: genChecksum(`user${param.gid}${resultContent}`),
     })
-    .where("name", param.gid);
+    .where('name', param.gid);
 
   return {
     success: true,
@@ -238,7 +236,7 @@ export const editRoleInfoService = async (
 ) => {
   await verifyRoleInlineService(wdKnex, param);
 
-  const ddb = wdKnex.useKnex("ddb");
+  const ddb = wdKnex.useKnex('ddb');
 
   const [datas] = await ddb.raw<[WDBTable.GidInfoTable[]]>(
     `SELECT * FROM user_data WHERE name = ?`,
@@ -246,7 +244,7 @@ export const editRoleInfoService = async (
   );
 
   if (datas.length < 1) {
-    throw new Error("角色信息查询失败");
+    throw new Error('角色信息查询失败');
   }
 
   const content = decodeGb2312(datas[0].content);
@@ -283,7 +281,7 @@ export const editRoleDaoInfoService = async (
     payload: UnifiedModifyDaoInfo;
   },
 ) => {
-  const ddb = wdKnex.useKnex("ddb");
+  const ddb = wdKnex.useKnex('ddb');
 
   await verifyRoleInlineService(wdKnex, param);
 
@@ -293,7 +291,7 @@ export const editRoleDaoInfoService = async (
   );
 
   if (datas.length < 1) {
-    throw new Error("角色信息查询失败");
+    throw new Error('角色信息查询失败');
   }
 
   const content = decodeGb2312(datas[0].content);
@@ -308,7 +306,7 @@ export const editRoleDaoInfoService = async (
 
   if (!tar) {
     return {
-      message: "未匹配到规则",
+      message: '未匹配到规则',
     };
   }
 
@@ -316,7 +314,7 @@ export const editRoleDaoInfoService = async (
 
   if (targetDao <= roleInfo.ability && !param.payload.force) {
     return {
-      message: "道行超出，不予更改",
+      message: '道行超出，不予更改',
     };
   }
 
@@ -350,7 +348,7 @@ export const coverRoleInfoService = async (
   },
 ) => {
   await verifyRoleInlineService(wdKnex, param);
-  const ddb = wdKnex.useKnex("ddb");
+  const ddb = wdKnex.useKnex('ddb');
 
   const checksum = genChecksum(`user${param.gid}${param.content}`);
 
@@ -371,7 +369,7 @@ export const coverRoleInfoService = async (
  * @returns
  */
 export const getGidsService = async (wdKnex: WdKnex) => {
-  const ddb = wdKnex.useKnex("ddb");
+  const ddb = wdKnex.useKnex('ddb');
 
   const [data] = await ddb.raw<[WDBTable.GidInfoTable[]]>(
     `SELECT gid, name FROM gid_info`,
@@ -397,7 +395,7 @@ export const missionJumpService = async (
 ) => {
   const { gid, titleId, state } = param;
 
-  const ddb = wdKnex.useKnex("ddb");
+  const ddb = wdKnex.useKnex('ddb');
 
   await verifyRoleInlineService(wdKnex, { gid });
 
@@ -407,7 +405,7 @@ export const missionJumpService = async (
   );
 
   if (userDataRows.length < 1) {
-    throw new Error("角色信息查询失败");
+    throw new Error('角色信息查询失败');
   }
   const content = decodeGb2312(userDataRows[0].content);
 
