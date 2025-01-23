@@ -480,7 +480,7 @@ export const AccountTable = ({
         topContent={topContent()}
         classNames={{
           base: 'h-[calc(100vh-100px)]',
-          table: 'min-h-[calc(100vh-150px)]',
+          // table: 'min-h-[calc(100vh-150px)]',
         }}
         topContentPlacement="outside"
         bottomContent={bottomContent()}

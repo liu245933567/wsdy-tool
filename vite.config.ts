@@ -4,6 +4,7 @@ import { TanStackRouterVite } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import MagicString from 'magic-string';
 import { defineConfig, Plugin } from 'vite';
+import viteCompression from 'vite-plugin-compression';
 import electron from 'vite-plugin-electron/simple';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
 
@@ -83,7 +84,10 @@ export default defineConfig(({ command }) => {
       }),
       react(),
       process.env.ONLY_WEB
-        ? undefined
+        ? viteCompression({
+            algorithm: 'brotliCompress',
+            threshold: 40960,
+          })
         : electron({
             main: {
               entry: 'electron/main/index.ts',

@@ -1,0 +1,27 @@
+# 排除 Node.js 依赖
+node_modules/
+node_modules
+out/
+
+.next/
+.next
+
+# 排除 Turborepo 构建缓存
+.turbo/
+.turbo
+
+# 排除构建输出目录
+dist-electron/
+build/
+data/
+
+# 排除版本控制相关的文件
+.git/
+
+# 排除环境变量文件
+.env
+
+# 排除临时编辑器文件
+*.swp
+*.bak
+*.tmp

@@ -1,21 +1,21 @@
-// import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "url";
-import type { CreateFastifyContextOptions } from "@trpc/server/adapters/fastify";
-import cookie from "@fastify/cookie";
-// import fastifyStatic from "@fastify/static";
-import { fastifyTRPCPlugin } from "@trpc/server/adapters/fastify";
-import { createDb } from "@wdt/db/client";
-import fastify from "fastify";
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'url';
+import type { CreateFastifyContextOptions } from '@trpc/server/adapters/fastify';
+import cookie from '@fastify/cookie';
+import fastifyStatic from '@fastify/static';
+import { fastifyTRPCPlugin } from '@trpc/server/adapters/fastify';
+import { createDb } from '@wdt/db/client';
+import fastify from 'fastify';
 
-import { appRouter } from "./";
+import { appRouter } from './';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const { db, runMigrate } = createDb(
-  path.resolve(__dirname, "../data/wdt.sqlite"),
-  path.resolve(__dirname, "../migrations"),
+  path.resolve(__dirname, '../data/wdt.sqlite'),
+  path.resolve(__dirname, '../migrations'),
 );
 
 const createTRPCContext = ({ req, res }: CreateFastifyContextOptions) => {
@@ -30,29 +30,29 @@ const createTRPCContext = ({ req, res }: CreateFastifyContextOptions) => {
   };
 };
 
-// const getStaticPath = (dev: boolean) => {
-//   const staticPath = path.resolve(__dirname, "../dist");
+const getStaticPath = (dev: boolean) => {
+  const staticPath = path.resolve(__dirname, '../dist');
 
-//   // 判断该文件夹是否存在, 如果不存在就新建一个，并且初始化一个 index.html
-//   if (!fs.existsSync(staticPath) && !dev) {
-//     fs.mkdirSync(staticPath, { recursive: true });
-//     fs.writeFileSync(
-//       path.join(staticPath, "index.html"),
-//       `<!DOCTYPE html>
-//         <html>
-//           <head>
-//             <meta charset="UTF-8" />
-//             <title>Hello World!</title>
-//           </head>
-//           <body>
-//             <h1>山有扶苏</h1>
-//           </body>
-//         </html>`
-//     );
-//   }
+  // 判断该文件夹是否存在, 如果不存在就新建一个，并且初始化一个 index.html
+  if (!fs.existsSync(staticPath) && !dev) {
+    fs.mkdirSync(staticPath, { recursive: true });
+    fs.writeFileSync(
+      path.join(staticPath, 'index.html'),
+      `<!DOCTYPE html>
+        <html>
+          <head>
+            <meta charset="UTF-8" />
+            <title>Hello World!</title>
+          </head>
+          <body>
+            <h1>山有扶苏</h1>
+          </body>
+        </html>`,
+    );
+  }
 
-//   return staticPath;
-// };
+  return staticPath;
+};
 
 export interface ServerOptions {
   dev?: boolean;
@@ -63,13 +63,13 @@ export interface ServerOptions {
 export function createServer(opts: ServerOptions) {
   const dev = opts.dev ?? true;
   const port = opts.port ?? 3000;
-  const prefix = opts.prefix ?? "/trpc";
+  const prefix = opts.prefix ?? '/trpc';
   const server = fastify({
     logger: !dev
       ? {}
       : {
           transport: {
-            target: "pino-pretty",
+            target: 'pino-pretty',
             options: {
               singleLine: true,
             },
@@ -84,17 +84,22 @@ export function createServer(opts: ServerOptions) {
 
   void server.register(cookie);
 
-  // if (!dev) {
-  //   void server.register(fastifyStatic, {
-  //     root: getStaticPath(dev),
-  //     serve: true,
-  //     prefix: "/",
-  //   });
+  if (!dev) {
+    void server.register(fastifyStatic, {
+      root: getStaticPath(dev),
+      serve: true,
+      preCompressed: true,
+      etag: true, // 启用 ETag
+      maxAge: '7d', // 缓存时间
+      cacheControl: true, // 启用缓存控制
+      immutable: true, // 标记资源为不可变
+      prefix: '/',
+    });
 
-  //   server.setNotFoundHandler((_, reply) => {
-  //     return reply.sendFile("index.html");
-  //   });
-  // }
+    server.setNotFoundHandler((_, reply) => {
+      return reply.sendFile('index.html');
+    });
+  }
 
   const stop = async () => {
     await server.close();
@@ -116,9 +121,9 @@ export function createServer(opts: ServerOptions) {
 
 const server = createServer({
   // eslint-disable-next-line turbo/no-undeclared-env-vars
-  dev: process.env.NODE_ENV === "development",
+  dev: process.env.NODE_ENV === 'development',
   port: 3001,
-  prefix: "/trpc",
+  prefix: '/trpc',
 });
 
 void server.start();
