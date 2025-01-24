@@ -132,3 +132,246 @@ export const CONSTANT = {
     5: '石矶娘娘',
   },
 };
+
+export const CONFIG = {
+  // host : "10.2.51.96",
+  // port : 2701,
+  // dist : "n修行内测",
+  host: '192.168.2.10',
+  port: 9999,
+  dist: '龙啸九天',
+  // gs   : "sy_int_gs2",        // 不配置,则执行服务端策略
+
+  isGMAccount: 0, // 测试账号是否具有GM权限
+
+  logPath: './log',
+  enableTrace: 0,
+  enableAutoTask: 1,
+  delayAutoTask: 1500,
+  debugOn: 1,
+  loginType: 0, // 0表示客户端登录，1表示web登录
+  debugWsConnect: 0, // 测试 ws 连接速度
+
+  tempMap: 4000, // 中转地图
+
+  gsLines: ['patch_gs1', 'patch_gs2'],
+
+  // account格式： g0001 - g0100
+  users_prefix: 'test', // 前缀
+  users_index_num: 4, // 数字需要多少位
+  users_start: 1, // 帐号的开始
+  users_end: 100, // 帐号的结束
+  users_pass: '1234', // 帐号的密码
+
+  combatInterval: 2000, // 战斗回合间隔
+  randomWalk: 5000, // 移动随机值
+
+  // 摆摊相关
+  inventoryPosBegin: 41, // 背包起始位置
+  stallPriceBase: {
+    血心石: 3600000,
+    火眼金睛: 3240000,
+    凝香幻彩: 33333,
+    天书: 4770000,
+    超级归元露: 3240000,
+    超级黑水晶: 4920000,
+    神龙盔: 70000,
+  },
+
+  stallSearch: [
+    { key: '宠物_普通', extra: 'name:%s;', type: 2 },
+    { key: '高级首饰_玉佩_80', extra: '', type: 2 },
+    { key: '装备_男帽_50', extra: 'prop:str:%d-%d;', type: 2 },
+    { key: '超级黑水晶_武器_50', extra: 'double_hit_rate:%d-%d', type: 2 },
+    { key: '天技秘笈_天技秘笈残片', extra: '', type: 2 },
+    { key: '宠物道具_超级归元露', extra: '', type: 1 },
+    { key: '天书_天书', extra: '', type: 1 },
+    { key: '装备道具_超级黑水晶', extra: '', type: 1 },
+    { key: '妖石_凝香幻彩_5', extra: '', type: 1 },
+    { key: '其他道具_火眼金睛', extra: '', type: 1 },
+    { key: '未鉴定装备_男帽_50', extra: '', type: 1 },
+    { key: '低级首饰_玉佩_50', extra: '', type: 1 },
+  ],
+
+  goldStallSearch: [
+    { key: '宠物_变异', extra: 'name:%s;', type: 2 },
+    { key: '高级首饰_玉佩_80', extra: '', type: 2 },
+    { key: '装备_男帽_50', extra: 'prop:str:%d-%d;', type: 2 },
+  ],
+
+  stallSearchPet: [
+    '海龟',
+    '僵尸',
+    '松鼠',
+    '兔子',
+    '青蛙',
+    '猴子',
+    '野狗',
+    '蛇',
+    '狐狸',
+    '鹰',
+  ],
+
+  goldStallSearchPet: [
+    '伶俐鼠',
+    '笨笨牛',
+    '威威虎',
+    '跳跳兔',
+    '酷酷龙',
+    '花花蛇',
+    '溜溜马',
+    '咩咩羊',
+    '帅帅猴',
+    '蛋蛋鸡',
+    '乖乖狗',
+    '招财猪',
+  ],
+
+  stallReqList: [
+    '宠物道具_超级归元露',
+    '天书_天书',
+    '装备道具_超级黑水晶',
+    '妖石_凝香幻彩_5',
+    '其他道具_火眼金睛',
+    '未鉴定装备_男帽_50',
+    '低级首饰_玉佩_50',
+  ],
+
+  goldStallReqList: ['宠物_变异', '高级首饰_玉佩_80', '装备_男帽_50'],
+
+  walkAndFlyRoutes: {
+    circleNum: 2, // -1 无限循环 0 不循环 >0 循环次数
+    routes: [
+      // delayTime 对应操作执行时间
+      { cmd: 'cmd_teleport', delayTime: 2, map_id: 5000, x: 95, y: 64 },
+      { cmd: 'cmd_teleport', delayTime: 5, map_id: 1000, x: 86, y: 85 },
+      {
+        cmd: 'cmd_multi_move_to',
+        delayTime: 10,
+        map_id: 1000,
+        destPos: [22, 108],
+      },
+    ],
+  },
+
+  /** 行走到初始点路线 */
+  birthRoutes: {
+    mapId: 1000,
+    destPos: [23, 107],
+  },
+
+  /** 行走到李总兵路线 */
+  lizongbingRoutes: {
+    mapId: 5000,
+    destPos: [165, 60],
+  },
+
+  walkPath: {
+    '1000': [
+      [{ x: 67 }, { y: 72 }],
+      [{ x: 94 }, { y: 90 }, { x: 67 }, { y: 72 }],
+    ],
+  } as Record<number, ({ x: number } | { y: number })[][]>,
+
+  // 地图随机行走
+  randomWalkRoutes: {
+    5000: {
+      interval: 2, // 行走时间间隔最大值（秒）
+      initNode: {
+        // 初始过图点
+        node: 1,
+        pos: { x: 95, y: 64 },
+      },
+      nodes: {
+        1: {
+          // 初始位置
+          2: [109, 75], // 目的地 2 坐标
+          3: [83, 46],
+          4: [61, 77],
+          5: [100, 55],
+        },
+        2: {
+          // 活动大使
+          1: [95, 64],
+          8: [135, 81],
+          9: [89, 94],
+          10: [155, 93],
+          11: [138, 111],
+        },
+        3: {
+          // 董老头
+          1: [94, 63],
+          6: [67, 35],
+          7: [76, 26],
+        },
+        4: {
+          // 厉北七
+          1: [95, 64],
+          2: [109, 75],
+        },
+        5: {
+          // 集市管理员
+          2: [109, 75],
+        },
+        6: {
+          // 乞丐
+          3: [83, 46],
+          4: [61, 77],
+        },
+        7: {
+          // 杂货店老板
+          3: [83, 46],
+        },
+        8: {
+          // 帮派使者
+          2: [109, 75],
+          15: [165, 60],
+        },
+        9: {
+          // 钱大富
+          2: [109, 75],
+        },
+        10: {
+          // 攻城战管理员
+          2: [109, 75],
+          5: [100, 55],
+          8: [135, 81],
+          11: [138, 111],
+          12: [191, 105],
+          13: [199, 119],
+          14: [146, 74],
+        },
+        11: {
+          // 神算子
+          2: [109, 75],
+          10: [155, 93],
+        },
+        12: {
+          // 守护天神
+          10: [155, 93],
+        },
+        13: {
+          // 守城士兵
+          10: [155, 93],
+        },
+        14: {
+          // 段铁心
+          10: [155, 93],
+        },
+        15: {
+          // 李总兵
+          10: [155, 93],
+        },
+      },
+    },
+  } as Record<number, RandomWalkRoute>,
+};
+
+interface RandomWalkRoute {
+  interval: number;
+  initNode: {
+    node: number;
+    pos: { x: number; y: number };
+  };
+  nodes: Record<number, Record<number, [number, number]>>;
+}

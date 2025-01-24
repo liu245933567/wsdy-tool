@@ -100,6 +100,7 @@ export interface TmxInfoParsed {
 }
 
 export interface DummyLogger {
+  trace: (...args: unknown[]) => void;
   info: (...args: unknown[]) => void;
   error: (...args: unknown[]) => void;
   warn: (...args: unknown[]) => void;
@@ -119,4 +120,6 @@ export interface DummyClientConfig {
   aaaPort: number;
   account: string;
   gid?: number;
+  /** 线路列表 */
+  gsLines: string[];
 }

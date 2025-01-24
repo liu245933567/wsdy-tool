@@ -1,58 +1,108 @@
 import type { DataStream } from './data-stream';
-import type { SendParser } from './type-send';
 import { HEAD } from './head';
 
-export const sendParser: SendParser = {
-  //   p[no.CMD_CHAT_EX] = function(ds, data){
-  //     ds.putShort(data.channel);
-  //     ds.putShort(data.comp);
-  //     ds.putShort(data.org_len);
-  //     ds.putString2(data.msg);
-  //     ds.putShort(0);
-  //     ds.putLong(data.duration);
-  //     ds.putString2(data.url);
-  //     ds.putString('');
-  // }
+export const sendParser = {
+  [HEAD.CMD_CHAT_EX](
+    ds: DataStream,
+    data: {
+      channel: number;
+      comp: number;
+      org_len: number;
+      msg: string;
+      duration: number;
+      url: string;
+    },
+  ) {
+    ds.putShort(data.channel);
+    ds.putShort(data.comp);
+    ds.putShort(data.org_len);
+    ds.putString2(data.msg);
+    ds.putShort(0);
+    ds.putLong(data.duration);
+    ds.putString2(data.url);
+    ds.putString('');
+  },
 
-  // p[no.CMD_ECHO] = function(ds, data) {
-  //     ds.putLong(data.current_time);
-  //     ds.putLong(data.peer_time);
-  // }
+  [HEAD.CMD_ECHO](
+    ds: DataStream,
+    data: {
+      current_time: number;
+      peer_time: number;
+    },
+  ) {
+    ds.putLong(data.current_time);
+    ds.putLong(data.peer_time);
+  },
 
-  // p[no.MSG_REPLY_ECHO] = function(ds, data) {
-  //     ds.putLong(data.reply_time);
-  // }
+  [HEAD.MSG_REPLY_ECHO](
+    ds: DataStream,
+    data: {
+      reply_time: number;
+    },
+  ) {
+    ds.putLong(data.reply_time);
+  },
 
-  // p[no.CMD_L_GET_ANTIBOT_QUESTION] = function(ds, data) {
-  //     ds.putString(data.account)
-  // }
+  [HEAD.CMD_L_GET_ANTIBOT_QUESTION](
+    ds: DataStream,
+    data: {
+      account: string;
+    },
+  ) {
+    ds.putString(data.account);
+  },
 
-  // p[no.CMD_L_CHECK_USER_DATA] = function(ds, data) {
-  //     ds.putString4(data.data);
-  // }
+  [HEAD.CMD_L_CHECK_USER_DATA](
+    ds: DataStream,
+    data: {
+      data: string;
+    },
+  ) {
+    ds.putString4(data.data);
+  },
 
-  // p[no.CMD_L_ACCOUNT] = function(ds, data) {
-  // 	ds.putString(data.type == null ? "normal" : data.type)
-  //     ds.putString(data.account)
-  //     ds.putString(data.pwd)
-  //     ds.putString(data.mac)
-  //     ds.putString(data.data)
-  //     ds.putString(data.lock)
-  //     ds.putString(data.dist)
-  //     ds.putChar(data.auth3rd)
-  //     ds.putString("channel")
-  //     ds.putString("os_ver")
-  //     ds.putString("term_info")
-  //     ds.putString("imei")
-  //     ds.putString(data.ver)
-  //     ds.putChar(0)
-  // }
+  [HEAD.CMD_L_ACCOUNT](
+    ds,
+    data: {
+      type?: string | null;
+      account: string;
+      pwd: string;
+      mac: string;
+      data: string;
+      lock: string;
+      dist: string;
+      auth3rd: number;
+      ver: string;
+    },
+  ) {
+    ds.putString(!data.type ? 'normal' : data.type);
+    ds.putString(data.account);
+    ds.putString(data.pwd);
+    ds.putString(data.mac);
+    ds.putString(data.data);
+    ds.putString(data.lock);
+    ds.putString(data.dist);
+    ds.putChar(data.auth3rd);
+    ds.putString('channel');
+    ds.putString('os_ver');
+    ds.putString('term_info');
+    ds.putString('imei');
+    ds.putString(data.ver);
+    ds.putChar(0);
+  },
 
-  // p[no.CMD_L_GET_SERVER_LIST] = function(ds, data) {
-  //     ds.putString(data.account);
-  //     ds.putLong(data.auth_key);
-  //     ds.putString(data.dist);
-  // }
+  [HEAD.CMD_L_GET_SERVER_LIST](
+    ds: DataStream,
+    data: {
+      account: string;
+      auth_key: number;
+      dist: string;
+    },
+  ) {
+    ds.putString(data.account);
+    ds.putLong(data.auth_key);
+    ds.putString(data.dist);
+  },
 
   // p[no.CMD_L_CLIENT_CONNECT_AGENT] = function(ds, data) {
   //     ds.putString(data.account);
@@ -88,54 +138,93 @@ export const sendParser: SendParser = {
   // p[no.CMD_LOGOUT] = function(ds, data) {
   // }
 
-  // p[no.CMD_SWITCH_SERVER] = function (ds, data) {
-  //     ds.putString(data.serverName);
-  // }
+  [HEAD.CMD_SWITCH_SERVER](
+    ds: DataStream,
+    data: {
+      serverName: string;
+    },
+  ) {
+    ds.putString(data.serverName);
+  },
 
-  [HEAD.CMD_TELEPORT](ds, data) {
+  [HEAD.CMD_TELEPORT](
+    ds: DataStream,
+    data: {
+      map_id: number;
+      x: number;
+      y: number;
+    },
+  ) {
     ds.putLong(data.map_id);
     ds.putLong(data.x);
     ds.putLong(data.y);
     ds.putChar(0);
   },
 
-  // p[no.CMD_MULTI_MOVE_TO] = function(ds, data) {
-  //     ds.putLong(data.id);
-  //     ds.putLong(data.map_id);
-  //     ds.putLong(data.map_index);
-  //     var num = data.count;
-  //     ds.putShort(num);
-  //     for (var i = 0; i < num; ++i) {
-  //         ds.putShort(data['x' + i]);
-  //         ds.putShort(data['y' + i]);
-  //     }
+  [HEAD.CMD_MULTI_MOVE_TO](
+    ds,
+    data: {
+      id: number;
+      map_id: number;
+      map_index: number;
+      count: number;
+      [k: string]: number;
+    },
+  ) {
+    ds.putLong(data.id);
+    ds.putLong(data.map_id);
+    ds.putLong(data.map_index);
+    const num = data.count;
+    ds.putShort(num);
+    for (let i = 0; i < num; ++i) {
+      ds.putShort(data['x' + i]);
+      ds.putShort(data['y' + i]);
+    }
 
-  //     if (data.dir == 8) {
-  //         data.dir = 7;
-  //     }
+    if (data.dir == 8) {
+      data.dir = 7;
+    }
 
-  //     ds.putShort(data.dir);
-  //     ds.putLong(data.send_time);
-  // }
+    ds.putShort(data.dir);
+    ds.putLong(data.send_time);
+  },
 
-  // p[no.CMD_GENERAL_NOTIFY] = function(ds, data) {
-  //     ds.putShort(data.type);
-  //     ds.putString(data.para1);
-  //     ds.putString(data.para2);
-  // }
+  [HEAD.CMD_GENERAL_NOTIFY](
+    ds: DataStream,
+    data: {
+      type: number;
+      para1: string;
+      para2: string;
+    },
+  ) {
+    ds.putShort(data.type);
+    ds.putString(data.para1);
+    ds.putString(data.para2);
+  },
 
   // p[no.CMD_RANDOM_NAME] = function(ds, data) {
   //     ds.putChar(data.gender);
   // }
 
-  // p[no.CMD_C_END_ANIMATE] = function(ds, data) {
-  //     ds.putLong(data.ans);
-  // }
+  [HEAD.CMD_C_END_ANIMATE](
+    ds: DataStream,
+    data: {
+      ans: number;
+    },
+  ) {
+    ds.putLong(data.ans);
+  },
 
-  // p[no.CMD_SET_SETTING] = function(ds, data) {
-  //     ds.putString(data.key);
-  //     ds.putShort(data.value);
-  // }
+  [HEAD.CMD_SET_SETTING](
+    ds: DataStream,
+    data: {
+      key: string;
+      value: number;
+    },
+  ) {
+    ds.putString(data.key);
+    ds.putShort(data.value);
+  },
 
   // p[no.CMD_L_REQUEST_LINE_INFO] = function(ds, data) {
   //     ds.putString(data.account);
@@ -173,8 +262,9 @@ export const sendParser: SendParser = {
   //     ds.putLong(data.price)
   // }
 
-  // p[no.CMD_GOLD_STALL_OPEN_MY] = function(ds, data) {
-  // }
+  [HEAD.CMD_GOLD_STALL_OPEN_MY](_ds, _data) {
+    void 0;
+  },
 
   // p[no.CMD_GOLD_STALL_OPEN] = function(ds, data) {
   //     ds.putString(data.path)
@@ -228,20 +318,35 @@ export const sendParser: SendParser = {
   //     ds.putString(data.para);
   // }
 
-  // p[no.CMD_QUIT_TEAM] = function(ds, data) {
-  // }
+  [HEAD.CMD_QUIT_TEAM](_ds, _data) {
+    void 0;
+  },
 
-  // p[no.CMD_REQUEST_JOIN] = function(ds, data) {
-  //     ds.putString(data.peer_name);
-  //     ds.putLong(data.id);
-  //     ds.putString(data.ask_type);
-  // }
+  [HEAD.CMD_REQUEST_JOIN](
+    ds: DataStream,
+    data: {
+      peer_name: string;
+      id: number;
+      ask_type: string;
+    },
+  ) {
+    ds.putString(data.peer_name);
+    ds.putLong(data.id);
+    ds.putString(data.ask_type);
+  },
 
-  // p[no.CMD_START_MATCH_TEAM_LEADER] = function(ds, data) {
-  //     ds.putChar(data.type);
-  //     ds.putShort(data.minLevel);
-  //     ds.putShort(data.maxLevel);
-  // }
+  [HEAD.CMD_START_MATCH_TEAM_LEADER](
+    ds: DataStream,
+    data: {
+      type: number;
+      minLevel: number;
+      maxLevel: number;
+    },
+  ) {
+    ds.putChar(data.type);
+    ds.putShort(data.minLevel);
+    ds.putShort(data.maxLevel);
+  },
 
   // p[no.CMD_L_START_RECHARGE] = function(ds, data) {
   //     ds.putString(data.account)          // 账号
@@ -257,10 +362,16 @@ export const sendParser: SendParser = {
   //     ds.putChar(data.type)               // 会员类型
   // }
 
-  // p[no.CMD_OPEN_MENU] = function(ds, data) {
-  //     ds.putLong(data.id)
-  //     ds.putChar(data.type)
-  // }
+  [HEAD.CMD_OPEN_MENU](
+    ds: DataStream,
+    data: {
+      id: number;
+      type: number;
+    },
+  ) {
+    ds.putLong(data.id);
+    ds.putChar(data.type);
+  },
 
   // p[no.CMD_CLOSE_MENU] = function(ds, data) {
   //     ds.putLong(data.id)
@@ -272,21 +383,40 @@ export const sendParser: SendParser = {
   //     ds.putString(data.para)
   // }
 
-  // p[no.CMD_EQUIP] = function(ds, data) {
-  //     ds.putChar(data.pos)
-  //     ds.putChar(data.equip_part)
-  // }
+  [HEAD.CMD_EQUIP](
+    ds: DataStream,
+    data: {
+      pos: number;
+      equip_part: number;
+    },
+  ) {
+    ds.putChar(data.pos);
+    ds.putChar(data.equip_part);
+  },
 
-  // p[no.CMD_APPLY] = function(ds, data) {
-  //     ds.putChar(data.pos)
-  //     ds.putShort(data.amount)
-  // }
+  [HEAD.CMD_APPLY](
+    ds: DataStream,
+    data: {
+      pos: number;
+      amount: number;
+    },
+  ) {
+    ds.putChar(data.pos);
+    ds.putShort(data.amount);
+  },
 
-  // p[no.CMD_LEARN_SKILL] = function(ds, data) {
-  //     ds.putLong(data.id)
-  //     ds.putShort(data.skill_no)
-  //     ds.putShort(data.up_level)
-  // }
+  [HEAD.CMD_LEARN_SKILL](
+    ds: DataStream,
+    data: {
+      id: number;
+      skill_no: number;
+      up_level: number;
+    },
+  ) {
+    ds.putLong(data.id);
+    ds.putShort(data.skill_no);
+    ds.putShort(data.up_level);
+  },
 
   // p[no.CMD_GOODS_BUY] = function(ds, data) {
   //     ds.putLong(data.shipper)
@@ -305,10 +435,16 @@ export const sendParser: SendParser = {
   //     ds.putLong(data.money)
   // }
 
-  // p[no.CMD_GATHER_UP] = function(ds, data) {
-  //     ds.putLong(data.id)
-  //     ds.putChar(data.para)
-  // }
+  [HEAD.CMD_GATHER_UP](
+    ds: DataStream,
+    data: {
+      id: number;
+      para: number;
+    },
+  ) {
+    ds.putLong(data.id);
+    ds.putChar(data.para);
+  },
 
   // p[no.CMD_SELECT_CURRENT_PET] = function(ds, data) {
   //     ds.putLong(data.id)
@@ -331,15 +467,24 @@ export const sendParser: SendParser = {
   //     ds.putString(data.ver)
   // }
 
-  // p[no.CMD_OTHER_MOVE_TO] = function(ds, data) {
-  //     ds.putLong(data.id)
-  //     ds.putLong(data.map_id)
+  [HEAD.CMD_OTHER_MOVE_TO](
+    ds,
+    data: {
+      id: number;
+      map_id: number;
+      map_index: number;
+      count: number;
+      [key: string]: number;
+    },
+  ) {
+    ds.putLong(data.id);
+    ds.putLong(data.map_id);
 
-  //     var num = data.count;
-  //     ds.putShort(data['x' + (num - 1)]);
-  //     ds.putShort(data['y' + (num - 1)]);
-  //     ds.putShort(data.dir)
-  // }
+    const num = data.count;
+    ds.putShort(data['x' + (num - 1)]);
+    ds.putShort(data['y' + (num - 1)]);
+    ds.putShort(data.dir);
+  },
 
   // p[no.CMD_QUERY_PARTYS] = function(ds, data) {
   //     ds.putString(data.type)
@@ -373,4 +518,26 @@ export const sendParser: SendParser = {
   // p[no.CMD_ANSWER_SECURITY_CODE] = function(ds, data) {
   //     ds.putLong(data.answer)
   // }
+} satisfies SendParserType;
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SendParserType<T = any> = Record<
+  number,
+  (ds: DataStream, data: T) => void
+>;
+
+export type SendParser = typeof sendParser;
+
+// 定义一个类型来提取处理函数的第一个参数类型
+type ExtractDataType<T> = T extends (ds: DataStream, data: infer D) => void
+  ? D
+  : never;
+
+// 创建一个映射类型，将每个消息处理函数映射到其数据类型
+export type SendEvent = {
+  [K in keyof SendParser]: ExtractDataType<SendParser[K]>[];
 };
+
+export type SendData<K extends keyof SendParser> = ExtractDataType<
+  SendParser[K]
+>;

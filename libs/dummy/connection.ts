@@ -2,7 +2,7 @@ import EventEmitter from 'node:events';
 import net from 'node:net';
 import os from 'node:os';
 
-import type { MessageEvent, SendData, MessageParser } from './pack';
+import type { MessageEvent, MessageParser, SendEvent } from './pack';
 import type { DummyAppContext } from './types';
 import { DataStream, HEAD, messageParser, sendParser } from './pack';
 
@@ -207,7 +207,7 @@ export class Connection extends EventEmitter<MessageEvent> {
   }
 
   // 发送命令
-  send<K extends keyof SendData>(type: K, payload: SendData[K]) {
+  send<K extends keyof SendEvent>(type: K, payload: SendEvent[K][0]) {
     if (!this.tcp.writable) {
       this.dummyAppContext.logger?.error('无法发送消息，连接不可写');
       return;
@@ -222,7 +222,7 @@ export class Connection extends EventEmitter<MessageEvent> {
       return;
     }
 
-    if (type != HEAD.CMD_ECHO && type != HEAD.MSG_REPLY_ECHO) {
+    if (type !== HEAD.CMD_ECHO && type !== HEAD.MSG_REPLY_ECHO) {
       this.dummyAppContext.logger?.info(`[Send ${HEAD[type]}]`);
       this.dummyAppContext.logger?.info(JSON.stringify(payload));
 
@@ -245,7 +245,8 @@ export class Connection extends EventEmitter<MessageEvent> {
     ds.putLong(this.getTimeMs());
     ds.putShort(0);
     ds.putShort(type);
-    parserFn(ds, payload);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    parserFn(ds, payload as any);
     const len = ds.getPutLen();
 
     // 前面 8 个字节属于包头，不计算在长度内

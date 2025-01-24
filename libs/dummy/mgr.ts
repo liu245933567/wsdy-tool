@@ -1,7 +1,7 @@
 import type { MapDetail, MapNpc } from './types';
 import { MAP_INFO } from './map-info';
 
-type MapNpcInfo = MapNpc & {
+export type MapNpcInfo = MapNpc & {
   mapId: string;
   mapName: string;
 };
@@ -62,7 +62,7 @@ class MapUtils {
   }
 
   /** 查找 npc 信息 */
-  getNpcByName(name: string, mapId: string) {
+  getNpcByName(name: string, mapId: number) {
     // 优先匹配mapInfo中配置的 name
     if (this.npcInfo[name] instanceof Object) return this.npcInfo[name];
 

@@ -231,7 +231,13 @@ export const messageParser = {
   //     data.time_zone = ds.getSignedChar()
   // }
 
-  [HEAD.MSG_UPDATE](data, ds) {
+  [HEAD.MSG_UPDATE](
+    data: {
+      id: number;
+      [k: string]: unknown;
+    },
+    ds,
+  ) {
     data.id = ds.getLong();
     buildFields(data, ds);
   },
@@ -864,3 +870,7 @@ type ExtractDataType<T> = T extends (data: infer D, ds: DataStream) => void
 export type MessageEvent = {
   [K in keyof MessageParserType]: ExtractDataType<MessageParserType[K]>[];
 };
+
+export type MessageData<K extends keyof MessageParser> = ExtractDataType<
+  MessageParser[K]
+>;

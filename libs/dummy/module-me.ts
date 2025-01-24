@@ -1,20 +1,33 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import os from 'node:os';
 
 import type { DummyClient } from './client';
-import type { MessageData, SendData } from './pack';
-import { CONSTANT } from './constant';
+import type { MapNpcInfo } from './mgr';
+import type { MessageData, SendEvent } from './pack';
+import type { DummyLogger } from './types';
+import { CONFIG, CONSTANT } from './constant';
 import { MAP_INFO } from './map-info';
 import { Obstacle } from './obstacle';
-import { HEAD } from './pack';
+import { GEN_NO, HEAD } from './pack';
+
+// 取map大小
+const getMapLength = (map: Record<string, unknown>) => {
+  let length = 0;
+  for (const _key in map) length++;
+  return length;
+};
+
+const SEND_MOVE_CMD_INTERVAL = 1000;
+const MAX_MOVE_STEP = 10;
 
 // 获取摆摊的空位置
-function getStallIdlePos(me) {
+function getStallIdlePos(me: MeModule) {
   let total, i;
 
   if (isNaN((total = me.stallInfo.stallTotalNum))) {
     // 还没有数据，请求之
-    me.con.sendCmd('CMD_GENERAL_NOTIFY', {
-      type: GenNo.NOTIFY_OPEN_MY_STALL,
+    me.sendCmd(HEAD.CMD_GENERAL_NOTIFY, {
+      type: GEN_NO.NOTIFY_OPEN_MY_STALL,
       para1: '',
       para2: '',
     });
@@ -33,13 +46,13 @@ function getStallIdlePos(me) {
 }
 
 // 获取下架的商品gid
-function getStallRemovePos(me, index) {
+function getStallRemovePos(me: MeModule, index: number) {
   let total, i;
 
   if (isNaN((total = me.stallInfo.stallTotalNum))) {
     // 还没有数据，请求之
-    me.con.sendCmd('CMD_GENERAL_NOTIFY', {
-      type: GenNo.NOTIFY_OPEN_MY_STALL,
+    me.sendCmd(HEAD.CMD_GENERAL_NOTIFY, {
+      type: GEN_NO.NOTIFY_OPEN_MY_STALL,
       para1: '',
       para2: '',
     });
@@ -57,15 +70,13 @@ function getStallRemovePos(me, index) {
 }
 
 // 设置摆摊压测类型
-function setStallType(me, type) {
-  let key, statObj;
-
+function setStallType(me: MeModule, type: string) {
   // 设置类型
   me.stallStat.type = type;
 
   // 删除其他类型的最后操作时间
-  for (key in me.stallStat) {
-    statObj = me.stallStat[key];
+  for (const key in me.stallStat) {
+    const statObj = me.stallStat[key];
     if (statObj instanceof Object) {
       // 是一个对象
       delete statObj.lastBuyOpTime;
@@ -76,10 +87,10 @@ function setStallType(me, type) {
 }
 
 // 收集摆摊统计信息
-function collectStallStat(me, type, isOk) {
-  let stat, now, costTime;
+function collectStallStat(me: MeModule, type: string, isOk: boolean) {
+  let stat, costTime;
 
-  now = os.uptime();
+  const now = os.uptime();
 
   if ('buyGoods' == type || 'reqGoods' == type) {
     if ('buyGoods' != me.stallStat.type)
@@ -140,13 +151,13 @@ function collectStallStat(me, type, isOk) {
   }
 }
 
-// 获取金元宝交易的空位置
-function getGoldStallIdlePos(me) {
+/** 获取金元宝交易的空位置 */
+function getGoldStallIdlePos(me: MeModule) {
   let total, i;
 
   if (isNaN((total = me.goldStallInfo.stallTotalNum))) {
     // 还没有数据，请求之
-    me.con.sendCmd('CMD_GOLD_STALL_OPEN_MY', {});
+    me.sendCmd(HEAD.CMD_GOLD_STALL_OPEN_MY, {});
 
     return -1;
   }
@@ -161,13 +172,13 @@ function getGoldStallIdlePos(me) {
   return 0;
 }
 
-// 获取金元宝交易下架的商品gid
-function getGoldStallRemovePos(me, index) {
+/** 获取金元宝交易下架的商品gid */
+function getGoldStallRemovePos(me: MeModule, index: number) {
   let total, i;
 
   if (isNaN((total = me.goldStallInfo.stallTotalNum))) {
     // 还没有数据，请求之
-    me.con.sendCmd('CMD_GOLD_STALL_OPEN_MY', {});
+    me.sendCmd(HEAD.CMD_GOLD_STALL_OPEN_MY, {});
 
     return -1;
   }
@@ -181,8 +192,8 @@ function getGoldStallRemovePos(me, index) {
   return 0;
 }
 
-// 设置金元宝交易压测类型
-function setGoldStallType(me, type) {
+/** 设置金元宝交易压测类型 */
+function setGoldStallType(me: MeModule, type: string) {
   let key, statObj;
 
   // 设置类型
@@ -200,11 +211,11 @@ function setGoldStallType(me, type) {
   }
 }
 
-// 收集摆摊统计信息
-function collectGoldStallStat(me, type, isOk) {
-  let stat, now, costTime;
+/** 收集摆摊统计信息 */
+function collectGoldStallStat(me: MeModule, type: string, isOk: boolean) {
+  let stat, costTime;
 
-  now = os.uptime();
+  const now = os.uptime();
 
   if ('buyGoods' == type || 'reqGoods' == type) {
     if ('buyGoods' != me.goldStallStat.type)
@@ -265,22 +276,24 @@ function collectGoldStallStat(me, type, isOk) {
   }
 }
 
-// 收集聚宝斋相关信息
-function collectTradingStat(me, type, isOk) {
-  let stat, now, costTime;
+/** 收集聚宝斋相关信息 */
+function collectTradingStat(me: MeModule, type: string, isOk: boolean) {
+  let stat, costTime;
 
-  now = Date.now();
+  const now = Date.now();
 
   if ('sellRole' == type || 'cancelRole' == type) {
     if ('sellRole' == type) stat = me.tradingStat.sellRole;
     else if ('cancelRole' == type) stat = me.tradingStat.cancelRole;
+
+    if (!stat) return;
 
     costTime = now - stat.lastReqOpTime;
 
     if (isOk) {
       ++stat.statObj.okCount;
 
-      const sec = parseInt(costTime / 1000 + 1);
+      const sec = Math.floor(costTime / 1000) + 1;
       if (stat.statObj.secondOpStat[sec]) {
         ++stat.statObj.secondOpStat[sec];
       } else {
@@ -303,37 +316,116 @@ interface MeModuleData {
   map_id: number;
   polar: number;
   id: number;
+  cur_node: number;
+  name: string;
   [key: string]: any;
+}
+
+interface MeModuleStallInfo {
+  stallTotalNum: number;
+  items: Record<number, unknown>;
+}
+
+interface MeModuleStallStat {
+  type: string;
+  [k: string]: any;
+}
+
+interface MeModuleGoldStallInfo {
+  stallTotalNum: number;
+  items: Record<number, unknown>;
+}
+
+interface MeModuleGoldStallStat {
+  type: string;
+  [k: string]: any;
+}
+
+interface MeModuleTradingStat {
+  sellRole: {
+    lastReqOpTime: number;
+    [k: string]: any;
+  };
+  cancelRole: {
+    lastReqOpTime: number;
+    [k: string]: any;
+  };
+}
+
+interface MeModuleItem {
+  name: string;
+  count: number;
+  pos: number;
+  equip_type?: number;
 }
 
 export class MeModule {
   data = {} as MeModuleData;
-  appearData = {}; // 出现在视野内的其他对象
+  /** 现在视野内的其他对象 */
+  appearData: Record<
+    string,
+    {
+      name: string;
+      x: number;
+      y: number;
+      type: number;
+    }
+  > = {};
   taskData = {}; // 任务数据
-  teamData = {}; // 队伍数据
+  teamData: Record<
+    number,
+    {
+      index: number;
+    }
+  > = {}; // 队伍数据
   teamMatchData = {}; // 队伍匹配数据
-  moveCmds = [];
+  moveCmds: [number, number][] = [];
+  /** 是否在战斗中 */
   inCombat = false;
   autoWalking = false;
-  pets = {}; // 宠物
-  items = {}; // 道具
-  stallInfo = {}; // 玩家的摆摊信息
-  stallStat = {}; // 摆摊统计信息
-  goldStallInfo = {}; // 玩家的金元宝交易信息
-  goldStallStat = {}; // 金元宝交易统计信息
-  auctionStat = {}; // 拍卖统计信息
-  tradingStat = {}; // 寄售统计信息
+  stopWalk = false;
+  isRandomWalkCfg = false;
+  /** 宠物 */
+  pets = {};
+  /** 道具 */
+  items = {} as Record<string, MeModuleItem>;
+  /** 玩家的摆摊信息 */
+  stallInfo = {} as MeModuleStallInfo;
+  /** 摆摊统计信息 */
+  stallStat = {} as MeModuleStallStat;
+  /** 玩家的金元宝交易信息 */
+  goldStallInfo = {} as MeModuleGoldStallInfo;
+  /** 金元宝交易统计信息 */
+  goldStallStat = {} as MeModuleGoldStallStat;
+  /** 拍卖统计信息 */
+  auctionStat = {};
+  /** 寄售统计信息 */
+  tradingStat = {} as MeModuleTradingStat;
+
+  autoFight = 0;
+
+  talkNpcId: number | null = null;
+
+  isInswitchServer = false;
 
   account = '';
+
+  lastX = 0;
+  lastY = 0;
 
   createTime = os.uptime();
 
   obstacle: Obstacle;
 
+  moveCmdTimer: NodeJS.Timeout | null = null;
+
+  logger?: DummyLogger;
+
   constructor(private parent: DummyClient) {
     this.obstacle = new Obstacle({
       dummyAppContext: this.parent.dummyAppContext,
     });
+    this.logger = this.parent.dummyAppContext.logger;
   }
 
   setAccount(account: string) {
@@ -341,52 +433,70 @@ export class MeModule {
   }
 
   setCon() {
-    const { on } = this.parent.connection;
+    const { connection } = this.parent;
 
-    on(HEAD.MSG_UPDATE, this.onUpdate.bind(this));
-    on(HEAD.MSG_ENTER_GAME, this.onEnterGame.bind(this));
-    on(HEAD.MSG_ENTER_ROOM, this.onEnterRoom.bind(this));
-    on(HEAD.MSG_MOVED, this.onMoved.bind(this));
-    on(HEAD.MSG_C_START_COMBAT, this.onStartCombat.bind(this));
-    on(HEAD.MSG_C_END_COMBAT, this.onEndCombat.bind(this));
-    on(HEAD.MSG_C_WAIT_COMMAND, this.onWaitCommand.bind(this));
-    on(HEAD.MSG_UPDATE_PETS, this.onUpdatePets.bind(this));
-    on(HEAD.MSG_SET_OWNER, this.onSetOwner.bind(this));
-    on(HEAD.MSG_STALL_MINE, this.onStallMine.bind(this));
-    on(HEAD.MSG_GOLD_STALL_MINE, this.onGoldStallMine.bind(this));
-    on(HEAD.MSG_INVENTORY, this.onUpdateInventory.bind(this));
-    on(HEAD.MSG_MARKET_SEARCH_RESULT, this.onStallSearchResult.bind(this));
-    on(
+    connection.on(HEAD.MSG_UPDATE, this.onUpdate.bind(this));
+    connection.on(HEAD.MSG_ENTER_GAME, this.onEnterGame.bind(this));
+    connection.on(HEAD.MSG_ENTER_ROOM, this.onEnterRoom.bind(this));
+    connection.on(HEAD.MSG_MOVED, this.onMoved.bind(this));
+    connection.on(HEAD.MSG_C_START_COMBAT, this.onStartCombat.bind(this));
+    connection.on(HEAD.MSG_C_END_COMBAT, this.onEndCombat.bind(this));
+    connection.on(HEAD.MSG_C_WAIT_COMMAND, this.onWaitCommand.bind(this));
+    connection.on(HEAD.MSG_UPDATE_PETS, this.onUpdatePets.bind(this));
+    connection.on(HEAD.MSG_SET_OWNER, this.onSetOwner.bind(this));
+    connection.on(HEAD.MSG_STALL_MINE, this.onStallMine.bind(this));
+    connection.on(HEAD.MSG_GOLD_STALL_MINE, this.onGoldStallMine.bind(this));
+    connection.on(HEAD.MSG_INVENTORY, this.onUpdateInventory.bind(this));
+    connection.on(
+      HEAD.MSG_MARKET_SEARCH_RESULT,
+      this.onStallSearchResult.bind(this),
+    );
+    connection.on(
       HEAD.MSG_GOLD_STALL_SEARCH_GOODS,
       this.onGoldStallSearchResult.bind(this),
     );
-    on(HEAD.MSG_STALL_ITEM_LIST, this.onStallItemList.bind(this));
-    on(HEAD.MSG_GOLD_STALL_GOODS_LIST, this.onGoldStallItemList.bind(this));
-    on(HEAD.MSG_CHARGE_INFO, this.onChargeInfo.bind(this));
-    on(HEAD.MSG_GENERAL_NOTIFY, this.onGeneralNotify.bind(this));
-    on(HEAD.MSG_SYS_AUCTION_GOODS_LIST, this.onSysAuctionGoodsList.bind(this));
-    on(
+    connection.on(HEAD.MSG_STALL_ITEM_LIST, this.onStallItemList.bind(this));
+    connection.on(
+      HEAD.MSG_GOLD_STALL_GOODS_LIST,
+      this.onGoldStallItemList.bind(this),
+    );
+    connection.on(HEAD.MSG_CHARGE_INFO, this.onChargeInfo.bind(this));
+    connection.on(HEAD.MSG_GENERAL_NOTIFY, this.onGeneralNotify.bind(this));
+    connection.on(
+      HEAD.MSG_SYS_AUCTION_GOODS_LIST,
+      this.onSysAuctionGoodsList.bind(this),
+    );
+    connection.on(
       HEAD.MSG_SYS_AUCTION_UPDATE_GOODS,
       this.onSysAuctionGoodsUpdate.bind(this),
     );
-    on(HEAD.MSG_CONFIRM_DLG, this.onConfirmDlg.bind(this));
-    on(HEAD.MSG_PLAY_SCENARIOD, this.onPlayScenariod.bind(this));
-    on(HEAD.MSG_APPEAR, this.onAppear.bind(this));
-    on(HEAD.MSG_DISAPPEAR, this.onDisAppear.bind(this));
-    on(HEAD.MSG_MENU_LIST, this.onMenuList.bind(this));
-    on(HEAD.MSG_TASK_PROMPT, this.onTaskPrompt.bind(this));
-    on(HEAD.MSG_PLAY_INSTRUCTION, this.onPlayInstruction.bind(this));
-    on(HEAD.MSG_GOODS_LIST, this.onGoodsList.bind(this));
-    on(HEAD.MSG_OPEN_EXCHANGE_SHOP, this.onOpenExchangeShop.bind(this));
-    on(HEAD.MSG_SUBMIT_PET, this.onSubmitPet.bind(this));
-    on(HEAD.MSG_INSIDER_INFO, this.onInsiderInfo.bind(this));
-    on(HEAD.MSG_UPDATE_TEAM_LIST, this.onUpdateTeamList.bind(this));
-    on(HEAD.MSG_MATCH_TEAM_STATE, this.onMatchTeamState.bind(this));
-    on(HEAD.MSG_MESSAGE_EX, this.onMessageEx.bind(this));
-    on(HEAD.MSG_PARTY_LIST_EX, this.onPartyListEx.bind(this));
-    on(HEAD.MSG_REQUEST_SERVER_STATUS, this.onRequestServerStatus.bind(this));
-    on(HEAD.MSG_NOTIFY_SECURITY_CODE, this.onNotifySecurityCode.bind(this));
-    on(HEAD.MSG_REPLY_SERVER_TIME, this.onservertime.bind(this));
+    connection.on(HEAD.MSG_CONFIRM_DLG, this.onConfirmDlg.bind(this));
+    connection.on(HEAD.MSG_PLAY_SCENARIOD, this.onPlayScenariod.bind(this));
+    connection.on(HEAD.MSG_APPEAR, this.onAppear.bind(this));
+    connection.on(HEAD.MSG_DISAPPEAR, this.onDisAppear.bind(this));
+    connection.on(HEAD.MSG_MENU_LIST, this.onMenuList.bind(this));
+    connection.on(HEAD.MSG_TASK_PROMPT, this.onTaskPrompt.bind(this));
+    connection.on(HEAD.MSG_PLAY_INSTRUCTION, this.onPlayInstruction.bind(this));
+    connection.on(HEAD.MSG_GOODS_LIST, this.onGoodsList.bind(this));
+    connection.on(
+      HEAD.MSG_OPEN_EXCHANGE_SHOP,
+      this.onOpenExchangeShop.bind(this),
+    );
+    connection.on(HEAD.MSG_SUBMIT_PET, this.onSubmitPet.bind(this));
+    connection.on(HEAD.MSG_INSIDER_INFO, this.onInsiderInfo.bind(this));
+    connection.on(HEAD.MSG_UPDATE_TEAM_LIST, this.onUpdateTeamList.bind(this));
+    connection.on(HEAD.MSG_MATCH_TEAM_STATE, this.onMatchTeamState.bind(this));
+    connection.on(HEAD.MSG_MESSAGE_EX, this.onMessageEx.bind(this));
+    connection.on(HEAD.MSG_PARTY_LIST_EX, this.onPartyListEx.bind(this));
+    connection.on(
+      HEAD.MSG_REQUEST_SERVER_STATUS,
+      this.onRequestServerStatus.bind(this),
+    );
+    connection.on(
+      HEAD.MSG_NOTIFY_SECURITY_CODE,
+      this.onNotifySecurityCode.bind(this),
+    );
+    connection.on(HEAD.MSG_REPLY_SERVER_TIME, this.onservertime.bind(this));
   }
 
   getTimeMs() {
@@ -414,7 +524,7 @@ export class MeModule {
   }
 
   // 发送消息
-  sendCmd<K extends keyof SendData>(type: K, payload: SendData[K]) {
+  sendCmd<K extends keyof SendEvent>(type: K, payload: SendEvent[K][0]) {
     const connection = this.parent.connection;
     if (!connection.getConnectGS()) return;
 
@@ -449,25 +559,27 @@ export class MeModule {
     };
   }
 
-  convertToMapSpace(x, y) {
+  convertToMapSpace(x: number, y: number) {
     return {
-      x: Math.floor(x / Const.PANE_WIDTH),
-      y: Math.floor((this.obstacle.getSceneHeight() - y) / Const.PANE_HEIGHT),
+      x: Math.floor(x / CONSTANT.PANE_WIDTH),
+      y: Math.floor(
+        (this.obstacle.getSceneHeight() - y) / CONSTANT.PANE_HEIGHT,
+      ),
     };
   }
 
-  // 计算两点距离
-  distance(x1, y1, x2, y2) {
+  /** 计算两点距离 */
+  distance(x1: number, y1: number, x2: number, y2: number) {
     return Math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
   }
 
-  setEndPos(mapX, mapY) {
+  setEndPos(mapX: number, mapY: number) {
     if (!this.data.id || !mapX || !mapY) {
       return;
     }
 
     if (!this.data.map_id) {
-      this.logWarning('[setEndPos]:还未收到过图数据 Me.data.map_id == null');
+      this.logger?.warn('[setEndPos]:还未收到过图数据 Me.data.map_id == null');
       return;
     }
 
@@ -475,7 +587,7 @@ export class MeModule {
       '[setEndPos]:map_id:' + this.data.map_id + ', x:' + mapX + ', y:' + mapY,
     );
     if (this.obstacle.IsObstacle(mapX, mapY)) {
-      this.logWarning(
+      this.logger?.warn(
         '[setEndPos]:' + '(' + mapX + ', ' + mapY + ') 在障碍点上',
       );
 
@@ -487,29 +599,34 @@ export class MeModule {
       }
     }
 
-    var cPos = this.convertToClientSpace(mapX, mapY);
+    let cPos = this.convertToClientSpace(mapX, mapY);
     const endX = cPos.x;
     const endY = cPos.y;
 
-    var x = this.data.x;
-    var y = this.data.y;
+    let x = this.data.x;
+    let y = this.data.y;
     if (this.moveCmds.length > 0) {
       x = this.moveCmds[this.moveCmds.length - 1][0];
       y = this.moveCmds[this.moveCmds.length - 1][1];
     }
-    var cPos = this.convertToClientSpace(x, y);
+    cPos = this.convertToClientSpace(x, y);
     const curX = cPos.x;
     const curY = cPos.y;
 
     // this.obstacle.FindPath 中是以原始大小进行计算的，所以需要进行换算
     const sceneH = this.obstacle.getSceneHeight();
-    const rawBeginX = Math.floor(curX / Const.MAP_SCALE);
-    const rawBeginY = Math.floor((sceneH - curY) / Const.MAP_SCALE);
-    const rawEndX = Math.floor(endX / Const.MAP_SCALE);
-    const rawEndY = Math.floor((sceneH - endY) / Const.MAP_SCALE);
+    const rawBeginX = Math.floor(curX / CONSTANT.MAP_SCALE);
+    const rawBeginY = Math.floor((sceneH - curY) / CONSTANT.MAP_SCALE);
+    const rawEndX = Math.floor(endX / CONSTANT.MAP_SCALE);
+    const rawEndY = Math.floor((sceneH - endY) / CONSTANT.MAP_SCALE);
 
-    const badpath = false;
-    const paths = this.obstacle.FindPath(rawBeginX, rawBeginY, rawEndX, rawEndY);
+    // const badpath = false;
+    const paths = this.obstacle.FindPath(
+      rawBeginX,
+      rawBeginY,
+      rawEndX,
+      rawEndY,
+    );
     if (!paths) {
       this.trace(
         '[setEndPos]:from:' + this.data.map_id + ', x:' + x + ', y:' + y,
@@ -523,9 +640,9 @@ export class MeModule {
     const count = paths.length;
     if (count > 1) {
       // 复制路径
-      for (i = 1; i < count; i++) {
-        var x = paths[i]['x' + i] * Const.MAP_SCALE;
-        var y = sceneH - paths[i]['y' + i] * Const.MAP_SCALE;
+      for (let i = 1; i < count; i++) {
+        x = paths[i]['x' + i] * CONSTANT.MAP_SCALE;
+        y = sceneH - paths[i]['y' + i] * CONSTANT.MAP_SCALE;
 
         const mPos = this.convertToMapSpace(x, y);
         this.moveToX(mPos.x);
@@ -539,11 +656,14 @@ export class MeModule {
 
   clearWalkData() {
     this.moveCmds = [];
-    clearTimeout(this.moveCmdTimer);
+    if (this.moveCmdTimer) {
+      clearTimeout(this.moveCmdTimer);
+      this.moveCmdTimer = null;
+    }
   }
 
   // 从 (curX, curY) 移到 (toX, curY)
-  moveToX(toX) {
+  moveToX(toX: number) {
     let x = this.data.x;
     let y = this.data.y;
 
@@ -568,7 +688,7 @@ export class MeModule {
   }
 
   // 从 (curX, curY) 移到 (toX, curY)
-  moveToX2(x, y, moveCmds, toX) {
+  moveToX2(x: number, y: number, moveCmds: [number, number][], toX: number) {
     if (moveCmds.length > 0) {
       x = moveCmds[moveCmds.length - 1][0];
       y = moveCmds[moveCmds.length - 1][1];
@@ -590,7 +710,7 @@ export class MeModule {
   }
 
   // 从 (curX, curY) 移到 (curX, toY)
-  moveToY(toY) {
+  moveToY(toY: number) {
     let x = this.data.x;
     let y = this.data.y;
 
@@ -615,7 +735,7 @@ export class MeModule {
   }
 
   // 从 (curX, curY) 移到 (curX, toY)
-  moveToY2(x, y, moveCmds, toY) {
+  moveToY2(x: number, y: number, moveCmds: [number, number][], toY: number) {
     if (moveCmds.length > 0) {
       x = moveCmds[moveCmds.length - 1][0];
       y = moveCmds[moveCmds.length - 1][1];
@@ -636,7 +756,7 @@ export class MeModule {
     }
   }
   // 驱动队员移动
-  teamMemberMove(info) {
+  teamMemberMove(info: { id: number; x: number; y: number }) {
     let member = this.teamData[this.data.id];
 
     if (!member || member.index != 0)
@@ -648,27 +768,32 @@ export class MeModule {
       // 不是本队伍的队员
       return;
 
-    const moveCmds = [];
+    const moveCmds: [number, number][] = [];
     let endX = this.lastX ? this.lastX : this.data.x;
     let endY = this.lastY ? this.lastY : this.data.y;
-    var cPos = this.convertToClientSpace(endX, endY);
+    let cPos = this.convertToClientSpace(endX, endY);
     endX = cPos.x;
     endY = cPos.y;
 
-    var x = info.x;
-    var y = info.y;
-    var cPos = this.convertToClientSpace(x, y);
+    let x = info.x;
+    let y = info.y;
+    cPos = this.convertToClientSpace(x, y);
     const curX = cPos.x;
     const curY = cPos.y;
 
     // this.obstacle.FindPath 中是以原始大小进行计算的，所以需要进行换算
     const sceneH = this.obstacle.getSceneHeight();
-    const rawBeginX = Math.floor(curX / Const.MAP_SCALE);
-    const rawBeginY = Math.floor((sceneH - curY) / Const.MAP_SCALE);
-    const rawEndX = Math.floor(endX / Const.MAP_SCALE);
-    const rawEndY = Math.floor((sceneH - endY) / Const.MAP_SCALE);
+    const rawBeginX = Math.floor(curX / CONSTANT.MAP_SCALE);
+    const rawBeginY = Math.floor((sceneH - curY) / CONSTANT.MAP_SCALE);
+    const rawEndX = Math.floor(endX / CONSTANT.MAP_SCALE);
+    const rawEndY = Math.floor((sceneH - endY) / CONSTANT.MAP_SCALE);
 
-    const paths = this.obstacle.FindPath(rawBeginX, rawBeginY, rawEndX, rawEndY);
+    const paths = this.obstacle.FindPath(
+      rawBeginX,
+      rawBeginY,
+      rawEndX,
+      rawEndY,
+    );
     if (!paths) {
       this.trace(
         '[teamMemberMove]:from:' + this.data.map_id + ', x:' + x + ', y:' + y,
@@ -687,9 +812,9 @@ export class MeModule {
     const count = paths.length;
     if (count > 1) {
       // 复制路径
-      for (i = 1; i < count; i++) {
-        var x = paths[i]['x' + i] * Const.MAP_SCALE;
-        var y = sceneH - paths[i]['y' + i] * Const.MAP_SCALE;
+      for (let i = 1; i < count; i++) {
+        x = paths[i]['x' + i] * CONSTANT.MAP_SCALE;
+        y = sceneH - paths[i]['y' + i] * CONSTANT.MAP_SCALE;
 
         const mPos = this.convertToMapSpace(x, y);
         this.moveToX2(info.x, info.y, moveCmds, mPos.x);
@@ -705,24 +830,34 @@ export class MeModule {
     let num = MAX_MOVE_STEP;
     if (num > moveCmds.length) num = moveCmds.length;
 
-    const data = {};
-    data.id = info.id;
-    data.map_id = this.data.map_id;
-    data.map_index = this.data.map_index;
-    data.count = num;
-    for (var i = 0; i < num; ++i) {
+    const data: {
+      id: number;
+      map_id: number;
+      map_index: number;
+      count: number;
+      [key: string]: number;
+    } = {
+      id: info.id,
+      map_id: this.data.map_id,
+      map_index: this.data.map_index,
+      count: num,
+    };
+    for (let i = 0; i < num; ++i) {
       const pos = moveCmds.shift();
+      if (!pos) {
+        break;
+      }
       data['x' + i] = pos[0];
       data['y' + i] = pos[1];
     }
 
     data.dir = this.data.dir;
     data.send_time = this.getTimeMs();
-    this.con.sendCmd('CMD_OTHER_MOVE_TO', data);
+    this.sendCmd(HEAD.CMD_OTHER_MOVE_TO, data);
   }
 
   // 移动到某点周围
-  moveToAround(maxRandomAround) {
+  moveToAround(maxRandomAround: number) {
     let randomX = Math.floor(Math.random() * maxRandomAround + 1);
     let randomY = Math.floor(Math.random() * maxRandomAround + 1);
     if (Math.random() >= 0.5) randomX += this.data.x;
@@ -746,68 +881,62 @@ export class MeModule {
     this.clearWalkData();
   }
 
-  // 在试道场内行走
+  /** 在试道场内行走 */
   walkInShiDaoChang() {
-    const me = this;
-
     if (38004 != this.data.map_id) return;
-
     this.autoWalking = true;
     for (let i = 0; i < 400; ++i) {
-      me.moveToAround(3);
+      this.moveToAround(3);
     }
   }
 
   // 行走到李总兵身边
   walkToLiZongbing() {
     // 先飞到临时地图
-    this.enterMap(cfg.tempMap);
+    this.enterMap(CONFIG.tempMap);
 
-    const me = this;
-    setTimeout(function () {
-      me.enterMap(cfg.lizongbingRoutes.mapId);
+    setTimeout(() => {
+      this.enterMap(CONFIG.lizongbingRoutes.mapId);
     }, 1300);
 
-    setTimeout(function () {
-      if (me.data.map_id != cfg.lizongbingRoutes.mapId) {
+    setTimeout(() => {
+      if (this.data.map_id != CONFIG.lizongbingRoutes.mapId) {
         return;
       }
-      me.setEndPos(
-        cfg.lizongbingRoutes.destPos[0],
-        cfg.lizongbingRoutes.destPos[1],
+      this.setEndPos(
+        CONFIG.lizongbingRoutes.destPos[0],
+        CONFIG.lizongbingRoutes.destPos[1],
       );
-      me.moveToAround(8);
+      this.moveToAround(8);
     }, 5000);
   }
 
-  // 自动走路
-  autoWalk(mapId) {
-    if (!cfg.walkPath[mapId]) {
+  /** 自动走路 */
+  autoWalk(mapId: number) {
+    if (!CONFIG.walkPath[mapId as 1000]) {
       console.log('[autoWalk]Not found walk path for map:', mapId);
       return;
     }
 
     this.autoWalking = true;
-    this.enterMap(cfg.tempMap);
+    this.enterMap(CONFIG.tempMap);
     this.enterMap(mapId);
 
-    const me = this;
-    setTimeout(function () {
-      const path = cfg.walkPath[mapId];
+    setTimeout(() => {
+      const path = CONFIG.walkPath[mapId as 1000];
       if (path[0].length > 0) {
-        for (let i = 0; i < path[0].length; ++i) {
-          const cmd = path[0][i];
-          if (cmd.x) {
-            me.moveToX(cmd.x);
+        for (const cmd of path[0]) {
+          if ('x' in cmd) {
+            this.moveToX(cmd.x);
           }
 
-          if (cmd.y) {
-            me.moveToY(cmd.y);
+          if ('y' in cmd) {
+            this.moveToY(cmd.y);
           }
         }
       }
 
-      me.continueWalk();
+      this.continueWalk();
     }, 500);
   }
 
@@ -833,44 +962,48 @@ export class MeModule {
   }
 
   // 自动走路某一坐标
-  beginAutoWalk(mapId, x, y) {
+  beginAutoWalk(mapId: number, x: number, y: number) {
     if (this.data.map_id != mapId) {
       this.enterMap(mapId);
     }
 
     this.clearWalkData();
 
-    const me = this;
-    setTimeout(function () {
-      if (me.data.map_id != mapId) {
+    setTimeout(() => {
+      if (this.data.map_id != mapId) {
         return;
       }
 
-      me.setEndPos(x, y);
+      this.setEndPos(x, y);
     }, 2000);
   }
 
   continueWalk() {
-    clearTimeout(this.moveCmdTimer);
+    if (this.moveCmdTimer) {
+      clearTimeout(this.moveCmdTimer);
+    }
+
     if (!this.autoWalking && !this.isRandomWalkCfg) {
       return;
     }
 
     if (this.data.map_id == 38004) {
-      walkInShiDaoChang();
+      this.walkInShiDaoChang();
       return;
     }
 
     if (this.isRandomWalkCfg) {
-      if (cfg.randomWalkRoutes[this.data.map_id]) {
-        this.randomWalkMove(cfg.randomWalkRoutes[this.data.map_id].interval);
+      if (CONFIG.randomWalkRoutes[this.data.map_id as 5000]) {
+        this.randomWalkMove(
+          CONFIG.randomWalkRoutes[this.data.map_id as 5000].interval,
+        );
         return;
       } else {
         this.isRandomWalkCfg = false;
       }
     }
 
-    const path = cfg.walkPath[this.data.map_id];
+    const path = CONFIG.walkPath[this.data.map_id];
     if (!path || path[1].length == 0) {
       this.autoWalking = false;
       console.log(
@@ -880,13 +1013,12 @@ export class MeModule {
       return;
     }
 
-    for (let i = 0; i < path[1].length; ++i) {
-      const cmd = path[1][i];
-      if (cmd.x) {
+    for (const cmd of path[1]) {
+      if ('x' in cmd) {
         this.moveToX(cmd.x);
       }
 
-      if (cmd.y) {
+      if ('y' in cmd) {
         this.moveToY(cmd.y);
       }
     }
@@ -896,70 +1028,76 @@ export class MeModule {
   }
 
   // 设置是否开启自动战斗
-  sendAutoFight(autoFight) {
+  sendAutoFight(autoFight: boolean) {
     if (autoFight) this.autoFight = 1;
     else this.autoFight = 0;
 
-    this.con.sendCmd('CMD_GENERAL_NOTIFY', {
-      type: GenNo.NOTIFY_START_AUTO_FIGHT,
+    this.sendCmd(HEAD.CMD_GENERAL_NOTIFY, {
+      type: GEN_NO.NOTIFY_START_AUTO_FIGHT,
       para1: '' + this.autoFight,
       para2: '',
     });
   }
 
-  autoCombatTest(type) {
+  autoCombatTest(type: number) {
     // 准备战斗
     if (type == 0) this.sendChatEx('auto_combat_test 0');
     else this.sendChatEx('auto_combat_test 1');
   }
 
-  sendChatEx(message) {
-    this.con.sendCmd('CMD_CHAT_EX', {
+  sendChatEx(message: string) {
+    this.sendCmd(HEAD.CMD_CHAT_EX, {
       channel: 2,
       comp: 0,
       org_len: message.length,
       msg: message,
-      item_ids: {},
+      // item_ids: {},
       duration: 0,
       url: '',
     });
   }
 
-  sendTellEx(channel, message) {
-    this.con.sendCmd('CMD_CHAT_EX', {
-      channel: channel,
+  sendTellEx(channel: number, message: string) {
+    this.sendCmd(HEAD.CMD_CHAT_EX, {
+      channel,
       comp: 0,
       org_len: message.length,
       msg: message,
-      item_ids: {},
+      // item_ids: {},
       duration: 0,
       url: '',
     });
   }
 
-  // 设置是否显示更多玩家
-  setShowMoreUsers(showMore) {
+  /** 设置是否显示更多玩家 */
+  setShowMoreUsers(showMore: boolean) {
     let value = 0;
     if (showMore) value = 1;
 
-    this.con.sendCmd('CMD_SET_SETTING', {
+    this.sendCmd(HEAD.CMD_SET_SETTING, {
       key: 'sight_scope',
       value: value,
     });
   }
 
-  // 开始移动
+  /** 开始移动 */
   beginMove() {
-    clearTimeout(this.moveCmdTimer);
+    if (this.moveCmdTimer) {
+      clearTimeout(this.moveCmdTimer);
+    }
+
     this.moveCmdTimer = setTimeout(
       this.sendMoveCmd.bind(this),
       SEND_MOVE_CMD_INTERVAL,
     );
   }
 
-  // 发送移动命令
+  /** 发送移动命令 */
   sendMoveCmd() {
-    clearTimeout(this.moveCmdTimer);
+    if (this.moveCmdTimer) {
+      clearTimeout(this.moveCmdTimer);
+    }
+
     if (!this.data.id || this.inCombat) {
       return;
     }
@@ -978,13 +1116,23 @@ export class MeModule {
     let num = MAX_MOVE_STEP;
     if (num > this.moveCmds.length) num = this.moveCmds.length;
 
-    const data = {};
-    data.id = this.data.id;
-    data.map_id = this.data.map_id;
-    data.map_index = this.data.map_index;
-    data.count = num;
+    const data: {
+      id: number;
+      map_id: number;
+      map_index: number;
+      count: number;
+      [k: string]: number;
+    } = {
+      id: this.data.id,
+      map_id: this.data.map_id,
+      map_index: this.data.map_index,
+      count: num,
+    };
     for (let i = 0; i < num; ++i) {
       const pos = this.moveCmds.shift();
+      if (!pos) {
+        continue;
+      }
       data['x' + i] = pos[0];
       data['y' + i] = pos[1];
       this.lastX = pos[0];
@@ -993,13 +1141,13 @@ export class MeModule {
 
     data.dir = this.data.dir;
     data.send_time = this.getTimeMs();
-    this.con.sendCmd('CMD_MULTI_MOVE_TO', data);
+    this.sendCmd(HEAD.CMD_MULTI_MOVE_TO, data);
 
     for (const memberId in this.teamData) {
-      if (memberId == this.data.id) continue;
+      if (memberId + '' === this.data.id + '') continue;
 
-      data.id = memberId;
-      this.con.sendCmd('CMD_OTHER_MOVE_TO', data);
+      data.id = Number(memberId);
+      this.sendCmd(HEAD.CMD_OTHER_MOVE_TO, data);
     }
 
     if (this.moveCmds.length > 0) {
@@ -1015,8 +1163,8 @@ export class MeModule {
     }
   }
 
-  // 更新数据
-  onUpdate(info: MessageData[HEAD.MSG_UPDATE]) {
+  /** 更新数据 */
+  onUpdate(info: MessageData<HEAD.MSG_UPDATE>) {
     if (
       !info.gold_coin && // TODO 因为角色和宠物复用了消息 MSG_UPDATE，所以这里认为有金元宝数据说明是玩家，后续考虑优化
       this.data.id &&
@@ -1193,8 +1341,8 @@ export class MeModule {
     }, 5000);
   }
 
-  randomWalkMove(interval) {
-    if (!cfg.randomWalkRoutes[this.data.map_id]) {
+  randomWalkMove(interval: number) {
+    if (!CONFIG.randomWalkRoutes[this.data.map_id]) {
       return;
     }
 
@@ -1209,24 +1357,24 @@ export class MeModule {
 
     // 计算随机结点
     nodeLength = getMapLength(
-      cfg.randomWalkRoutes[this.data.map_id].nodes[this.data.cur_node],
+      CONFIG.randomWalkRoutes[this.data.map_id].nodes[this.data.cur_node],
     );
     nodeIndex = Math.floor(Math.random() * nodeLength);
 
-    const me = this;
-
     // 找到要使用的结点
-    for (const key in cfg.randomWalkRoutes[this.data.map_id].nodes[
+    for (const key in CONFIG.randomWalkRoutes[this.data.map_id].nodes[
       this.data.cur_node
     ]) {
       if (nodeIndex-- > 0) continue;
 
       // 取当前行走的key值
       nodeInfo =
-        cfg.randomWalkRoutes[this.data.map_id].nodes[this.data.cur_node][key];
+        CONFIG.randomWalkRoutes[this.data.map_id as 5000].nodes[
+          this.data.cur_node
+        ][key];
 
       // 更新当前结点
-      this.data.cur_node = key;
+      this.data.cur_node = Number(key);
 
       // 先走到下个起始点
       this.setEndPos(nodeInfo[0], nodeInfo[1]);
@@ -1234,33 +1382,31 @@ export class MeModule {
     }
   }
 
-  // 随机换线
-  randomSwitchServer(num) {
-    var interval, serverName;
+  /** 随机换线 */
+  randomSwitchServer(num: number) {
+    const { gsLines } = this.parent.clientConfig;
 
-    if (!cfg.gsLines) {
+    if (!gsLines || gsLines.length === 0) {
       console.log('[randomSwitchServer]Not found gs lines config');
       return;
     }
 
-    interval = Math.random() * 10 * 1000;
+    const interval = Math.random() * 10 * 1000;
 
     if (--num > 0) {
       setTimeout(this.randomSwitchServer.bind(this, num), interval + 30000);
     }
 
-    if (this.isInswitchServer)
-      // 正在换线中
-      return;
+    // 正在换线中
+    if (this.isInswitchServer) return;
 
-    const me = this;
-    const start = Math.floor(cfg.gsLines.length * Math.random());
+    const start = Math.floor(gsLines.length * Math.random());
 
-    for (i = start; i < cfg.gsLines.length + start; ++i) {
-      var serverName = cfg.gsLines[i % cfg.gsLines.length];
+    for (let i = start; i < gsLines.length + start; ++i) {
+      const serverName = gsLines[i % gsLines.length];
       if (serverName != this.data.serverName) {
-        setTimeout(function () {
-          me.con.sendCmd('CMD_SWITCH_SERVER', {
+        setTimeout(() => {
+          this.sendCmd(HEAD.CMD_SWITCH_SERVER, {
             serverName: serverName,
           });
         }, interval);
@@ -1269,110 +1415,104 @@ export class MeModule {
     }
   }
 
-  // 作为队员开始匹配
-  teamMatchMember(type) {
-    const me = this;
-
+  /** 作为队员开始匹配 */
+  teamMatchMember(type: number) {
     // 离开队伍
-    me.con.sendCmd('CMD_QUIT_TEAM', {});
+    this.sendCmd(HEAD.CMD_QUIT_TEAM, {});
 
     // 请求匹配
-    me.con.sendCmd('CMD_GENERAL_NOTIFY', {
-      type: GenNo.NOTIFY_START_MATCH_MEMBER,
+    this.sendCmd(HEAD.CMD_GENERAL_NOTIFY, {
+      type: GEN_NO.NOTIFY_START_MATCH_MEMBER,
       para1: '' + type, // 1:除暴，2:降妖，13:巡逻
       para2: '',
     });
   }
 
-  // 作为队伍开始匹配
-  teamMatchTeam(type) {
-    const me = this;
-
+  /** 作为队伍开始匹配 */
+  teamMatchTeam(type: number) {
     // 离开队伍
-    me.con.sendCmd('CMD_QUIT_TEAM', {});
+    this.sendCmd(HEAD.CMD_QUIT_TEAM, {});
 
     // 取消匹配
-    me.con.sendCmd('CMD_GENERAL_NOTIFY', {
-      type: GenNo.NOTIFY_CANCEL_MATCH_MEMBER,
+    this.sendCmd(HEAD.CMD_GENERAL_NOTIFY, {
+      type: GEN_NO.NOTIFY_CANCEL_MATCH_MEMBER,
       para1: '',
       para2: '',
     });
 
     // 创建队伍
-    me.con.sendCmd('CMD_REQUEST_JOIN', {
-      peer_name: me.data.name,
-      id: me.data.id,
+    this.sendCmd(HEAD.CMD_REQUEST_JOIN, {
+      peer_name: this.data.name,
+      id: this.data.id,
       ask_type: 'request_join',
     });
 
     // 开始匹配
-    me.con.sendCmd('CMD_START_MATCH_TEAM_LEADER', {
+    this.sendCmd(HEAD.CMD_START_MATCH_TEAM_LEADER, {
       type: type, // 1:除暴，2:降妖，13:巡逻
-      minLevel: me.data.level,
-      maxLevel: me.data.level + 9,
+      minLevel: this.data.level,
+      maxLevel: this.data.level + 9,
     });
   }
 
   // 行走到初始点附近
   randomBirthPos() {
     // 先飞到临时地图
-    this.enterMap(cfg.tempMap);
+    this.enterMap(CONFIG.tempMap);
 
-    const me = this;
-    setTimeout(function () {
-      me.enterMap(cfg.birthRoutes.mapId);
+    setTimeout(() => {
+      this.enterMap(CONFIG.birthRoutes.mapId);
     }, 1300);
 
-    setTimeout(function () {
-      if (me.data.map_id != cfg.birthRoutes.mapId) {
+    setTimeout(() => {
+      if (this.data.map_id != CONFIG.birthRoutes.mapId) {
         return;
       }
 
-      me.setEndPos(cfg.birthRoutes.destPos[0], cfg.birthRoutes.destPos[1]);
-      me.moveToAround(8);
+      this.setEndPos(
+        CONFIG.birthRoutes.destPos[0],
+        CONFIG.birthRoutes.destPos[1],
+      );
+      this.moveToAround(8);
     }, 5000);
   }
 
-  // 进入战斗
+  /** 进入战斗 */
   onStartCombat(msg, info) {
     this.inCombat = true;
 
-    const me = this;
-    setTimeout(function () {
-      me.con.sendCmd('CMD_C_END_ANIMATE', { ans: 0 });
+    setTimeout(() => {
+      this.sendCmd(HEAD.CMD_C_END_ANIMATE, { ans: 0 });
     }, 1000);
   }
 
-  // 战斗结束
+  /** 战斗结束 */
   onEndCombat(msg, info) {
-    const me = this;
-    setTimeout(function () {
-      me.inCombat = false;
-      if (me.autoWalking || me.isRandomWalkCfg) {
-        me.sendMoveCmd();
+    setTimeout(() => {
+      this.inCombat = false;
+      if (this.autoWalking || this.isRandomWalkCfg) {
+        this.sendMoveCmd();
       }
 
       // 继续做任务
-      me.onTaskPromptEx(me.taskData);
+      this.onTaskPromptEx(this.taskData);
     }, 100);
   }
 
-  // 模拟行走过图
+  /** 模拟行走过图 */
   simulateWalking() {
     // 如果没有配置路线
-    if (!cfg.walkAndFlyRoutes) return;
+    if (!CONFIG.walkAndFlyRoutes) return;
 
     // 设置当前步数
     this.data.currentStep = 0;
     this.data.circleCou = 1;
 
-    const me = this;
-
     this.stopAutoWalk();
 
     // 1秒后开始行走
-    setTimeout(function () {
-      me.continueSimulateWalking();
+    setTimeout(() => {
+      this.continueSimulateWalking();
     }, 1000);
   }
 
@@ -1382,13 +1522,13 @@ export class MeModule {
       return;
     }
 
-    const routes = cfg.walkAndFlyRoutes.routes;
+    const routes = CONFIG.walkAndFlyRoutes.routes;
     if (!this.data.id) return;
 
     if (this.data.currentStep >= routes.length) {
       if (
-        cfg.walkAndFlyRoutes.circleNum == -1 ||
-        cfg.walkAndFlyRoutes.circleNum > this.data.circleCou
+        CONFIG.walkAndFlyRoutes.circleNum == -1 ||
+        CONFIG.walkAndFlyRoutes.circleNum > this.data.circleCou
       ) {
         this.data.currentStep = 0;
         this.data.circleCou++;
@@ -1403,8 +1543,8 @@ export class MeModule {
         // 移动
         if (routes[this.data.currentStep].map_id == this.data.map_id) {
           this.setEndPos(
-            routes[this.data.currentStep].destPos[0],
-            routes[this.data.currentStep].destPos[1],
+            routes[this.data.currentStep].destPos?.[0] ?? 0,
+            routes[this.data.currentStep].destPos?.[1] ?? 0,
           );
         }
         break;
@@ -2570,26 +2710,12 @@ export class MeModule {
     // TODO 考虑发送给服务器，有服务器实现 http 请求
   }
 
-  logInfo(info) {
-    if (this.con) this.con.logInfo(info);
-  }
-
-  logWarning(info) {
-    if (this.con) {
-      this.con.logWarning(info);
-    }
-  }
-
-  logError(info) {
-    if (this.con) this.con.logError(info);
-  }
-
   // 收到聊天消息
   onMessageEx(msg, msgData) {
     if (msgData.msg == 'testSendAndRecv') {
       if (this.debugSendAndRecvTimes >= this.debugSendAndRecvMaxTimes) {
         const interval = process.uptime() - this.start_ti;
-        console.log(
+        this.logger?.info(
           'sendAndRecvTimes:' +
             this.debugSendAndRecvMaxTimes +
             ' indterval:' +

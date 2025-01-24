@@ -440,3 +440,44 @@ export enum HEAD {
   MSG_REQUEST_SERVER_STATUS = 0xf0df,
   MSG_NOTIFY_SECURITY_CODE = 0xd03d,
 }
+
+export enum GEN_NO {
+  /** 召唤守护 */
+  NOTIFY_CALL_GUARD = 6,
+  /** 开启自动战斗 */
+  NOTIFY_START_AUTO_FIGHT = 37,
+  /** 弹出确认框 */
+  NOTIFY_OPEN_CONFIRM_DLG = 40,
+  /** 摆摊物品价格 */
+  NOTIFY_STALL_ITEM_PRICE = 45,
+  /** 打开界面 */
+  NOTIFY_OPEN_DLG = 97,
+  /** 快速添加生命、法力、忠诚储备 */
+  NOTIFY_FAST_ADD_EXTRA = 10007,
+  /** 结束指引 */
+  NOTICE_OVER_INSTRUCTION = 20004,
+  /** 领取奖励 */
+  NOTIFY_FETCH_BONUS = 20005,
+  /** 开启驱魔香 */
+  NOTIFY_OPEN_EXORCISM = 20008,
+  /** 关闭驱魔香 */
+  NOTIFY_CLOSE_EXORCISM = 20009,
+  /** 提交宠物操作 */
+  NOTIFY_SUBMIT_PET = 30020,
+  /** 领取新手礼包 */
+  NOTIFY_FETCH_NEWBIE_GIFT = 40013,
+  /** 打开我的集市 */
+  NOTIFY_OPEN_MY_STALL = 40015,
+  /** 集市下架物品 */
+  NOTIFY_STALL_REMOVE_GOODS = 40016,
+  /** 集市打开交易列表 */
+  NOTIFY_OPEN_STALL_LIST = 40018,
+  /** 查询物品价格 */
+  NOTIFY_STALL_QUERY_PRICE = 40021,
+  /** 取钱 */
+  NOTIFY_STALL_TAKE_CASH = 40022,
+  /** 取消队员的匹配 */
+  NOTIFY_CANCEL_MATCH_MEMBER = 40025,
+  /** 开始队员匹配 */
+  NOTIFY_START_MATCH_MEMBER = 40026,
+}
