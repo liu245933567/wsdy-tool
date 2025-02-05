@@ -2,7 +2,12 @@ import EventEmitter from 'node:events';
 import net from 'node:net';
 import os from 'node:os';
 
-import type { MessageEvent, MessageParser, SendEvent } from './pack';
+import type {
+  MessageData,
+  MessageEvent,
+  MessageParser,
+  SendEvent,
+} from './pack';
 import type { DummyAppContext } from './types';
 import { DataStream, HEAD, messageParser, sendParser } from './pack';
 
@@ -13,7 +18,7 @@ const MAX_PACKET_SIZE = 65536;
 const PACKET_HEADER_SIZE = 10;
 
 // CMD_ECHO 的发送间隔
-// const ECHO_INTERVAL = 10 * 1000 + 15;
+const ECHO_INTERVAL = 10 * 1000 + 15;
 
 interface ConnectionProps {
   dummyAppContext: DummyAppContext;
@@ -29,7 +34,7 @@ export class Connection extends EventEmitter<MessageEvent> {
   writeIndex = 0;
 
   peerTime = 0;
-  t = 0;
+  t: NodeJS.Timeout | null = null;
 
   connectOption: net.SocketConnectOpts | null = null;
 
@@ -47,6 +52,31 @@ export class Connection extends EventEmitter<MessageEvent> {
     this.init();
   }
 
+  getTimeMs() {
+    return Math.floor((os.uptime() - this.createTime) * 1000);
+  }
+
+  onEcho(_data: MessageData<HEAD.CMD_ECHO>) {
+    this.send(HEAD.MSG_REPLY_ECHO, { reply_time: this.getTimeMs() });
+  }
+
+  keepAlive() {
+    if (!this.tcp) {
+      return;
+    }
+
+    this.send(HEAD.CMD_ECHO, {
+      current_time: this.getTimeMs(),
+      peer_time: this.peerTime,
+    });
+
+    this.t = setTimeout(this.keepAlive.bind(this), ECHO_INTERVAL);
+  }
+
+  onReplyEcho(data: MessageData<HEAD.MSG_REPLY_ECHO>) {
+    this.peerTime = data.peer_time;
+  }
+
   setConnectGS(connectGS: boolean) {
     this.connectGS = connectGS;
   }
@@ -56,7 +86,8 @@ export class Connection extends EventEmitter<MessageEvent> {
   }
 
   getIsConnected() {
-    return this.tcp.connecting || this.tcp.writable;
+    return false;// TODO: 完善判断
+    // return this.tcp.connecting || this.tcp.writable;
   }
 
   private init() {
@@ -78,7 +109,7 @@ export class Connection extends EventEmitter<MessageEvent> {
     this.tcp.on('data', (data) => {
       this.onData(data);
     });
-
+    this.on(HEAD.CMD_ECHO, this.onEcho.bind(this));
     this.on(HEAD.MSG_REPLY_ECHO, (data) => {
       this.peerTime = data.peer_time;
     });
@@ -86,6 +117,12 @@ export class Connection extends EventEmitter<MessageEvent> {
 
   public connect(opts: net.SocketConnectOpts) {
     this.connectOption = opts;
+
+    this.peerTime = 0;
+    if (this.t) {
+      clearTimeout(this.t);
+      this.t = null;
+    }
 
     this.readSize = 0;
     this.readHead = true;
@@ -101,10 +138,6 @@ export class Connection extends EventEmitter<MessageEvent> {
 
   destroy() {
     this.tcp.destroy();
-  }
-
-  getTimeMs() {
-    return Math.floor((os.uptime() - this.createTime) * 1000);
   }
 
   private onData(data: Buffer) {

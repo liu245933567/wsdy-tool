@@ -231,7 +231,11 @@ export const messageParser = {
     data: {
       severState: number;
       count: number;
-      chars: Record<string, unknown>[];
+      [k: number]: {
+        trading_state: number;
+        name: string;
+        gid: string;
+      };
       openServerTime: number;
       account_online: number;
     },
@@ -242,7 +246,7 @@ export const messageParser = {
     for (let i = 0; i < data.count; ++i) {
       const info: any = {};
       buildFields(info, ds);
-      data.chars.push(info);
+      data[i] = info;
     }
 
     data.openServerTime = ds.getLong();
@@ -869,6 +873,8 @@ export const messageParser = {
       count: number;
       [k: number]: {
         pos: number;
+        name: string;
+        count: number;
         extra: Record<string, unknown>;
       };
     },

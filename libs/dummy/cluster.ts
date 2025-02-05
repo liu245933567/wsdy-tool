@@ -1,7 +1,7 @@
-import { DummyClient } from './client';
 import type { DummyAppContext, DummyClientConfig } from './types';
+import { DummyClient } from './client';
 
-export interface DummyClusterOptions extends DummyAppContext {}
+export type DummyClusterOptions = DummyAppContext;
 
 export class DummyCluster {
   private clientMap = new Map<
@@ -29,10 +29,14 @@ export class DummyCluster {
       throw new Error(`终端 ${config.id} 已存在`);
     }
 
+    const ins = new DummyClient(config, this.dummyAppContext);
+
     this.clientMap.set(id, {
-      instance: new DummyClient(config, this.dummyAppContext),
+      instance: ins,
       config,
     });
+
+    ins.login();
   }
 
   removeClient(id: string) {
@@ -63,16 +67,13 @@ export class DummyCluster {
    * @param config
    * @returns
    */
-  queryGmClientInGroup(
-    config: Pick<DummyClientConfig, 'aaaPort' | 'host'>,
-  ) {
+  queryGmClientInGroup(config: Pick<DummyClientConfig, 'aaaPort' | 'host'>) {
     const result = [...this.clientMap.values()].find((item) => {
       return (
         item.config.aaaPort === config.aaaPort &&
         item.config.host === config.host &&
-        item.instance.state.isRuning &&
-        (item.instance.state.privilege === 300 ||
-          item.instance.state.privilege === 1000)
+        item.instance.connectGS &&
+        (item.instance.privilege === 300 || item.instance.privilege === 1000)
       );
     });
 
@@ -84,15 +85,7 @@ export class DummyCluster {
    * @param key
    * @returns
    */
-  queryClient(key: string | RegisterClientParamSchema) {
-    let k = '';
-
-    if (typeof key === 'string') {
-      k = key;
-    } else {
-      k = this.genClientKey(key);
-    }
-
-    return this.clientMap.get(k);
+  queryClient(key: string) {
+    return this.clientMap.get(key);
   }
 }

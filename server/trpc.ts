@@ -1,4 +1,5 @@
 import type { DBInstance } from '@wdt/db/client';
+import type { DummyCluster } from '@wdt/dummy';
 import type { BaseLogger } from 'pino';
 import { initTRPC, TRPCError } from '@trpc/server';
 import { count, eq } from '@wdt/db';
@@ -13,12 +14,13 @@ interface TRPCContext {
   logger?: BaseLogger;
   db: DBInstance;
   authorization?: string;
+  dummyCluster?: DummyCluster;
 }
 
 const t = initTRPC.context<TRPCContext>().create({
   transformer: superjson,
   errorFormatter: ({ shape, error }) => {
-    console.log('error = ',error);
+    console.log('error = ', error);
     return {
       ...shape,
       data: {

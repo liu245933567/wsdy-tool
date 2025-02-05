@@ -17,6 +17,7 @@ export const alias = {
   '@wdt/wd-service': path.join(__dirname, 'libs/wdb'),
   '@wdt/wd-utils': path.join(__dirname, 'libs/utils'),
   '@wdt/wd-content': path.join(__dirname, 'libs/wcontent'),
+  '@wdt/dummy': path.join(__dirname, 'libs/dummy'),
   '@wdt/db': path.join(__dirname, 'db'),
 };
 

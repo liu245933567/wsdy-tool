@@ -1265,7 +1265,7 @@ export class MeModule {
   }
 
   // 进入地图
-  onEnterRoom(info: MessageData<HEAD.MSG_ENTER_ROOM>) {
+  onEnterRoom(info: MessageData<HEAD.MSG_ENTER_ROOM> & { id?: number }) {
     info.id = this.data.id;
     const { autoWalk } = this.parent.modules;
     if (this.data.map_id == null || this.data.map_id != info.map_id) {
@@ -1283,7 +1283,7 @@ export class MeModule {
 
     this.clearWalkData();
 
-    this.onUpdate(info);
+    this.onUpdate(info as any);
 
     // 继续自动寻路
     autoWalk.enterRoomContinueAutoWalk();

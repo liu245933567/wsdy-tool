@@ -23,6 +23,7 @@
       "@wdt/wd-utils": ["libs/utils/index.ts"],
       "@wdt/wd-service": ["libs/wdb/index.ts"],
       "@wdt/wd-content": ["libs/wcontent/index.ts"],
+      "@wdt/dummy": ["libs/dummy/index.ts"],
       "@wdt/server": ["server/index.ts"],
       "@wdt/db": ["db/index.ts"],
       "@wdt/db/schema": ["db/schema.ts"],

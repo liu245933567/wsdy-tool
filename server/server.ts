@@ -6,6 +6,7 @@ import cookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
 import { fastifyTRPCPlugin } from '@trpc/server/adapters/fastify';
 import { createDb } from '@wdt/db/client';
+import { DummyCluster } from '@wdt/dummy';
 import fastify from 'fastify';
 
 import { appRouter } from './';
@@ -27,6 +28,11 @@ const createTRPCContext = ({ req, res }: CreateFastifyContextOptions) => {
     db,
     logger: req.log,
     authorization,
+    dummyCluster: new DummyCluster({
+      tmxDir: path.join(__dirname, '../tmx'),
+      debugOn: true,
+      logger: req.log,
+    }),
   };
 };
 

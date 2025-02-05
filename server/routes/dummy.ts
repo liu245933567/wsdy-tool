@@ -19,12 +19,31 @@ export const dummyRouter = {
   register: protectedProcedure
     .input(
       z.object({
-        gid: z.string(),
+        gid: z.string().optional(),
         account: z.string(),
         password: z.string(),
       }),
     )
-    .mutation(() => {
-      throw new Error('该功能尚未完成');
+    .mutation(({ input, ctx }) => {
+      if (!ctx.dummyCluster) {
+        throw new Error('dummyCluster 未初始化');
+      }
+
+      const { account, password } = input;
+
+      ctx.dummyCluster?.addClient({
+        id: `${Date.now()}-${Math.random()}`,
+        host: '110.40.64.171',
+        aaaPort: 3001,
+        account,
+        password,
+        gsLines: ['永结同心1线'],
+
+        dist: '永结同心',
+      });
+
+      return {
+        success: true,
+      };
     }),
 } satisfies TRPCRouterRecord;

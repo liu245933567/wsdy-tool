@@ -108,10 +108,14 @@ export interface TmxInfoParsed {
 }
 
 export interface DummyLogger {
-  trace: (...args: unknown[]) => void;
-  info: (...args: unknown[]) => void;
-  error: (...args: unknown[]) => void;
-  warn: (...args: unknown[]) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  trace: (...args: any[]) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  info: (...args: any[]) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  error: (...args: any[]) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  warn: (...args: any[]) => void;
 }
 
 export interface DummyAppContext {
@@ -127,7 +131,10 @@ export interface DummyClientConfig {
   host: string;
   aaaPort: number;
   account: string;
+  password: string;
   gid?: number;
   /** 线路列表 */
   gsLines: string[];
+  dist: string;
+  char?: string;
 }
