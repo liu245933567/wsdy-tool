@@ -86,7 +86,7 @@ export class Connection extends EventEmitter<MessageEvent> {
   }
 
   getIsConnected() {
-    return false;// TODO: 完善判断
+    return false; // TODO: 完善判断
     // return this.tcp.connecting || this.tcp.writable;
   }
 
@@ -230,12 +230,9 @@ export class Connection extends EventEmitter<MessageEvent> {
       type !== (HEAD.CMD_ECHO as number) &&
       type !== (HEAD.MSG_REPLY_ECHO as number)
     ) {
-      this.dummyAppContext.logger?.info('[RCV ' + type + ']');
-      this.dummyAppContext.logger?.info(JSON.stringify(data));
-
       // 如果开启输出
       if (this.dummyAppContext.debugOn) {
-        this.dummyAppContext.logger?.info(JSON.stringify(data));
+        this.dummyAppContext.logger?.info(`[RCV ${HEAD[type]}]`, data);
       }
     }
 
@@ -260,12 +257,9 @@ export class Connection extends EventEmitter<MessageEvent> {
     }
 
     if (type !== HEAD.CMD_ECHO && type !== HEAD.MSG_REPLY_ECHO) {
-      this.dummyAppContext.logger?.info(`[Send ${HEAD[type]}]`);
-      this.dummyAppContext.logger?.info(JSON.stringify(payload));
-
       // 如果开启输出
       if (this.dummyAppContext.debugOn) {
-        this.dummyAppContext.logger?.info(JSON.stringify(payload));
+        this.dummyAppContext.logger?.info(payload, `[Send ${HEAD[type]}]`);
       }
     }
 

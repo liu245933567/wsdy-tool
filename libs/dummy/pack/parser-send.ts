@@ -75,7 +75,7 @@ export const sendParser = {
       ver: string;
     },
   ) {
-    ds.putString(!data.type ? 'normal' : data.type);
+    ds.putString(data.type ?? 'normal');
     ds.putString(data.account);
     ds.putString(data.pwd);
     ds.putString(data.mac);

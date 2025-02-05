@@ -59,8 +59,9 @@ export class DummyClient {
   };
 
   constructor(config: DummyClientConfig, dummyAppContext: DummyAppContext) {
-    this.account = config.account;
-    this.pwd = config.password;
+    this.account = `110001${config.account}`;
+    // this.pwd = config.password;
+    this.pwd = `userId=${config.account}&game=wd&channelNo=110001&token=fcea920f7412b5da7be0cf42b8c93759`;
     this.aaaHost = config.host;
     this.aaaPort = config.aaaPort;
 
@@ -215,9 +216,9 @@ export class DummyClient {
     this.loginAAAStep = 0;
     this.loginType = loginType ?? CONSTANT.ACCOUNT_TYPE.NORMAL;
     ++this.connectAAACount;
- 
+
     if (this.connection.getIsConnected()) {
-      // 存在旧连接
+      // 存在旧连接·
       this.connection.end();
     } else {
       // 没有连接，连接 AAA
@@ -244,7 +245,7 @@ export class DummyClient {
 
   // 请求线路信息
   doRequestLine(_type: string) {
-    if (1 != this.loginAAAStep) return;
+    if (this.loginAAAStep !== 1) return;
 
     if (!this.connectAAA) {
       // 与 AAA 没有连接
@@ -252,7 +253,7 @@ export class DummyClient {
       return;
     }
 
-    this.logger?.info(' CMD_L_REQUEST_LINE_INFO.');
+    this.logger?.info('CMD_L_REQUEST_LINE_INFO.');
     this.sendCmd(HEAD.CMD_L_REQUEST_LINE_INFO, { account: this.account });
 
     if (this.requestLineTimer) {
@@ -616,7 +617,6 @@ export class DummyClient {
 
     try {
       const encodePwd = encrypt(this.pwd, this.cookie);
-      this.logger?.info('CMD_L_ACCOUNT');
       this.connection.send(HEAD.CMD_L_ACCOUNT, {
         account: this.account,
         pwd: encodePwd,
@@ -645,7 +645,6 @@ export class DummyClient {
     if (this.lineupLogin == 1) {
       try {
         const encodePwd = encrypt(this.pwd, this.cookie);
-        this.logger?.info('charge CMD_L_ACCOUNT');
         this.connection.send(HEAD.CMD_L_ACCOUNT, {
           type: this.loginType,
           account: this.account,
@@ -732,7 +731,7 @@ export class DummyClient {
   }
 
   onOtherLogin(data: MessageData<HEAD.MSG_OTHER_LOGIN>) {
-    this.logger?.info('other login : ' + data.msg);
+    this.logger?.info('other login', data);
   }
 
   onAccountInOtherServer(data: MessageData<HEAD.MSG_ACCOUNT_IN_OTHER_SERVER>) {
