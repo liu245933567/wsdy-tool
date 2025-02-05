@@ -32,6 +32,14 @@ export interface MapNpc {
   // [key: string]: any;
 }
 
+export interface TaskData {
+  task_type: string;
+  task_prompt: string;
+  task_state: string;
+  lastAnswer?: string;
+  refresh: number;
+}
+
 export interface MapDetail {
   map_name: string;
   teleport_y?: number;

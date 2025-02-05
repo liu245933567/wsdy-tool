@@ -79,6 +79,110 @@ export const CONSTANT = {
     ZX_TJNC: '主线—天机难测',
     ZX_DXWX: '主线—道心我心',
 
+    // TODO: 未知的任务
+    ZX_JRJJ: '主线-未知',
+    ZX_YDWZ: '主线-未知',
+    ZX_RMSZ: '主线-未知',
+    ZX_JHXY: '主线-未知',
+    ZX_HYHS: '主线-未知',
+    ZX_TDZJ: '主线-未知',
+    ZX_SYZF: '主线-未知',
+    ZX_WLCF: '主线-未知',
+    ZX_TMCX: '主线-未知',
+
+    // TODO: 未知的任务
+    ZY_LJBP: '支线-未知',
+    ZY_WMCB: '支线-未知',
+
+    // TODO: 未知的任务
+    YMD_YQYG: '妖魔道-未知',
+    YMD_ZJSS: '妖魔道-未知',
+    YMD_SLZD: '妖魔道-未知',
+    YMD_LQEF: '妖魔道-未知',
+    YMD_TXZX: '妖魔道-未知',
+    YMD_YMDD: '妖魔道-未知',
+    YMD_CMWD: '妖魔道-未知',
+
+    // TODO: 未知的任务
+    ZYZ_MHJS: '阵营战-未知',
+    ZYZ_RBQD: '阵营战-未知',
+
+    // TODO: 未知的任务
+    XML_CXYY: '仙魔录-未知',
+    XML_MJNJ: '仙魔录-未知',
+    XML_CZZQ: '仙魔录-未知',
+    XML_ZYFZ: '仙魔录-未知',
+    XML_ZJNB: '仙魔录-未知',
+    XML_HZXQ: '仙魔录-未知',
+    XML_FYDJ: '仙魔录-未知',
+    XML_CZXM: '仙魔录-未知',
+    XML_HJMJ: '仙魔录-未知',
+    XML_DHDX: '仙魔录-未知',
+
+    // TODO: 未知的任务
+    SMKY_Z_MZ: '师门考验-未知',
+    SMKY_Z_MD: '师门考验-未知',
+
+    // TODO: 未知的任务
+    BJ_JXBSRW: '帮派任务-未知',
+    BJ_MXBSRW: '帮派任务-未知',
+    BJ_SXBSRW: '帮派任务-未知',
+    BJ_HXBSRW: '帮派任务-未知',
+    BJ_TXBSRW: '帮派任务-未知',
+
+    // TODO: 未知的任务
+    FMJ_TRSQ: '伏魔记-未知',
+    FMJ_ZQFY: '伏魔记-未知',
+    FMJ_WRQT: '伏魔记-未知',
+    FMJ_FRHW: '伏魔记-未知',
+    FMJ_JJXS: '伏魔记-未知',
+
+    // TODO: 未知的任务
+    DJ_DEJ: '地劫-未知',
+    DJ_DYJ: '地劫-未知',
+    DJ_DSIJ: '地劫-未知',
+    DJ_DSJ: '地劫-未知',
+    DJ_DWJ: '地劫-未知',
+    DJ_DLJ: '地劫-未知',
+    DJ_DQJ: '地劫-未知',
+    DJ_DBJ: '地劫-未知',
+    DJ_DJJ: '地劫-未知',
+    DJ_DSHIJ: '地劫-未知',
+    FS_YLR: '未知',
+    FS_BRSM: '未知',
+    FS_SYYL: '未知',
+    FS_XDN: '未知',
+    TP_JZJY: '未知',
+    TP_JZJY_Z: '未知',
+    TJ_DYJ: '未知',
+    TJ_DEJ: '未知',
+    TJ_DSJ: '未知',
+    TJ_DSIJ: '未知',
+    TJ_DSHIJ: '未知',
+    TJ_DWJ: '未知',
+    TJ_DLJ: '未知',
+    TJ_DQJ: '未知',
+    TJ_DBJ: '未知',
+    TJ_DJJ: '未知',
+    NTMSL: '未知',
+    YYS_DHYY: '未知',
+    YYS_TYBL: '未知',
+    YYS_JNXZ: '未知',
+    YYS_PXHS: '未知',
+    KPB_BHSQ: '未知',
+    KPB_WDLZ: '未知',
+    KPB_HLBX: '未知',
+    KPB_XFHY: '未知',
+    KPB_ZYFM: '未知',
+    CWFS: '未知',
+    HXJ_LQSZ: '未知',
+    HXJ_JXMJ: '未知',
+    HXJ_DXYM: '未知',
+    HXJ_JXZS: '未知',
+    HXJ_JXZS_2: '未知',
+    HXJ_LWKL: '未知',
+    HXJ_FCSM: '未知',
+
     CHUBAO: '为民除暴',
     XIANGYAO: '降妖',
     LAOJUN_FANU: '老君发怒',
@@ -140,6 +244,7 @@ export const CONFIG = {
   host: '192.168.2.10',
   port: 9999,
   dist: '龙啸九天',
+  gs: null as string | null,
   // gs   : "sy_int_gs2",        // 不配置,则执行服务端策略
 
   isGMAccount: 0, // 测试账号是否具有GM权限
@@ -166,6 +271,8 @@ export const CONFIG = {
   combatInterval: 2000, // 战斗回合间隔
   randomWalk: 5000, // 移动随机值
 
+  equip_fly: '御天梭', //设置使用飞行法宝名称
+
   // 摆摊相关
   inventoryPosBegin: 41, // 背包起始位置
   stallPriceBase: {
@@ -176,7 +283,7 @@ export const CONFIG = {
     超级归元露: 3240000,
     超级黑水晶: 4920000,
     神龙盔: 70000,
-  },
+  } as Record<string, number>,
 
   stallSearch: [
     { key: '宠物_普通', extra: 'name:%s;', type: 2 },
@@ -375,3 +482,8 @@ interface RandomWalkRoute {
   };
   nodes: Record<number, Record<number, [number, number]>>;
 }
+
+export const VERSION = {
+  ver: '2.073r.0624',
+  ver_code: 'CDC5164CC965A1C9A93EAD3436619D5B',
+} as const;

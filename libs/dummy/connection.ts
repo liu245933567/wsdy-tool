@@ -55,6 +55,10 @@ export class Connection extends EventEmitter<MessageEvent> {
     return this.connectGS;
   }
 
+  getIsConnected() {
+    return this.tcp.connecting || this.tcp.writable;
+  }
+
   private init() {
     this.tcp.on('connect', () => {
       this.dummyAppContext.logger?.info(`成功连接到服务`);

@@ -104,39 +104,74 @@ export const sendParser = {
     ds.putString(data.dist);
   },
 
-  // p[no.CMD_L_CLIENT_CONNECT_AGENT] = function(ds, data) {
-  //     ds.putString(data.account);
-  //     ds.putLong(data.auth_key);
-  //     ds.putString(data.server);
-  // }
+  [HEAD.CMD_L_CLIENT_CONNECT_AGENT](
+    ds,
+    data: {
+      account: string;
+      auth_key: number;
+      server: string;
+    },
+  ) {
+    ds.putString(data.account);
+    ds.putLong(data.auth_key);
+    ds.putString(data.server);
+  },
 
-  // p[no.CMD_LOGIN] = function(ds, data) {
-  //     ds.putString(data.user);
-  //     ds.putLong(null == data.auth_key ? 0 : data.auth_key);
-  //     ds.putLong(data.seed);
-  //     ds.putChar(data.emulator);
-  //     ds.putChar(data.sight_scope);
-  //     ds.putString(data.version);
-  //     ds.putString(data.clientid);
-  //     ds.putShort(0); // 网络状态
-  //     ds.putChar(1);  // 实名认证，参数1表示已实名，已成年，ADULT_TRUE
-  //     ds.putString(data.signature);
-  //     ds.putString(data.clientname);
-  //     ds.putChar(0);  // 红手指
-  // }
+  [HEAD.CMD_LOGIN](
+    ds,
+    data: {
+      user: string;
+      auth_key: number | null;
+      seed: number;
+      emulator: number;
+      sight_scope: number;
+      version: string;
+      clientid: string;
+      signature: string;
+      clientname: string;
+      netStatus?: number;
+      adult?: number;
+    },
+  ) {
+    ds.putString(data.user);
+    ds.putLong(data.auth_key ?? 0);
+    ds.putLong(data.seed);
+    ds.putChar(data.emulator);
+    ds.putChar(data.sight_scope);
+    ds.putString(data.version);
+    ds.putString(data.clientid);
+    ds.putShort(0); // 网络状态
+    ds.putChar(1); // 实名认证，参数1表示已实名，已成年，ADULT_TRUE
+    ds.putString(data.signature);
+    ds.putString(data.clientname);
+    ds.putChar(0); // 红手指
+  },
 
-  // p[no.CMD_LOAD_EXISTED_CHAR] = function(ds, data) {
-  //     ds.putString(data.char_name);
-  // }
+  [HEAD.CMD_LOAD_EXISTED_CHAR](
+    ds: DataStream,
+    data: {
+      char_name: string;
+    },
+  ) {
+    ds.putString(data.char_name);
+  },
 
-  // p[no.CMD_CREATE_NEW_CHAR] = function(ds, data) {
-  //     ds.putString(data.char_name);
-  //     ds.putShort(data.gender);
-  //     ds.putShort(data.polar);
-  // }
+  [HEAD.CMD_CREATE_NEW_CHAR](
+    ds: DataStream,
+    data: {
+      char_name: string;
+      gender: number;
+      polar: number;
+    },
+  ) {
+    ds.putString(data.char_name);
+    ds.putShort(data.gender);
+    ds.putShort(data.polar);
+  },
 
-  // p[no.CMD_LOGOUT] = function(ds, data) {
-  // }
+  [HEAD.CMD_LOGOUT](_ds, _data) {
+    void 0;
+  },
 
   [HEAD.CMD_SWITCH_SERVER](
     ds: DataStream,
@@ -226,97 +261,195 @@ export const sendParser = {
     ds.putShort(data.value);
   },
 
-  // p[no.CMD_L_REQUEST_LINE_INFO] = function(ds, data) {
-  //     ds.putString(data.account);
-  // }
+  [HEAD.CMD_L_REQUEST_LINE_INFO](
+    ds,
+    data: {
+      account: string;
+    },
+  ) {
+    ds.putString(data.account);
+  },
 
-  // p[no.CMD_SET_STALL_GOODS] = function(ds, data) {
-  //     ds.putLong(data.inventoryPos)
-  //     ds.putLong(data.price)
-  //     ds.putShort(data.pos)
-  //     ds.putShort(data.type)
-  //     ds.putShort(data.amount)
-  // }
+  [HEAD.CMD_SET_STALL_GOODS](
+    ds: DataStream,
+    data: {
+      inventoryPos: number;
+      price: number;
+      pos: number;
+      type: number;
+      amount: number;
+    },
+  ) {
+    ds.putLong(data.inventoryPos);
+    ds.putLong(data.price);
+    ds.putShort(data.pos);
+    ds.putShort(data.type);
+    ds.putShort(data.amount);
+  },
 
-  // p[no.CMD_MARKET_SEARCH_ITEM] = function(ds, data) {
-  //     ds.putString(data.key)
-  //     ds.putString(data.extra)
-  //     ds.putChar(data.type)
-  // }
+  [HEAD.CMD_MARKET_SEARCH_ITEM](
+    ds: DataStream,
+    data: {
+      key: string;
+      extra: string;
+      type: number;
+    },
+  ) {
+    ds.putString(data.key);
+    ds.putString(data.extra);
+    ds.putChar(data.type);
+  },
 
-  // p[no.CMD_BUY_FROM_STALL] = function(ds, data) {
-  //     ds.putString(data.id)
-  //     ds.putString(data.path_str)
-  //     ds.putString(data.page_str)
-  //     ds.putLong(data.price)
-  //     ds.putChar(data.type)
-  //     ds.putShort(data.amount)
-  // }
+  [HEAD.CMD_BUY_FROM_STALL](
+    ds: DataStream,
+    data: {
+      id: string;
+      path_str: string;
+      page_str: string;
+      price: number;
+      type: number;
+      amount: number;
+    },
+  ) {
+    ds.putString(data.id);
+    ds.putString(data.path_str);
+    ds.putString(data.page_str);
+    ds.putLong(data.price);
+    ds.putChar(data.type);
+    ds.putShort(data.amount);
+  },
 
-  // p[no.CMD_SYS_AUCTION_GOODS_LIST] = function(ds, data) {
-  // }
+  [HEAD.CMD_SYS_AUCTION_GOODS_LIST](_ds, _data) {
+    void 0;
+  },
 
-  // p[no.CMD_SYS_AUCTION_BID_GOODS] = function(ds, data) {
-  //     ds.putString(data.goods_gid)
-  //     ds.putLong(data.bid_price)
-  //     ds.putLong(data.price)
-  // }
+  [HEAD.CMD_SYS_AUCTION_BID_GOODS](
+    ds: DataStream,
+    data: {
+      goods_gid: string;
+      bid_price: number;
+      price: number;
+    },
+  ) {
+    ds.putString(data.goods_gid);
+    ds.putLong(data.bid_price);
+    ds.putLong(data.price);
+  },
 
   [HEAD.CMD_GOLD_STALL_OPEN_MY](_ds, _data) {
     void 0;
   },
 
-  // p[no.CMD_GOLD_STALL_OPEN] = function(ds, data) {
-  //     ds.putString(data.path)
-  //     ds.putString(data.page_str)
-  // }
+  [HEAD.CMD_GOLD_STALL_OPEN](
+    ds: DataStream,
+    data: {
+      path: string;
+      page_str: string;
+    },
+  ) {
+    ds.putString(data.path);
+    ds.putString(data.page_str);
+  },
 
-  // p[no.CMD_GOLD_STALL_PUT_GOODS] = function(ds, data) {
-  //     ds.putLong(data.inventoryPos)
-  //     ds.putLong(data.price)
-  //     ds.putShort(data.pos)
-  //     ds.putShort(data.type)
-  // }
+  [HEAD.CMD_GOLD_STALL_PUT_GOODS](
+    ds: DataStream,
+    data: {
+      inventoryPos: number;
+      price: number;
+      pos: number;
+      type: number;
+    },
+  ) {
+    ds.putLong(data.inventoryPos);
+    ds.putLong(data.price);
+    ds.putShort(data.pos);
+    ds.putShort(data.type);
+  },
 
-  // p[no.CMD_GOLD_STALL_REMOVE_GOODS] = function(ds, data) {
-  //     ds.putString(data.goods_gid)
-  // }
+  [HEAD.CMD_GOLD_STALL_REMOVE_GOODS](
+    ds: DataStream,
+    data: {
+      goods_gid: string;
+    },
+  ) {
+    ds.putString(data.goods_gid);
+  },
 
-  // p[no.CMD_GOLD_STALL_SEARCH_GOODS] = function(ds, data) {
-  //     ds.putString(data.key)
-  //     ds.putString(data.extra)
-  //     ds.putChar(data.type)
-  // }
+  [HEAD.CMD_GOLD_STALL_SEARCH_GOODS](
+    ds: DataStream,
+    data: {
+      key: string;
+      extra: string;
+      type: number;
+    },
+  ) {
+    ds.putString(data.key);
+    ds.putString(data.extra);
+    ds.putChar(data.type);
+  },
 
-  // p[no.CMD_GOLD_STALL_BUY_GOODS] = function(ds, data) {
-  //     ds.putString(data.id)
-  //     ds.putString(data.path_str)
-  //     ds.putString(data.page_str)
-  //     ds.putLong(data.price)
-  //     ds.putChar(data.type)
-  // }
+  [HEAD.CMD_GOLD_STALL_BUY_GOODS](
+    ds: DataStream,
+    data: {
+      id: string;
+      path_str: string;
+      page_str: string;
+      price: number;
+      type: number;
+    },
+  ) {
+    ds.putString(data.id);
+    ds.putString(data.path_str);
+    ds.putString(data.page_str);
+    ds.putLong(data.price);
+    ds.putChar(data.type);
+  },
 
-  // p[no.CMD_GOLD_STALL_TAKE_CASH] = function(ds, data) {
-  // }
+  [HEAD.CMD_GOLD_STALL_TAKE_CASH](_ds, _data) {
+    void 0;
+  },
 
-  // p[no.CMD_TRADING_SELL_ROLE] = function(ds, data) {
-  //     ds.putLong(data.price)
-  //     ds.putString(data.appointee)
-  // }
+  [HEAD.CMD_TRADING_SELL_ROLE](
+    ds: DataStream,
+    data: {
+      price: number;
+      appointee: string;
+    },
+  ) {
+    ds.putLong(data.price);
+    ds.putString(data.appointee);
+  },
 
-  // p[no.CMD_TRADING_CANCEL_ROLE] = function(ds, data) {
-  //     ds.putString(data.gid)
-  // }
+  [HEAD.CMD_TRADING_CANCEL_ROLE](
+    ds: DataStream,
+    data: {
+      gid: string;
+    },
+  ) {
+    ds.putString(data.gid);
+  },
 
-  // p[no.CMD_CONFIRM_RESULT] = function(ds, data) {
-  //     ds.putString(data.result);
-  // }
+  [HEAD.CMD_CONFIRM_RESULT](
+    ds: DataStream,
+    data: {
+      result: string;
+    },
+  ) {
+    ds.putString(data.result);
+  },
 
-  // p[no.CMD_OPER_SCENARIOD] = function(ds, data) {
-  //     ds.putLong(data.id);
-  //     ds.putShort(data.type);
-  //     ds.putString(data.para);
-  // }
+  [HEAD.CMD_OPER_SCENARIOD](
+    ds: DataStream,
+    data: {
+      id: number;
+      type: number;
+      para: string;
+    },
+  ) {
+    ds.putLong(data.id);
+    ds.putShort(data.type);
+    ds.putString(data.para);
+  },
 
   [HEAD.CMD_QUIT_TEAM](_ds, _data) {
     void 0;
@@ -348,19 +481,45 @@ export const sendParser = {
     ds.putShort(data.maxLevel);
   },
 
-  // p[no.CMD_L_START_RECHARGE] = function(ds, data) {
-  //     ds.putString(data.account)          // 账号
-  //     ds.putShort(data.chargeType)        // 充值类型
-  // }
+  [HEAD.CMD_SEVENDAY_GIFT_FETCH](
+    ds: DataStream,
+    data: {
+      type: number;
+    },
+  ) {
+    ds.putChar(data.type);
+  },
 
-  // p[no.CMD_L_CHARGE_LIST] = function(ds, data) {
-  //     ds.putString(data.account)          // 账号
-  // }
+  [HEAD.CMD_L_START_RECHARGE](
+    ds: DataStream,
+    data: {
+      account: string;
+      chargeType: number;
+    },
+  ) {
+    ds.putString(data.account); // 账号
+    ds.putShort(data.chargeType); // 充值类型
+  },
 
-  // p[no.CMD_L_START_BUY_INSIDER] = function(ds, data) {
-  //     ds.putString(data.account)          // 账号
-  //     ds.putChar(data.type)               // 会员类型
-  // }
+  [HEAD.CMD_L_CHARGE_LIST](
+    ds: DataStream,
+    data: {
+      account: string;
+    },
+  ) {
+    ds.putString(data.account); // 账号
+  },
+
+  [HEAD.CMD_L_START_BUY_INSIDER](
+    ds: DataStream,
+    data: {
+      account: string;
+      type: number;
+    },
+  ) {
+    ds.putString(data.account); // 账号
+    ds.putChar(data.type); // 会员类型
+  },
 
   [HEAD.CMD_OPEN_MENU](
     ds: DataStream,
@@ -373,15 +532,27 @@ export const sendParser = {
     ds.putChar(data.type);
   },
 
-  // p[no.CMD_CLOSE_MENU] = function(ds, data) {
-  //     ds.putLong(data.id)
-  // }
+  [HEAD.CMD_CLOSE_MENU](
+    ds: DataStream,
+    data: {
+      id: number;
+    },
+  ) {
+    ds.putLong(data.id);
+  },
 
-  // p[no.CMD_SELECT_MENU_ITEM] = function(ds, data) {
-  //     ds.putLong(data.id)
-  //     ds.putString(data.menu_item)
-  //     ds.putString(data.para)
-  // }
+  [HEAD.CMD_SELECT_MENU_ITEM](
+    ds: DataStream,
+    data: {
+      id: number;
+      menu_item: string;
+      para: string;
+    },
+  ) {
+    ds.putLong(data.id);
+    ds.putString(data.menu_item);
+    ds.putString(data.para);
+  },
 
   [HEAD.CMD_EQUIP](
     ds: DataStream,
@@ -418,22 +589,42 @@ export const sendParser = {
     ds.putShort(data.up_level);
   },
 
-  // p[no.CMD_GOODS_BUY] = function(ds, data) {
-  //     ds.putLong(data.shipper)
-  //     ds.putShort(data.pos)
-  //     ds.putShort(data.amount)
-  //     ds.putShort(data.to_pos)
-  // }
+  [HEAD.CMD_GOODS_BUY](
+    ds: DataStream,
+    data: {
+      shipper: number;
+      pos: number;
+      amount: number;
+      to_pos: number;
+    },
+  ) {
+    ds.putLong(data.shipper);
+    ds.putShort(data.pos);
+    ds.putShort(data.amount);
+    ds.putShort(data.to_pos);
+  },
 
-  // p[no.CMD_EXCHANGE_GOODS] = function(ds, data) {
-  //     ds.putChar(data.type)
-  //     ds.putString(data.name)
-  //     ds.putShort(data.amount)
-  // }
+  [HEAD.CMD_EXCHANGE_GOODS](
+    ds: DataStream,
+    data: {
+      type: number;
+      name: string;
+      amount: number;
+    },
+  ) {
+    ds.putChar(data.type);
+    ds.putString(data.name);
+    ds.putShort(data.amount);
+  },
 
-  // p[no.CMD_SHIMEN_TASK_DONATE] = function(ds, data) {
-  //     ds.putLong(data.money)
-  // }
+  [HEAD.CMD_SHIMEN_TASK_DONATE](
+    ds: DataStream,
+    data: {
+      money: number;
+    },
+  ) {
+    ds.putLong(data.money);
+  },
 
   [HEAD.CMD_GATHER_UP](
     ds: DataStream,
@@ -446,26 +637,45 @@ export const sendParser = {
     ds.putChar(data.para);
   },
 
-  // p[no.CMD_SELECT_CURRENT_PET] = function(ds, data) {
-  //     ds.putLong(data.id)
-  //     ds.putShort(data.pet_status)
-  // }
+  [HEAD.CMD_SELECT_CURRENT_PET](
+    ds: DataStream,
+    data: {
+      id: number;
+      pet_status: number;
+    },
+  ) {
+    ds.putLong(data.id);
+    ds.putShort(data.pet_status);
+  },
 
-  // p[no.CMD_AUTO_FIGHT_SET_DATA] = function(ds, data) {
-  //     ds.putLong(data.id)         // 对象id
-  //     ds.putChar(2)               // 没蓝情况下，普攻还是补蓝
-  //     ds.putChar(0)               // 当前使用的自动战斗索引，1 表示使用组合自动战斗，0 表示使用普通自动战斗
-  //     ds.putChar(3)               // 普通自动战斗动作
-  //     ds.putLong(501)             // 力破千钧
-  //     ds.putShort(0)              // 组合自动战斗条数
-  // }
+  [HEAD.CMD_AUTO_FIGHT_SET_DATA](
+    ds: DataStream,
+    data: {
+      id: number;
+    },
+  ) {
+    ds.putLong(data.id); // 对象id
+    ds.putChar(2); // 没蓝情况下，普攻还是补蓝
+    ds.putChar(0); // 当前使用的自动战斗索引，1 表示使用组合自动战斗，0 表示使用普通自动战斗
+    ds.putChar(3); // 普通自动战斗动作
+    ds.putLong(501); // 力破千钧
+    ds.putShort(0); // 组合自动战斗条数
+  },
 
-  // p[no.CMD_CONSOLE_PASS_TASK_STATE] = function(ds, data) {
-  //     ds.putString(data.name)
-  //     ds.putString(data.state)
-  //     ds.putString(data.auth_key)
-  //     ds.putString(data.ver)
-  // }
+  [HEAD.CMD_CONSOLE_PASS_TASK_STATE](
+    ds: DataStream,
+    data: {
+      name: string;
+      state: string;
+      auth_key: string;
+      ver: string;
+    },
+  ) {
+    ds.putString(data.name);
+    ds.putString(data.state);
+    ds.putString(data.auth_key);
+    ds.putString(data.ver);
+  },
 
   [HEAD.CMD_OTHER_MOVE_TO](
     ds,
@@ -486,38 +696,72 @@ export const sendParser = {
     ds.putShort(data.dir);
   },
 
-  // p[no.CMD_QUERY_PARTYS] = function(ds, data) {
-  //     ds.putString(data.type)
-  //     ds.putString(data.para)
-  // }
+  [HEAD.CMD_QUERY_PARTYS](
+    ds,
+    data: {
+      type: string;
+      para: string;
+    },
+  ) {
+    ds.putString(data.type);
+    ds.putString(data.para);
+  },
 
-  // p[no.CMD_CREATE_PARTY] = function(ds, data) {
-  //     ds.putString(data.name)
-  //     ds.putString(data.announce)
-  // }
+  [HEAD.CMD_CREATE_PARTY](
+    ds,
+    data: {
+      name: string;
+      announce: string;
+    },
+  ) {
+    ds.putString(data.name);
+    ds.putString(data.announce);
+  },
 
-  // p[no.CMD_OPEN_ONLINE_MALL] = function(ds, data) {
-  //     ds.putString('')
-  //     ds.putString('')
-  // }
+  [HEAD.CMD_OPEN_ONLINE_MALL](
+    ds,
+    data: {
+      name: string;
+      para: string;
+    },
+  ) {
+    ds.putString(data.name);
+    ds.putString(data.para);
+  },
 
-  // p[no.CMD_BUY_FROM_ONLINE_MALL] = function(ds, data) {
-  // 	ds.putString('C0000006')
-  // 	ds.putShort(1)
-  // 	ds.putString('')
-  // 	ds.putString('gold_coin')
-  // }
+  [HEAD.CMD_BUY_FROM_ONLINE_MALL](
+    ds,
+    data: {
+      id: string;
+      num: number;
+    },
+  ) {
+    ds.putString(data.id);
+    ds.putShort(data.num);
+    ds.putString('');
+    ds.putString('gold_coin');
+  },
 
   // p[no.CMD_REQUEST_SERVER_STATUS] = function(ds, data) {
   // }
 
-  // p[no.CMD_REFRESH_TASK_LOG] = function(ds, data) {
-  //     ds.putString(data.name)
-  // }
+  [HEAD.CMD_REFRESH_TASK_LOG](
+    ds: DataStream,
+    data: {
+      name: string;
+    },
+  ) {
+    ds.putString(data.name);
+  },
 
-  // p[no.CMD_ANSWER_SECURITY_CODE] = function(ds, data) {
-  //     ds.putLong(data.answer)
-  // }
+  [HEAD.CMD_ANSWER_SECURITY_CODE](
+    ds: DataStream,
+    data: {
+      answer: number;
+    },
+  ) {
+    ds.putLong(data.answer);
+  },
 } satisfies SendParserType;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

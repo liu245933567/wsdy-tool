@@ -2,7 +2,7 @@ import type { DummyClient } from './client';
 import { CONSTANT } from './constant';
 import type { MapNpcInfo} from './mgr';
 import { mgr } from './mgr';
-import type { SendEvent } from './pack';
+import type { MessageData, SendEvent } from './pack';
 import { HEAD } from './pack';
 import type { DummyLogger } from './types';
 
