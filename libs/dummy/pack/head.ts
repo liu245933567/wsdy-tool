@@ -1,4 +1,7 @@
-export enum HEAD {
+/**
+ * 消息编号
+ */
+export enum no {
   /** 结束战斗 */
   CMD_ADMIN_STOP_COMBAT = 0xd074,
   /** 踢下线 */
@@ -26,7 +29,7 @@ export enum HEAD {
   CMD_C_END_ANIMATE = 0x2204,
   CMD_C_FLEE = 0x0206,
   CMD_C_CATCH_PET = 0x1208,
-  CMD_C_SELECT_MENU_ITEM = 0x220a,
+  // CMD_C_SELECT_MENU_ITEM = 0x220a,
   CMD_C_SET_POS = 0x120c,
 
   CMD_REQUEST_ITEM_INFO = 0x10cd,
@@ -41,7 +44,7 @@ export enum HEAD {
   CMD_EQUIP = 0x1028,
   CMD_REQUEST_JOIN = 0x103c,
   CMD_CHANGE_TEAM_LEADER = 0x001e,
-  // CMD_C_SELECT_MENU_ITEM              = 0x220A,
+  CMD_C_SELECT_MENU_ITEM = 0x220a,
   CMD_OPER_TELEPORT_ITEM = 0x40ce,
   CMD_ASSIGN_ATTRIB = 0x203e,
   CMD_PRE_ASSIGN_ATTRIB = 0x3802,
@@ -192,8 +195,6 @@ export enum HEAD {
   CMD_L_CHARGE_LIST = 0xb238,
   CMD_L_START_BUY_INSIDER = 0xb23a,
 
-  CMD_SEVENDAY_GIFT_FETCH = 0xb16f, // 签到
-
   MSG_CLIENT_CONNECTED = 0x1366,
   MSG_CLIENT_DISCONNECTED = 0x1368,
   MSG_REPLY_ECHO = 0x10b3,
@@ -210,7 +211,7 @@ export enum HEAD {
   MSG_ENTER_GAME = 0x10e1,
   MSG_MENU_LIST = 0x2037,
   MSG_MESSAGE = 0x2fff,
-  MSG_MESSAGE_EX = 0x3fff,
+  // MSG_MESSAGE_EX = 0x3fff,
   MSG_TITLE = 0xf0e7,
   MSG_RELOCATE = 0xf0db,
   MSG_MENU_CLOSED = 0x103b,
@@ -438,48 +439,17 @@ export enum HEAD {
   MSG_NOTIFY_MISC_EX = 0x5001,
   MSG_L_START_LOGIN = 0xb1f3,
   MSG_L_CHARGE_DATA = 0xb236,
-  // MSG_MESSAGE_EX              = 0x3FFF,
+  MSG_MESSAGE_EX = 0x3fff,
   MSG_REQUEST_SERVER_STATUS = 0xf0df,
   MSG_NOTIFY_SECURITY_CODE = 0xd03d,
+
+  MSG_BUY_SHUADAO_RUYI_POINT = 0xb106,
+  CMD_SET_SHUADAO_RUYI_STATE = 0xb105, //如意刷道令状态
+  CMD_NEW_LOTTERY_DRAW = 0xb149, //抽奖
+  CMD_SEVENDAY_GIFT_FETCH = 0xb16f, //签到
+  CMD_SELECT_CURRENT_MOUNT = 0x111e,
 }
 
-export enum GEN_NO {
-  /** 召唤守护 */
-  NOTIFY_CALL_GUARD = 6,
-  /** 开启自动战斗 */
-  NOTIFY_START_AUTO_FIGHT = 37,
-  /** 弹出确认框 */
-  NOTIFY_OPEN_CONFIRM_DLG = 40,
-  /** 摆摊物品价格 */
-  NOTIFY_STALL_ITEM_PRICE = 45,
-  /** 打开界面 */
-  NOTIFY_OPEN_DLG = 97,
-  /** 快速添加生命、法力、忠诚储备 */
-  NOTIFY_FAST_ADD_EXTRA = 10007,
-  /** 结束指引 */
-  NOTICE_OVER_INSTRUCTION = 20004,
-  /** 领取奖励 */
-  NOTIFY_FETCH_BONUS = 20005,
-  /** 开启驱魔香 */
-  NOTIFY_OPEN_EXORCISM = 20008,
-  /** 关闭驱魔香 */
-  NOTIFY_CLOSE_EXORCISM = 20009,
-  /** 提交宠物操作 */
-  NOTIFY_SUBMIT_PET = 30020,
-  /** 领取新手礼包 */
-  NOTIFY_FETCH_NEWBIE_GIFT = 40013,
-  /** 打开我的集市 */
-  NOTIFY_OPEN_MY_STALL = 40015,
-  /** 集市下架物品 */
-  NOTIFY_STALL_REMOVE_GOODS = 40016,
-  /** 集市打开交易列表 */
-  NOTIFY_OPEN_STALL_LIST = 40018,
-  /** 查询物品价格 */
-  NOTIFY_STALL_QUERY_PRICE = 40021,
-  /** 取钱 */
-  NOTIFY_STALL_TAKE_CASH = 40022,
-  /** 取消队员的匹配 */
-  NOTIFY_CANCEL_MATCH_MEMBER = 40025,
-  /** 开始队员匹配 */
-  NOTIFY_START_MATCH_MEMBER = 40026,
-}
+export const genNoText = (n: number) => {
+  return no[n] ?? `0x${n.toString(16).padStart(4, '0')}`;
+};

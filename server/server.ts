@@ -7,6 +7,7 @@ import fastifyStatic from '@fastify/static';
 import { fastifyTRPCPlugin } from '@trpc/server/adapters/fastify';
 import { createDb } from '@wdt/db/client';
 import { DummyCluster } from '@wdt/dummy';
+import { genRandomString } from '@wdt/wd-utils';
 import fastify from 'fastify';
 
 import { appRouter } from './';
@@ -32,6 +33,11 @@ const createTRPCContext = ({ req, res }: CreateFastifyContextOptions) => {
       tmxDir: path.join(__dirname, '../tmx'),
       debugOn: true,
       logger: req.log,
+      genCharName(_data) {
+        return {
+          new_name: genRandomString(5),
+        };
+      },
     }),
   };
 };

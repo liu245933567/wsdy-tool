@@ -1,11 +1,15 @@
 import iconv from 'iconv-lite';
 
 /**
- * 提供读取数据的相关
+ * 提供读取数据的相关接
+ * @param data
+ * @param start
+ * @param end
  */
 export class DataStream {
   data: Buffer;
   pos: number;
+  start: number;
   end: number;
   putLen: number;
   haveError: boolean;
@@ -13,9 +17,10 @@ export class DataStream {
   constructor(data: Buffer, start: number, end: number) {
     this.data = data;
     this.pos = start;
+    this.start = start;
     this.end = end;
     this.putLen = 0;
-    this.haveError = this.pos >= this.end || this.end > data.length;
+    this.haveError = this.start >= this.end || this.end > data.length;
   }
 
   getDataLen() {
@@ -97,17 +102,9 @@ export class DataStream {
     this.pos = end;
   }
 
-  getChar() {
-    return this.readUInt8();
-  }
-
-  getShort() {
-    return this.readUInt16BE();
-  }
-
-  getLong() {
-    return this.readUInt32BE();
-  }
+  getChar = () => this.readUInt8();
+  getShort = () => this.readUInt16BE();
+  getLong = () => this.readUInt32BE();
 
   getSignedChar() {
     if (this.haveError || this.pos >= this.end) {
@@ -140,10 +137,7 @@ export class DataStream {
     return v;
   }
 
-  getString() {
-    return this.readBuf8();
-  }
-
+  getString = () => this.readBuf8();
   getString2() {
     const len = this.getShort();
     if (0 == len) {

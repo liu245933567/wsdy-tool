@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
+
 import type { DataStream } from './data-stream';
 import { fields } from './fields';
-import { HEAD } from './head';
+import { no } from './head';
 
 const FIELD_INT8 = 1; // 8bits signed byte
 const FIELD_INT16 = 2; // 16bits signed short
@@ -123,22 +123,32 @@ function buildPetInfo(data: Record<string, unknown>, ds: DataStream) {
 
 export const messageParser = {
   // 服务器也会发该命令
-  [HEAD.CMD_ECHO]: (data: { peer_time: number; last_time: number }, ds) => {
+  [no.CMD_ECHO](
+    data: {
+      peer_time: number;
+      last_time: number;
+    },
+    ds,
+  ) {
     data.peer_time = ds.getLong();
     data.last_time = ds.getLong();
   },
 
-  [HEAD.MSG_REPLY_ECHO](data: { peer_time: number }, ds: DataStream) {
+  [no.MSG_REPLY_ECHO](
+    data: {
+      peer_time: number;
+    },
+    ds,
+  ) {
     data.peer_time = ds.getLong();
   },
-  [HEAD.MSG_CLIENT_DISCONNECTED](data: { result: number }) {
+  [no.MSG_CLIENT_DISCONNECTED](data: { result: number | string }) {
     data.result = 0;
   },
-  [HEAD.MSG_CLIENT_CONNECTED](data: { result: number }) {
+  [no.MSG_CLIENT_CONNECTED](data: { result: number | string }) {
     data.result = 1;
   },
-
-  [HEAD.MSG_L_ANTIBOT_QUESTION](
+  [no.MSG_L_ANTIBOT_QUESTION](
     data: {
       question: string;
     },
@@ -146,8 +156,7 @@ export const messageParser = {
   ) {
     data.question = ds.getString4() ?? '';
   },
-
-  [HEAD.MSG_L_CHECK_USER_DATA](
+  [no.MSG_L_CHECK_USER_DATA](
     data: {
       result: number;
       cookie: string;
@@ -157,8 +166,7 @@ export const messageParser = {
     data.result = ds.getLong();
     data.cookie = ds.getString() ?? '';
   },
-
-  [HEAD.MSG_L_AUTH](
+  [no.MSG_L_AUTH](
     data: {
       type: string;
       result: number;
@@ -173,10 +181,10 @@ export const messageParser = {
     data.msg = ds.getString2() ?? '';
   },
 
-  [HEAD.MSG_L_SERVER_LIST](
+  [no.MSG_L_SERVER_LIST](
     data: {
       count: number;
-      [k: string]: string | number;
+      [key: string]: string | number;
     },
     ds,
   ) {
@@ -191,56 +199,61 @@ export const messageParser = {
       data['status' + i] = ds.getShort();
     }
   },
-
-  [HEAD.MSG_L_AGENT_RESULT](
+  [no.MSG_L_AGENT_RESULT](
     data: {
       result: number;
       privilege: number;
       ip: string;
       port: number;
       seed: number;
-      authKey: number;
-      id: number;
       serverName: string;
+      authKey: number;
       serverStatus: number;
       msg: string;
     },
     ds,
   ) {
+    let auth_key1: number | string = ds.getShort();
     data.result = ds.getLong();
-    data.privilege = ds.getShort();
+    data.privilege = ds.getLong();
     data.ip = ds.getString() ?? '';
     data.port = ds.getShort();
     data.seed = ds.getLong();
-    data.authKey = ds.getLong();
-    data.id = ds.getShort();
+    let key: number | string = ds.getShort();
+    key = key ^ 1;
     data.serverName = ds.getString() ?? '';
+    data.port = key ^ data.port;
+    auth_key1 = auth_key1.toString(16).padStart(4, '0');
+    key = key.toString(16).padStart(4, '0');
+    const auth_key = auth_key1 + key;
+    data.authKey = parseInt(auth_key, 16);
     data.serverStatus = ds.getChar();
     data.msg = ds.getString() ?? '';
   },
 
-  [HEAD.MSG_ANSWER_FIELDS](data: Record<string, string>, ds) {
+  [no.MSG_ANSWER_FIELDS](data: Record<string, string>, ds) {
     const num = ds.getShort();
     for (let i = 0; i < num; ++i) {
-      const key = fields[ds.getShort() as unknown as string];
+      const key = fields[ds.getShort() ?? 'unknown'];
+
       data[key] = ds.getString() ?? '';
     }
   },
 
-  [HEAD.MSG_EXISTED_CHAR_LIST]: (
+  [no.MSG_EXISTED_CHAR_LIST](
     data: {
       severState: number;
       count: number;
+      openServerTime: number;
+      account_online: number;
       [k: number]: {
         trading_state: number;
         name: string;
         gid: string;
       };
-      openServerTime: number;
-      account_online: number;
     },
     ds,
-  ) => {
+  ) {
     data.severState = ds.getShort();
     data.count = ds.getShort();
     for (let i = 0; i < data.count; ++i) {
@@ -248,12 +261,20 @@ export const messageParser = {
       buildFields(info, ds);
       data[i] = info;
     }
-
     data.openServerTime = ds.getLong();
     data.account_online = ds.getChar();
   },
-
-  [HEAD.MSG_SWITCH_SERVER](
+  [no.MSG_SWITCH_SERVER](
+    data: {
+      result: number;
+      msg: string;
+    },
+    ds,
+  ) {
+    data.result = ds.getShort();
+    data.msg = ds.getString() ?? '';
+  },
+  [no.MSG_SWITCH_SERVER_EX](
     data: {
       result: number;
       msg: string;
@@ -264,19 +285,8 @@ export const messageParser = {
     data.msg = ds.getString() ?? '';
   },
 
-  [HEAD.MSG_SWITCH_SERVER_EX](
-    data: {
-      result: number;
-      msg: string;
-    },
-    ds,
-  ) {
-    data.result = ds.getShort();
-    data.msg = ds.getString() ?? '';
-  },
-
-  /** 跨服换线 */
-  [HEAD.MSG_SPECIAL_SWITCH_SERVER_EX](
+  // 跨服换线
+  [no.MSG_SPECIAL_SWITCH_SERVER_EX](
     data: {
       result: number;
       msg: string;
@@ -287,7 +297,7 @@ export const messageParser = {
     data.msg = ds.getString() ?? '';
   },
 
-  [HEAD.MSG_ENTER_GAME](
+  [no.MSG_ENTER_GAME](
     data: {
       flag: number;
       dist: string;
@@ -300,15 +310,14 @@ export const messageParser = {
     ds,
   ) {
     data.flag = ds.getShort();
-    data.dist = ds.getString()!;
-    data.name = ds.getString()!;
+    data.dist = ds.getString() ?? '';
+    data.name = ds.getString() ?? '';
     data.time = ds.getLong();
     data.lineNum = ds.getShort();
     data.corss_server_dist = ds.getChar();
     data.time_zone = ds.getSignedChar();
   },
-
-  [HEAD.MSG_UPDATE](
+  [no.MSG_UPDATE](
     data: {
       id: number;
       [k: string]: unknown;
@@ -319,7 +328,7 @@ export const messageParser = {
     buildFields(data, ds);
   },
 
-  [HEAD.MSG_ENTER_ROOM](
+  [no.MSG_ENTER_ROOM](
     data: {
       map_id: number;
       map_name: string;
@@ -335,11 +344,14 @@ export const messageParser = {
     },
     ds,
   ) {
-    data.map_id = ds.getLong();
     data.map_name = ds.getString() ?? '';
     data.room_show_name = ds.getString() ?? '';
+    data.map_id = ds.getLong();
     data.x = ds.getShort();
     data.y = ds.getShort();
+    data.x = data.x ^ 13107;
+    data.y = data.x ^ data.y;
+    data.map_id = data.map_id ^ ((data.x << 8) + data.y);
     data.dir = ds.getChar();
     data.map_index = ds.getLong();
     data.compact_map_index = ds.getShort();
@@ -347,8 +359,7 @@ export const messageParser = {
     data.wall_index = ds.getChar();
     data.is_safe_zone = ds.getChar();
   },
-
-  [HEAD.MSG_MOVED](
+  [no.MSG_MOVED](
     data: {
       id: number;
       x: number;
@@ -357,29 +368,48 @@ export const messageParser = {
     },
     ds,
   ) {
-    data.id = ds.getLong();
     data.x = ds.getShort();
     data.y = ds.getShort();
+    data.id = ds.getLong();
     data.dir = ds.getChar();
   },
-
-  [HEAD.MSG_RANDOM_NAME](data, ds) {
+  [no.MSG_RANDOM_NAME](
+    data: {
+      new_name: string;
+    },
+    ds,
+  ) {
     data.new_name = ds.getString() ?? '';
   },
 
-  [HEAD.MSG_C_START_COMBAT](data, ds) {
+  [no.MSG_C_START_COMBAT](
+    data: {
+      flag: number;
+    },
+    ds,
+  ) {
     data.flag = ds.getShort();
   },
 
-  [HEAD.MSG_C_END_COMBAT](data, ds) {
+  [no.MSG_C_END_COMBAT](
+    data: {
+      flag: number;
+    },
+    ds,
+  ) {
     data.flag = ds.getShort();
   },
 
-  [HEAD.MSG_C_WAIT_COMMAND](data, ds) {
+  [no.MSG_C_WAIT_COMMAND](
+    data: {
+      flag: number;
+    },
+    ds,
+  ) {
     data.flag = ds.getShort();
   },
 
-  [HEAD.MSG_L_WAIT_IN_LINE](
+  [no.MSG_L_WAIT_IN_LINE](
     data: {
       line_name: string;
       expect_time: number;
@@ -405,8 +435,7 @@ export const messageParser = {
     data.gold_coin = ds.getLong();
     data.status = ds.getChar();
   },
-
-  [HEAD.MSG_DIALOG_OK](
+  [no.MSG_DIALOG_OK](
     data: {
       msg: string;
       active: number;
@@ -414,19 +443,25 @@ export const messageParser = {
     },
     ds,
   ) {
-    data.msg = ds.getString() ?? '';
+    data.msg = ds.getString2() ?? '';
     data.active = ds.getShort();
     data.mode = ds.getShort();
   },
-
-  [HEAD.MSG_OTHER_LOGIN](data, ds) {
+  [no.MSG_OTHER_LOGIN](
+    data: {
+      result: number;
+      code: number;
+      msg: string;
+    },
+    ds,
+  ) {
     data.result = ds.getShort();
     data.code = ds.getShort();
-    data.msg = ds.getString();
+    data.msg = ds.getString() ?? '';
   },
 
-  // // 充值订单消息
-  [HEAD.MSG_CHARGE_INFO](
+  // 充值订单消息
+  [no.MSG_CHARGE_INFO](
     data: {
       order_id: string;
       notify_url: string;
@@ -435,14 +470,13 @@ export const messageParser = {
     },
     ds,
   ) {
-    data.order_id = ds.getString()!;
-    data.notify_url = ds.getString()!;
-    data.product_id = ds.getString()!;
+    data.order_id = ds.getString() ?? '';
+    data.notify_url = ds.getString() ?? '';
+    data.product_id = ds.getString() ?? '';
     data.price = ds.getLong();
   },
-
-  // // 通用的通知消息
-  [HEAD.MSG_GENERAL_NOTIFY](
+  // 通用的通知消息
+  [no.MSG_GENERAL_NOTIFY](
     data: {
       notify: number;
       para: string;
@@ -450,11 +484,10 @@ export const messageParser = {
     ds,
   ) {
     data.notify = ds.getShort();
-    data.para = ds.getString()!;
+    data.para = ds.getString() ?? '';
   },
-
   // 更新宠物信息
-  [HEAD.MSG_UPDATE_PETS](
+  [no.MSG_UPDATE_PETS](
     data: {
       count: number;
       [k: number]: {
@@ -467,21 +500,15 @@ export const messageParser = {
   ) {
     data.count = ds.getShort();
     for (let i = 0; i < data.count; ++i) {
-      const info: {
-        no: number;
-        id: number;
-        [k: string]: unknown;
-      } = {
-        no: ds.getChar(),
-        id: ds.getLong(),
-      };
+      const info: any = {};
+      info.no = ds.getChar();
+      info.id = ds.getLong();
       buildPetInfo(info, ds);
       data[i] = info;
     }
   },
-
   // 设置拥有者
-  [HEAD.MSG_SET_OWNER](
+  [no.MSG_SET_OWNER](
     data: {
       id: number;
       owner_id: number;
@@ -491,9 +518,8 @@ export const messageParser = {
     data.id = ds.getLong();
     data.owner_id = ds.getLong();
   },
-
-  // // 自己的摆摊信息
-  [HEAD.MSG_STALL_MINE](
+  // 自己的摆摊信息
+  [no.MSG_STALL_MINE](
     data: {
       dealNum: number;
       sellCash: number;
@@ -520,30 +546,27 @@ export const messageParser = {
     data.stallNum = ds.getShort();
     data.items = {};
     for (let i = 0; i < data.stallNum; ++i) {
-      const item = {
-        name: ds.getString()!,
-        id: ds.getString()!,
-        price: ds.getLong(),
-        pos: ds.getShort(),
-        status: ds.getShort(),
-        startTime: ds.getLong(),
-        endTime: ds.getLong(),
-        level: ds.getShort(),
-        unidentified: ds.getChar(),
-        amount: ds.getShort(),
-        req_level: ds.getShort(),
-        simple_para: ds.getString(),
-        item_polar: ds.getChar(),
-        can_change_price_count: ds.getChar(),
-        init_price: ds.getLong(),
-      };
-
+      const item: any = {};
+      item.name = ds.getString();
+      item.id = ds.getString();
+      item.price = ds.getLong();
+      item.pos = ds.getShort();
+      item.status = ds.getShort();
+      item.startTime = ds.getLong();
+      item.endTime = ds.getLong();
+      item.level = ds.getShort();
+      item.unidentified = ds.getChar();
+      item.amount = ds.getShort();
+      item.req_level = ds.getShort();
+      item.simple_para = ds.getString();
+      item.item_polar = ds.getChar();
+      item.can_change_price_count = ds.getChar();
+      item.init_price = ds.getLong();
       data.items[item.pos] = item;
     }
   },
-
   // 摆摊搜索结果
-  [HEAD.MSG_MARKET_SEARCH_RESULT](
+  [no.MSG_MARKET_SEARCH_RESULT](
     data: {
       count: number;
       itemList: Record<
@@ -569,30 +592,26 @@ export const messageParser = {
   ) {
     data.count = ds.getShort();
     data.itemList = {};
-
     for (let i = 0; i < data.count; ++i) {
-      const item = {
-        name: ds.getString()!,
-        is_my_goods: ds.getChar(),
-        id: ds.getString()!,
-        price: ds.getLong(),
-        state: ds.getShort(),
-        startTime: ds.getLong(),
-        endTime: ds.getLong(),
-        level: ds.getShort(),
-        unidentified: ds.getChar(),
-        amount: ds.getShort(),
-        req_level: ds.getShort(),
-        simple_para: ds.getString()!,
-        item_polar: ds.getChar(),
-      };
-
+      const item: any = {};
+      item.name = ds.getString();
+      item.is_my_goods = ds.getChar();
+      item.id = ds.getString();
+      item.price = ds.getLong();
+      item.state = ds.getShort();
+      item.startTime = ds.getLong();
+      item.endTime = ds.getLong();
+      item.level = ds.getShort();
+      item.unidentified = ds.getChar();
+      item.amount = ds.getShort();
+      item.req_level = ds.getShort();
+      item.simple_para = ds.getString();
+      item.item_polar = ds.getChar();
       data.itemList[i] = item;
     }
   },
-
   // 摆摊列表查询结果
-  [HEAD.MSG_STALL_ITEM_LIST](
+  [no.MSG_STALL_ITEM_LIST](
     data: {
       totalPage: number;
       cur_page: number;
@@ -622,30 +641,26 @@ export const messageParser = {
     data.cur_page = ds.getShort();
     data.count = ds.getShort();
     data.itemList = {};
-
     for (let i = 0; i < data.count; ++i) {
-      const item = {
-        name: ds.getString() ?? '',
-        is_my_goods: ds.getChar(),
-        id: ds.getString() ?? '',
-        price: ds.getLong(),
-        status: ds.getShort(),
-        startTime: ds.getLong(),
-        endTime: ds.getLong(),
-        level: ds.getShort(),
-        unidentified: ds.getChar(),
-        amount: ds.getShort(),
-        req_level: ds.getShort(),
-        simple_para: ds.getString() ?? '',
-        item_polar: ds.getChar(),
-      };
-
+      const item: any = {};
+      item.name = ds.getString();
+      item.is_my_goods = ds.getChar();
+      item.id = ds.getString();
+      item.price = ds.getLong();
+      item.status = ds.getShort();
+      item.startTime = ds.getLong();
+      item.endTime = ds.getLong();
+      item.level = ds.getShort();
+      item.unidentified = ds.getChar();
+      item.amount = ds.getShort();
+      item.req_level = ds.getShort();
+      item.simple_para = ds.getString();
+      item.item_polar = ds.getChar();
       data.itemList[i] = item;
     }
   },
-
   // 自己的金元宝信息
-  [HEAD.MSG_GOLD_STALL_MINE](
+  [no.MSG_GOLD_STALL_MINE](
     data: {
       dealNum: number;
       sellCash: number;
@@ -681,30 +696,28 @@ export const messageParser = {
     data.stallNum = ds.getShort();
     data.items = {};
     for (let i = 0; i < data.stallNum; ++i) {
-      const item = {
-        name: ds.getString()!,
-        id: ds.getString()!,
-        price: ds.getLong(),
-        pos: ds.getShort(),
-        status: ds.getShort(),
-        startTime: ds.getLong(),
-        endTime: ds.getLong(),
-        level: ds.getShort(),
-        unidentified: ds.getChar(),
-        req_level: ds.getShort(),
-        simple_para: ds.getString()!,
-        item_polar: ds.getChar(),
-        can_change_price_count: ds.getChar(),
-        init_price: ds.getLong(),
-        flag_num: ds.getLong(),
-        type: ds.getChar(),
-      };
+      const item: any = {};
+      item.name = ds.getString();
+      item.id = ds.getString();
+      item.price = ds.getLong();
+      item.pos = ds.getShort();
+      item.status = ds.getShort();
+      item.startTime = ds.getLong();
+      item.endTime = ds.getLong();
+      item.level = ds.getShort();
+      item.unidentified = ds.getChar();
+      item.req_level = ds.getShort();
+      item.simple_para = ds.getString();
+      item.item_polar = ds.getChar();
+      item.can_change_price_count = ds.getChar();
+      item.init_price = ds.getLong();
+      item.flag_num = ds.getLong();
+      item.type = ds.getChar();
       data.items[item.pos] = item;
     }
   },
-
   // 金元宝搜索结果
-  [HEAD.MSG_GOLD_STALL_SEARCH_GOODS](
+  [no.MSG_GOLD_STALL_SEARCH_GOODS](
     data: {
       count: number;
       itemList: Record<
@@ -729,29 +742,25 @@ export const messageParser = {
   ) {
     data.count = ds.getShort();
     data.itemList = {};
-
     for (let i = 0; i < data.count; ++i) {
-      const item = {
-        name: ds.getString()!,
-        is_my_goods: ds.getChar(),
-        id: ds.getString()!,
-        price: ds.getLong(),
-        state: ds.getShort(),
-        startTime: ds.getLong(),
-        endTime: ds.getLong(),
-        level: ds.getShort(),
-        unidentified: ds.getChar(),
-        req_level: ds.getShort(),
-        simple_para: ds.getString()!,
-        item_polar: ds.getChar(),
-      };
-
+      const item: any = {};
+      item.name = ds.getString();
+      item.is_my_goods = ds.getChar();
+      item.id = ds.getString();
+      item.price = ds.getLong();
+      item.state = ds.getShort();
+      item.startTime = ds.getLong();
+      item.endTime = ds.getLong();
+      item.level = ds.getShort();
+      item.unidentified = ds.getChar();
+      item.req_level = ds.getShort();
+      item.simple_para = ds.getString();
+      item.item_polar = ds.getChar();
       data.itemList[i] = item;
     }
   },
-
   // 金元宝列表查询结果
-  [HEAD.MSG_GOLD_STALL_GOODS_LIST](
+  [no.MSG_GOLD_STALL_GOODS_LIST](
     data: {
       totalPage: number;
       cur_page: number;
@@ -780,29 +789,25 @@ export const messageParser = {
     data.cur_page = ds.getShort();
     data.count = ds.getShort();
     data.itemList = {};
-
     for (let i = 0; i < data.count; ++i) {
-      const item = {
-        name: ds.getString()!,
-        is_my_goods: ds.getChar(),
-        id: ds.getString()!,
-        price: ds.getLong(),
-        status: ds.getShort(),
-        startTime: ds.getLong(),
-        endTime: ds.getLong(),
-        level: ds.getShort(),
-        unidentified: ds.getChar(),
-        req_level: ds.getShort(),
-        simple_para: ds.getString()!,
-        item_polar: ds.getChar(),
-      };
-
+      const item: any = {};
+      item.name = ds.getString();
+      item.is_my_goods = ds.getChar();
+      item.id = ds.getString();
+      item.price = ds.getLong();
+      item.status = ds.getShort();
+      item.startTime = ds.getLong();
+      item.endTime = ds.getLong();
+      item.level = ds.getShort();
+      item.unidentified = ds.getChar();
+      item.req_level = ds.getShort();
+      item.simple_para = ds.getString();
+      item.item_polar = ds.getChar();
       data.itemList[i] = item;
     }
   },
-
   // 拍卖列表查询结果
-  [HEAD.MSG_SYS_AUCTION_GOODS_LIST](
+  [no.MSG_SYS_AUCTION_GOODS_LIST](
     data: {
       totalPage: number;
       page: number;
@@ -827,24 +832,21 @@ export const messageParser = {
     data.page = ds.getShort();
     data.count = ds.getShort();
     data.goodsList = {};
-
     for (let i = 0; i < data.count; ++i) {
-      const goods = {
-        gid: ds.getString()!,
-        name: ds.getString()!,
-        price: ds.getLong(),
-        endTime: ds.getLong(),
-        level: ds.getLong(),
-        sortIdex: ds.getLong(),
-        isBidder: ds.getChar(),
-        isBided: ds.getChar(),
-      };
+      const goods: any = {};
+      goods.gid = ds.getString();
+      goods.name = ds.getString();
+      goods.price = ds.getLong();
+      goods.endTime = ds.getLong();
+      goods.level = ds.getLong();
+      goods.sortIdex = ds.getLong();
+      goods.isBidder = ds.getChar();
+      goods.isBided = ds.getChar();
       data.goodsList[i] = goods;
     }
   },
-
   // 竞拍返回刷新商品
-  [HEAD.MSG_SYS_AUCTION_UPDATE_GOODS](
+  [no.MSG_SYS_AUCTION_UPDATE_GOODS](
     data: {
       gid: string;
       name: string;
@@ -857,8 +859,8 @@ export const messageParser = {
     },
     ds,
   ) {
-    data.gid = ds.getString()!;
-    data.name = ds.getString()!;
+    data.gid = ds.getString() ?? '';
+    data.name = ds.getString() ?? '';
     data.price = ds.getLong();
     data.endTime = ds.getLong();
     data.level = ds.getLong();
@@ -866,9 +868,8 @@ export const messageParser = {
     data.isBidder = ds.getChar();
     data.isBided = ds.getChar();
   },
-
   // 物品信息
-  [HEAD.MSG_INVENTORY]: (
+  [no.MSG_INVENTORY](
     data: {
       count: number;
       [k: number]: {
@@ -879,7 +880,7 @@ export const messageParser = {
       };
     },
     ds,
-  ) => {
+  ) {
     data.count = ds.getShort();
     for (let i = 0; i < data.count; ++i) {
       const item: any = {};
@@ -894,9 +895,8 @@ export const messageParser = {
       data[i] = item;
     }
   },
-
   // 在别的线路已经登陆
-  [HEAD.MSG_ACCOUNT_IN_OTHER_SERVER](
+  [no.MSG_ACCOUNT_IN_OTHER_SERVER](
     data: {
       result: number;
       msg: string;
@@ -907,7 +907,8 @@ export const messageParser = {
     data.msg = ds.getString() ?? '';
   },
 
-  [HEAD.MSG_SHOW_RECONNECT_PARA](
+  /** @deprecated */
+  [no.MSG_SHOW_RECONNECT_PARA](
     data: {
       dist_name: string;
       end_time: number;
@@ -920,18 +921,19 @@ export const messageParser = {
     data.msg = ds.getString() ?? '';
   },
 
-  [HEAD.MSG_NOTIFY_MISC_EX](
+  [no.MSG_NOTIFY_MISC_EX](
     data: {
       msg: string;
       time: number;
     },
     ds,
   ) {
-    data.msg = ds.getString2()!;
+    data.msg = ds.getString2() ?? '';
     data.time = ds.getLong();
   },
 
-  [HEAD.MSG_REPLY_SERVER_TIME](
+  /** @deprecated */
+  [no.MSG_REPLY_SERVER_TIME](
     data: {
       servertime: number;
       flag: number;
@@ -942,7 +944,7 @@ export const messageParser = {
     data.flag = ds.getLong();
   },
 
-  [HEAD.MSG_CONFIRM_DLG](
+  [no.MSG_CONFIRM_DLG](
     data: {
       tips: string;
       down_count: number;
@@ -952,19 +954,17 @@ export const messageParser = {
     data.tips = ds.getString() ?? '';
     data.down_count = ds.getLong();
   },
-
-  [HEAD.MSG_L_START_LOGIN]: (
+  [no.MSG_L_START_LOGIN](
     data: {
       type: string;
       cookie: string;
     },
     ds,
-  ) => {
-    data.type = ds.getString()!;
-    data.cookie = ds.getString()!;
+  ) {
+    data.type = ds.getString() ?? '';
+    data.cookie = ds.getString() ?? '';
   },
-
-  [HEAD.MSG_PLAY_SCENARIOD](
+  [no.MSG_PLAY_SCENARIOD](
     data: {
       id: number;
       name: string;
@@ -979,17 +979,16 @@ export const messageParser = {
     ds,
   ) {
     data.id = ds.getLong();
-    data.name = ds.getString()!;
+    data.name = ds.getString() ?? '';
     data.portrait = ds.getShort();
     data.pic_no = ds.getShort();
-    data.content = ds.getString2()!;
+    data.content = ds.getString2() ?? '';
     data.isComplete = ds.getShort();
     data.isInCombat = ds.getChar();
     data.playTime = ds.getShort();
-    data.task_type = ds.getString()!;
+    data.task_type = ds.getString() ?? '';
   },
-
-  [HEAD.MSG_L_CHARGE_DATA](
+  [no.MSG_L_CHARGE_DATA](
     data: {
       order_id: string;
       notify_url: string;
@@ -1003,8 +1002,7 @@ export const messageParser = {
     data.product_id = ds.getString() ?? '';
     data.price = ds.getLong();
   },
-
-  [HEAD.MSG_APPEAR](
+  [no.MSG_APPEAR](
     data: {
       id: number;
       x: number;
@@ -1043,11 +1041,11 @@ export const messageParser = {
     data.sub_type = ds.getLong();
     data.owner_id = ds.getLong();
     data.leader_id = ds.getLong();
-    data.name = ds.getString()!;
+    data.name = ds.getString() ?? '';
     data.level = ds.getShort();
-    data.title = ds.getString()!;
-    data.family = ds.getString()!;
-    data.party = ds.getString()!;
+    data.title = ds.getString() ?? '';
+    data.family = ds.getString() ?? '';
+    data.party = ds.getString() ?? '';
     data.status = ds.getLong();
     data.special_icon = ds.getLong();
     data.org_icon = ds.getLong();
@@ -1058,8 +1056,7 @@ export const messageParser = {
     data.shadow_icon = ds.getLong();
     data.shelter_icon = ds.getLong();
   },
-
-  [HEAD.MSG_DISAPPEAR](
+  [no.MSG_DISAPPEAR](
     data: {
       id: number;
       type: number;
@@ -1069,8 +1066,7 @@ export const messageParser = {
     data.id = ds.getLong();
     data.type = ds.getShort();
   },
-
-  [HEAD.MSG_MENU_LIST](
+  [no.MSG_MENU_LIST](
     data: {
       id: number;
       portrait: number;
@@ -1090,8 +1086,7 @@ export const messageParser = {
     data.name = ds.getString() ?? '';
     data.attrib = ds.getChar();
   },
-
-  [HEAD.MSG_TASK_PROMPT](
+  [no.MSG_TASK_PROMPT](
     data: Record<
       string,
       {
@@ -1108,40 +1103,26 @@ export const messageParser = {
         lastAnswer?: string;
       }
     >,
-    ds: DataStream,
+    ds,
   ) {
     const count = ds.getShort();
     for (let i = 0; i < count; ++i) {
-      const task_type = ds.getString() ?? '';
-      const task_desc = ds.getString2() ?? '';
-      const task_prompt = ds.getString2() ?? '';
-      const refresh = ds.getShort();
-      const task_end_time = ds.getLong();
-      const attrib = ds.getShort();
-      const reward = ds.getString2() ?? '';
-      let show_name = ds.getString() ?? '';
-
-      if ('' == show_name) show_name = task_type;
-
-      const task_extra_para = ds.getString() ?? '';
-      const task_state = ds.getString() ?? '';
-
-      data[task_type] = {
-        task_type,
-        task_desc,
-        task_prompt,
-        refresh,
-        task_end_time,
-        attrib,
-        reward,
-        show_name,
-        task_extra_para,
-        task_state,
-      };
+      const task: any = {};
+      task.task_type = ds.getString() ?? '';
+      task.task_desc = ds.getString2() ?? '';
+      task.task_prompt = ds.getString2() ?? '';
+      task.refresh = ds.getShort();
+      task.task_end_time = ds.getLong();
+      task.attrib = ds.getShort();
+      task.reward = ds.getString2();
+      task.show_name = ds.getString();
+      if ('' == task.show_name) task.show_name = task.task_type;
+      task.task_extra_para = ds.getString();
+      task.task_state = ds.getString();
+      data[task.task_type] = task;
     }
   },
-
-  [HEAD.MSG_PLAY_INSTRUCTION](
+  [no.MSG_PLAY_INSTRUCTION](
     data: {
       guideId: number;
     },
@@ -1149,8 +1130,7 @@ export const messageParser = {
   ) {
     data.guideId = ds.getShort();
   },
-
-  [HEAD.MSG_GOODS_LIST]: (
+  [no.MSG_GOODS_LIST](
     data: {
       shipper: number;
       shopType: number;
@@ -1172,41 +1152,39 @@ export const messageParser = {
       tax: number;
     },
     ds,
-  ) => {
+  ) {
     data.shipper = ds.getLong();
     data.shopType = ds.getShort(); // 0为药店   1为杂货店
     data.pk_add = ds.getShort();
     data.discount = ds.getShort();
     data.server_type = ds.getShort();
     data.count = ds.getShort();
-
-    data.goods = {};
+    const goods: any = {};
     for (let i = 0; i < data.count; ++i) {
       const goods_no = ds.getShort();
       const pay_type = ds.getLong();
-      const _itemCount = ds.getShort();
+      const itemCount = ds.getShort();
       const name = ds.getString();
       const value = ds.getLong();
       const level = ds.getShort();
       const type = ds.getChar(); // 商品分类，未分类时为 0
-
       if (!name) {
         continue;
       }
-
-      data.goods[name] = {
-        goods_no: goods_no,
-        pay_type: pay_type,
-        name: name,
-        value: value,
-        level: level,
-        type: type,
+      goods[name] = {
+        goods_no,
+        pay_type,
+        name,
+        value,
+        level,
+        type,
+        itemCount,
       };
     }
+    data.goods = goods;
     data.tax = ds.getShort();
   },
-
-  [HEAD.MSG_OPEN_EXCHANGE_SHOP](
+  [no.MSG_OPEN_EXCHANGE_SHOP](
     data: {
       type: number;
       count: number;
@@ -1225,17 +1203,14 @@ export const messageParser = {
     data.count = ds.getShort();
     data.items = {};
     for (let i = 0; i < data.count; ++i) {
-      const item = {
-        name: ds.getString() ?? '',
-        price: ds.getLong(),
-        payName: ds.getString() ?? '',
-      };
-
+      const item: any = {};
+      item.name = ds.getString() ?? '';
+      item.price = ds.getLong();
+      item.payName = ds.getString() ?? '';
       data.items[item.name] = item;
     }
   },
-
-  [HEAD.MSG_SUBMIT_PET](
+  [no.MSG_SUBMIT_PET](
     data: {
       petName: string;
       petState: number;
@@ -1244,11 +1219,10 @@ export const messageParser = {
     ds,
   ) {
     data.type = ds.getShort();
-    data.petName = ds.getString()!;
+    data.petName = ds.getString() ?? '';
     data.petState = ds.getLong();
   },
-
-  [HEAD.MSG_INSIDER_INFO](
+  [no.MSG_INSIDER_INFO](
     data: {
       vipType: number;
     },
@@ -1260,8 +1234,7 @@ export const messageParser = {
     ds.getChar();
     ds.getChar();
   },
-
-  [HEAD.MSG_UPDATE_TEAM_LIST](
+  [no.MSG_UPDATE_TEAM_LIST](
     data: {
       members: Record<
         number,
@@ -1284,7 +1257,7 @@ export const messageParser = {
     ds,
   ) {
     const count = ds.getShort();
-    data.members = {};
+    const members: any = {};
     for (let i = 0; i < count; ++i) {
       const member: any = {};
       member.id = ds.getLong();
@@ -1303,11 +1276,11 @@ export const messageParser = {
       member.suit_light_effect = ds.getLong();
       member.recent_raise_bad = ds.getLong();
       member.index = i;
-      data.members[member.id] = member;
+      members[member.id] = member;
     }
+    data.members = members;
   },
-
-  [HEAD.MSG_MATCH_TEAM_STATE](
+  [no.MSG_MATCH_TEAM_STATE](
     data: {
       state: number;
       type: number;
@@ -1319,8 +1292,7 @@ export const messageParser = {
       data.type = ds.getChar();
     }
   },
-
-  [HEAD.MSG_TEAM_MOVED](
+  [no.MSG_TEAM_MOVED](
     data: {
       id: number;
       x: number;
@@ -1334,8 +1306,7 @@ export const messageParser = {
     data.y = ds.getShort();
     data.map_id = ds.getLong();
   },
-
-  [HEAD.MSG_MESSAGE_EX](
+  [no.MSG_MESSAGE_EX](
     data: {
       channel: number;
       id: number;
@@ -1352,19 +1323,17 @@ export const messageParser = {
   ) {
     data.channel = ds.getShort();
     data.id = ds.getLong();
-    data.name = ds.getString()!;
-    data.msg = ds.getString2()!;
+    data.name = ds.getString() ?? '';
+    data.msg = ds.getString2() ?? '';
     data.time = ds.getLong();
     data.privilege = ds.getShort();
-    data.server_name = ds.getString()!;
+    data.server_name = ds.getString() ?? '';
     data.show_extra = ds.getShort();
     data.compress = ds.getShort();
     data.orgLength = ds.getShort();
-
     // todo : 其它数据不关心
   },
-
-  [HEAD.MSG_PARTY_LIST_EX](
+  [no.MSG_PARTY_LIST_EX](
     data: {
       type: string;
       count: number;
@@ -1381,24 +1350,20 @@ export const messageParser = {
     },
     ds,
   ) {
-    data.type = ds.getString()!;
+    data.type = ds.getString() ?? '';
     data.count = ds.getShort();
     data.partiesInfo = {};
-
     for (let i = 0; i < data.count; ++i) {
-      const party = {
-        partyId: ds.getString()!, // 帮派ID
-        partyName: ds.getString()!, // 帮派名称
-        partyLevel: ds.getShort(),
-        population: ds.getShort(),
-        construct: ds.getLong(),
-      };
-
+      const party: any = {};
+      party.partyId = ds.getString(); // 帮派ID
+      party.partyName = ds.getString(); // 帮派名称
+      party.partyLevel = ds.getShort();
+      party.population = ds.getShort();
+      party.construct = ds.getLong();
       data.partiesInfo[i] = party;
     }
   },
-
-  [HEAD.MSG_SYNC_MESSAGE](data, ds) {
+  [no.MSG_SYNC_MESSAGE](data, ds) {
     const dataLen = ds.getDataLen();
     const msgLen = ds.getShort();
     if (dataLen != msgLen) {
@@ -1406,25 +1371,20 @@ export const messageParser = {
       console.log('Invalid MSG_SYNC_MESSAGE');
       return;
     }
-
     data.sync_msg = ds.getShort();
-
-    const msgStr = HEAD[data.sync_msg];
-    if ('MSG_TASK_PROMPT' != msgStr) {
+    const msgStr = no[data.sync_msg];
+    if ('MSG_TASK_PROMPT' !== msgStr) {
       // 不需要处理
       return;
     }
-
-    const func = messageParser[data.sync_msg as 61663];
+    const func = messageParser[data.sync_msg as no.MSG_PARTY_LIST_EX];
     if (!func) {
       // 没有解析函数
       return;
     }
-
     func(data, ds);
   },
-
-  [HEAD.MSG_REQUEST_SERVER_STATUS](
+  [no.MSG_REQUEST_SERVER_STATUS](
     data: {
       count: number;
       list: Record<number, string>;
@@ -1435,21 +1395,18 @@ export const messageParser = {
     data.count = ds.getShort();
     data.list = {};
     data.size = 0;
-
     for (let i = 0; i < data.count; ++i) {
       ds.getShort();
-      const name = ds.getString()!;
+      const name = ds.getString() ?? '';
       ds.getString();
       const status = ds.getShort();
-
       if (status <= 4) {
         data.list[data.size] = name;
         ++data.size;
       }
     }
   },
-
-  [HEAD.MSG_NOTIFY_SECURITY_CODE](
+  [no.MSG_NOTIFY_SECURITY_CODE](
     data: {
       choices: number[];
       answer: string;
@@ -1463,22 +1420,39 @@ export const messageParser = {
     data.finishTime = ds.getLong();
     data.triggerTime = ds.getLong();
   },
-  // [HEAD.MSG_MAILBOX_REFRESH](data, ds) {
-  //     let count = ds.getShort();
-  //     for (var i = 0; i < count; ++i) {
-  //         var info = {}
-  //         info.id = ds.getString()
-  //         info.type =ds.getShort()
-  //         info.sender = ds.getString()
-  //         info.title = ds.getString()
-  //         info.msg =ds.getString2()
-  //         info.attachment = ds.getString2()
-  //         info.create_time = ds.getLong()
-  //         info.expired_time = ds.getLong()
-  //         info.status = ds.getShort();
-  //         data[i] = info;
-  //     }
-  // }
+  [no.MSG_MAILBOX_REFRESH](
+    data: Record<
+      number,
+      {
+        id: string;
+        type: number;
+        sender: string;
+        title: string;
+        msg: string;
+        attachment: string;
+        create_time: number;
+        expired_time: number;
+        status: number;
+      }
+    >,
+    ds,
+  ) {
+    const count = ds.getShort();
+
+    for (let i = 0; i < count; ++i) {
+      const info: any = {};
+      info.id = ds.getString() ?? '';
+      info.type = ds.getShort();
+      info.sender = ds.getString() ?? '';
+      info.title = ds.getString() ?? '';
+      info.msg = ds.getString2() ?? '';
+      info.attachment = ds.getString2();
+      info.create_time = ds.getLong();
+      info.expired_time = ds.getLong();
+      info.status = ds.getShort();
+      data[i] = info;
+    }
+  },
 } satisfies MessageParserType;
 
 type MessageParserType<T = any> = Record<

@@ -1,9 +1,9 @@
 import type { DataStream } from './data-stream';
-import { HEAD } from './head';
+import { no } from './head';
 
 export const sendParser = {
-  [HEAD.CMD_CHAT_EX](
-    ds: DataStream,
+  [no.CMD_CHAT_EX](
+    ds,
     data: {
       channel: number;
       comp: number;
@@ -23,8 +23,8 @@ export const sendParser = {
     ds.putString('');
   },
 
-  [HEAD.CMD_ECHO](
-    ds: DataStream,
+  [no.CMD_ECHO](
+    ds,
     data: {
       current_time: number;
       peer_time: number;
@@ -34,8 +34,8 @@ export const sendParser = {
     ds.putLong(data.peer_time);
   },
 
-  [HEAD.MSG_REPLY_ECHO](
-    ds: DataStream,
+  [no.MSG_REPLY_ECHO](
+    ds,
     data: {
       reply_time: number;
     },
@@ -43,8 +43,8 @@ export const sendParser = {
     ds.putLong(data.reply_time);
   },
 
-  [HEAD.CMD_L_GET_ANTIBOT_QUESTION](
-    ds: DataStream,
+  [no.CMD_L_GET_ANTIBOT_QUESTION](
+    ds,
     data: {
       account: string;
     },
@@ -52,8 +52,8 @@ export const sendParser = {
     ds.putString(data.account);
   },
 
-  [HEAD.CMD_L_CHECK_USER_DATA](
-    ds: DataStream,
+  [no.CMD_L_CHECK_USER_DATA](
+    ds,
     data: {
       data: string;
     },
@@ -61,38 +61,41 @@ export const sendParser = {
     ds.putString4(data.data);
   },
 
-  [HEAD.CMD_L_ACCOUNT](
+  [no.CMD_L_ACCOUNT](
     ds,
     data: {
-      type?: string | null;
+      type: string;
       account: string;
       pwd: string;
-      mac: string;
       data: string;
       lock: string;
       dist: string;
-      auth3rd: number;
-      ver: string;
     },
   ) {
     ds.putString(data.type ?? 'normal');
     ds.putString(data.account);
     ds.putString(data.pwd);
-    ds.putString(data.mac);
+    ds.putString(
+      ':82B19DDD536D010D06E863D629FD3C480BE004C53ABFC77957904BE4751595ADE0AC55288CD489915B558C7B97F2BD380E57BA7EC70F30BF3F5B2951910F5CB78663592B3ABCCA18:',
+    );
+    ds.putString(':44285693B3C64376D8D3D76F08B80CAA:');
     ds.putString(data.data);
     ds.putString(data.lock);
     ds.putString(data.dist);
-    ds.putChar(data.auth3rd);
-    ds.putString('channel');
-    ds.putString('os_ver');
-    ds.putString('term_info');
-    ds.putString('imei');
-    ds.putString(data.ver);
+    ds.putChar(1);
+    ds.putString('110001');
+    ds.putString(':4C0BFF83DD2D74FF:');
+    ds.putString(':2BC51492002B2D05CC4B9C81C5A8760C:');
+    ds.putString(':610ED49DCA44A8294B297A5C0919A980:');
+    ds.putString('2.072r.0617');
+    ds.putChar(2);
     ds.putChar(0);
+    ds.putString('110001');
+    ds.putString2('');
   },
 
-  [HEAD.CMD_L_GET_SERVER_LIST](
-    ds: DataStream,
+  [no.CMD_L_GET_SERVER_LIST](
+    ds,
     data: {
       account: string;
       auth_key: number;
@@ -104,7 +107,7 @@ export const sendParser = {
     ds.putString(data.dist);
   },
 
-  [HEAD.CMD_L_CLIENT_CONNECT_AGENT](
+  [no.CMD_L_CLIENT_CONNECT_AGENT](
     ds,
     data: {
       account: string;
@@ -117,20 +120,15 @@ export const sendParser = {
     ds.putString(data.server);
   },
 
-  [HEAD.CMD_LOGIN](
+  [no.CMD_LOGIN](
     ds,
     data: {
       user: string;
-      auth_key: number | null;
+      auth_key: number;
       seed: number;
       emulator: number;
       sight_scope: number;
       version: string;
-      clientid: string;
-      signature: string;
-      clientname: string;
-      netStatus?: number;
-      adult?: number;
     },
   ) {
     ds.putString(data.user);
@@ -139,25 +137,28 @@ export const sendParser = {
     ds.putChar(data.emulator);
     ds.putChar(data.sight_scope);
     ds.putString(data.version);
-    ds.putString(data.clientid);
+    ds.putString('8c36096320cb1acb65a478d4a8430ddd');
     ds.putShort(0); // 网络状态
     ds.putChar(1); // 实名认证，参数1表示已实名，已成年，ADULT_TRUE
-    ds.putString(data.signature);
-    ds.putString(data.clientname);
+    ds.putString('6578B31A0D39E478E1E70A1E2BA2C431');
+    ds.putString('com.gbits.Asktao.Mobilf');
     ds.putChar(0); // 红手指
+    ds.putLong(4);
+    ds.putChar(1);
   },
 
-  [HEAD.CMD_LOAD_EXISTED_CHAR](
-    ds: DataStream,
+  [no.CMD_LOAD_EXISTED_CHAR](
+    ds,
     data: {
       char_name: string;
     },
   ) {
     ds.putString(data.char_name);
+    ds.putString('');
   },
 
-  [HEAD.CMD_CREATE_NEW_CHAR](
-    ds: DataStream,
+  [no.CMD_CREATE_NEW_CHAR](
+    ds,
     data: {
       char_name: string;
       gender: number;
@@ -169,12 +170,12 @@ export const sendParser = {
     ds.putShort(data.polar);
   },
 
-  [HEAD.CMD_LOGOUT](_ds, _data) {
+  [no.CMD_LOGOUT](_ds, _data) {
     void 0;
   },
 
-  [HEAD.CMD_SWITCH_SERVER](
-    ds: DataStream,
+  [no.CMD_SWITCH_SERVER](
+    ds,
     data: {
       serverName: string;
     },
@@ -182,8 +183,8 @@ export const sendParser = {
     ds.putString(data.serverName);
   },
 
-  [HEAD.CMD_TELEPORT](
-    ds: DataStream,
+  [no.CMD_TELEPORT](
+    ds,
     data: {
       map_id: number;
       x: number;
@@ -196,14 +197,16 @@ export const sendParser = {
     ds.putChar(0);
   },
 
-  [HEAD.CMD_MULTI_MOVE_TO](
+  [no.CMD_MULTI_MOVE_TO](
     ds,
     data: {
       id: number;
       map_id: number;
       map_index: number;
       count: number;
-      [k: string]: number;
+      dir: number;
+      send_time: number;
+      [key: string]: number;
     },
   ) {
     ds.putLong(data.id);
@@ -211,6 +214,7 @@ export const sendParser = {
     ds.putLong(data.map_index);
     const num = data.count;
     ds.putShort(num);
+
     for (let i = 0; i < num; ++i) {
       ds.putShort(data['x' + i]);
       ds.putShort(data['y' + i]);
@@ -224,8 +228,8 @@ export const sendParser = {
     ds.putLong(data.send_time);
   },
 
-  [HEAD.CMD_GENERAL_NOTIFY](
-    ds: DataStream,
+  [no.CMD_GENERAL_NOTIFY](
+    ds,
     data: {
       type: number;
       para1: string;
@@ -237,12 +241,17 @@ export const sendParser = {
     ds.putString(data.para2);
   },
 
-  // p[no.CMD_RANDOM_NAME] = function(ds, data) {
-  //     ds.putChar(data.gender);
-  // }
+  [no.CMD_RANDOM_NAME](
+    ds,
+    data: {
+      gender: number;
+    },
+  ) {
+    ds.putChar(data.gender);
+  },
 
-  [HEAD.CMD_C_END_ANIMATE](
-    ds: DataStream,
+  [no.CMD_C_END_ANIMATE](
+    ds,
     data: {
       ans: number;
     },
@@ -250,8 +259,8 @@ export const sendParser = {
     ds.putLong(data.ans);
   },
 
-  [HEAD.CMD_SET_SETTING](
-    ds: DataStream,
+  [no.CMD_SET_SETTING](
+    ds,
     data: {
       key: string;
       value: number;
@@ -261,7 +270,7 @@ export const sendParser = {
     ds.putShort(data.value);
   },
 
-  [HEAD.CMD_L_REQUEST_LINE_INFO](
+  [no.CMD_L_REQUEST_LINE_INFO](
     ds,
     data: {
       account: string;
@@ -270,8 +279,8 @@ export const sendParser = {
     ds.putString(data.account);
   },
 
-  [HEAD.CMD_SET_STALL_GOODS](
-    ds: DataStream,
+  [no.CMD_SET_STALL_GOODS](
+    ds,
     data: {
       inventoryPos: number;
       price: number;
@@ -287,8 +296,8 @@ export const sendParser = {
     ds.putShort(data.amount);
   },
 
-  [HEAD.CMD_MARKET_SEARCH_ITEM](
-    ds: DataStream,
+  [no.CMD_MARKET_SEARCH_ITEM](
+    ds,
     data: {
       key: string;
       extra: string;
@@ -300,8 +309,8 @@ export const sendParser = {
     ds.putChar(data.type);
   },
 
-  [HEAD.CMD_BUY_FROM_STALL](
-    ds: DataStream,
+  [no.CMD_BUY_FROM_STALL](
+    ds,
     data: {
       id: string;
       path_str: string;
@@ -319,12 +328,12 @@ export const sendParser = {
     ds.putShort(data.amount);
   },
 
-  [HEAD.CMD_SYS_AUCTION_GOODS_LIST](_ds, _data) {
+  [no.CMD_SYS_AUCTION_GOODS_LIST](_ds, _data) {
     void 0;
   },
 
-  [HEAD.CMD_SYS_AUCTION_BID_GOODS](
-    ds: DataStream,
+  [no.CMD_SYS_AUCTION_BID_GOODS](
+    ds,
     data: {
       goods_gid: string;
       bid_price: number;
@@ -336,23 +345,23 @@ export const sendParser = {
     ds.putLong(data.price);
   },
 
-  [HEAD.CMD_GOLD_STALL_OPEN_MY](_ds, _data) {
+  [no.CMD_GOLD_STALL_OPEN_MY](_ds, _data) {
     void 0;
   },
 
-  [HEAD.CMD_GOLD_STALL_OPEN](
-    ds: DataStream,
+  [no.CMD_GOLD_STALL_OPEN](
+    ds,
     data: {
       path: string;
-      page_str: string;
+      page: string;
     },
   ) {
     ds.putString(data.path);
-    ds.putString(data.page_str);
+    ds.putString(data.page);
   },
 
-  [HEAD.CMD_GOLD_STALL_PUT_GOODS](
-    ds: DataStream,
+  [no.CMD_GOLD_STALL_PUT_GOODS](
+    ds,
     data: {
       inventoryPos: number;
       price: number;
@@ -366,8 +375,8 @@ export const sendParser = {
     ds.putShort(data.type);
   },
 
-  [HEAD.CMD_GOLD_STALL_REMOVE_GOODS](
-    ds: DataStream,
+  [no.CMD_GOLD_STALL_REMOVE_GOODS](
+    ds,
     data: {
       goods_gid: string;
     },
@@ -375,8 +384,8 @@ export const sendParser = {
     ds.putString(data.goods_gid);
   },
 
-  [HEAD.CMD_GOLD_STALL_SEARCH_GOODS](
-    ds: DataStream,
+  [no.CMD_GOLD_STALL_SEARCH_GOODS](
+    ds,
     data: {
       key: string;
       extra: string;
@@ -388,8 +397,8 @@ export const sendParser = {
     ds.putChar(data.type);
   },
 
-  [HEAD.CMD_GOLD_STALL_BUY_GOODS](
-    ds: DataStream,
+  [no.CMD_GOLD_STALL_BUY_GOODS](
+    ds,
     data: {
       id: string;
       path_str: string;
@@ -405,12 +414,12 @@ export const sendParser = {
     ds.putChar(data.type);
   },
 
-  [HEAD.CMD_GOLD_STALL_TAKE_CASH](_ds, _data) {
+  [no.CMD_GOLD_STALL_TAKE_CASH](_ds, _data) {
     void 0;
   },
 
-  [HEAD.CMD_TRADING_SELL_ROLE](
-    ds: DataStream,
+  [no.CMD_TRADING_SELL_ROLE](
+    ds,
     data: {
       price: number;
       appointee: string;
@@ -420,8 +429,8 @@ export const sendParser = {
     ds.putString(data.appointee);
   },
 
-  [HEAD.CMD_TRADING_CANCEL_ROLE](
-    ds: DataStream,
+  [no.CMD_TRADING_CANCEL_ROLE](
+    ds,
     data: {
       gid: string;
     },
@@ -429,8 +438,8 @@ export const sendParser = {
     ds.putString(data.gid);
   },
 
-  [HEAD.CMD_CONFIRM_RESULT](
-    ds: DataStream,
+  [no.CMD_CONFIRM_RESULT](
+    ds,
     data: {
       result: string;
     },
@@ -438,8 +447,8 @@ export const sendParser = {
     ds.putString(data.result);
   },
 
-  [HEAD.CMD_OPER_SCENARIOD](
-    ds: DataStream,
+  [no.CMD_OPER_SCENARIOD](
+    ds,
     data: {
       id: number;
       type: number;
@@ -451,12 +460,12 @@ export const sendParser = {
     ds.putString(data.para);
   },
 
-  [HEAD.CMD_QUIT_TEAM](_ds, _data) {
+  [no.CMD_QUIT_TEAM](_ds, _data) {
     void 0;
   },
 
-  [HEAD.CMD_REQUEST_JOIN](
-    ds: DataStream,
+  [no.CMD_REQUEST_JOIN](
+    ds,
     data: {
       peer_name: string;
       id: number;
@@ -468,8 +477,8 @@ export const sendParser = {
     ds.putString(data.ask_type);
   },
 
-  [HEAD.CMD_START_MATCH_TEAM_LEADER](
-    ds: DataStream,
+  [no.CMD_START_MATCH_TEAM_LEADER](
+    ds,
     data: {
       type: number;
       minLevel: number;
@@ -481,17 +490,8 @@ export const sendParser = {
     ds.putShort(data.maxLevel);
   },
 
-  [HEAD.CMD_SEVENDAY_GIFT_FETCH](
-    ds: DataStream,
-    data: {
-      type: number;
-    },
-  ) {
-    ds.putChar(data.type);
-  },
-
-  [HEAD.CMD_L_START_RECHARGE](
-    ds: DataStream,
+  [no.CMD_L_START_RECHARGE](
+    ds,
     data: {
       account: string;
       chargeType: number;
@@ -501,8 +501,8 @@ export const sendParser = {
     ds.putShort(data.chargeType); // 充值类型
   },
 
-  [HEAD.CMD_L_CHARGE_LIST](
-    ds: DataStream,
+  [no.CMD_L_CHARGE_LIST](
+    ds,
     data: {
       account: string;
     },
@@ -510,8 +510,8 @@ export const sendParser = {
     ds.putString(data.account); // 账号
   },
 
-  [HEAD.CMD_L_START_BUY_INSIDER](
-    ds: DataStream,
+  [no.CMD_L_START_BUY_INSIDER](
+    ds,
     data: {
       account: string;
       type: number;
@@ -521,8 +521,8 @@ export const sendParser = {
     ds.putChar(data.type); // 会员类型
   },
 
-  [HEAD.CMD_OPEN_MENU](
-    ds: DataStream,
+  [no.CMD_OPEN_MENU](
+    ds,
     data: {
       id: number;
       type: number;
@@ -532,8 +532,8 @@ export const sendParser = {
     ds.putChar(data.type);
   },
 
-  [HEAD.CMD_CLOSE_MENU](
-    ds: DataStream,
+  [no.CMD_CLOSE_MENU](
+    ds,
     data: {
       id: number;
     },
@@ -541,8 +541,8 @@ export const sendParser = {
     ds.putLong(data.id);
   },
 
-  [HEAD.CMD_SELECT_MENU_ITEM](
-    ds: DataStream,
+  [no.CMD_SELECT_MENU_ITEM](
+    ds,
     data: {
       id: number;
       menu_item: string;
@@ -554,8 +554,8 @@ export const sendParser = {
     ds.putString(data.para);
   },
 
-  [HEAD.CMD_EQUIP](
-    ds: DataStream,
+  [no.CMD_EQUIP](
+    ds,
     data: {
       pos: number;
       equip_part: number;
@@ -565,8 +565,8 @@ export const sendParser = {
     ds.putChar(data.equip_part);
   },
 
-  [HEAD.CMD_APPLY](
-    ds: DataStream,
+  [no.CMD_APPLY](
+    ds,
     data: {
       pos: number;
       amount: number;
@@ -576,8 +576,8 @@ export const sendParser = {
     ds.putShort(data.amount);
   },
 
-  [HEAD.CMD_LEARN_SKILL](
-    ds: DataStream,
+  [no.CMD_LEARN_SKILL](
+    ds,
     data: {
       id: number;
       skill_no: number;
@@ -589,8 +589,8 @@ export const sendParser = {
     ds.putShort(data.up_level);
   },
 
-  [HEAD.CMD_GOODS_BUY](
-    ds: DataStream,
+  [no.CMD_GOODS_BUY](
+    ds,
     data: {
       shipper: number;
       pos: number;
@@ -604,8 +604,8 @@ export const sendParser = {
     ds.putShort(data.to_pos);
   },
 
-  [HEAD.CMD_EXCHANGE_GOODS](
-    ds: DataStream,
+  [no.CMD_EXCHANGE_GOODS](
+    ds,
     data: {
       type: number;
       name: string;
@@ -617,8 +617,8 @@ export const sendParser = {
     ds.putShort(data.amount);
   },
 
-  [HEAD.CMD_SHIMEN_TASK_DONATE](
-    ds: DataStream,
+  [no.CMD_SHIMEN_TASK_DONATE](
+    ds,
     data: {
       money: number;
     },
@@ -626,8 +626,8 @@ export const sendParser = {
     ds.putLong(data.money);
   },
 
-  [HEAD.CMD_GATHER_UP](
-    ds: DataStream,
+  [no.CMD_GATHER_UP](
+    ds,
     data: {
       id: number;
       para: number;
@@ -637,8 +637,8 @@ export const sendParser = {
     ds.putChar(data.para);
   },
 
-  [HEAD.CMD_SELECT_CURRENT_PET](
-    ds: DataStream,
+  [no.CMD_SELECT_CURRENT_PET](
+    ds,
     data: {
       id: number;
       pet_status: number;
@@ -648,22 +648,22 @@ export const sendParser = {
     ds.putShort(data.pet_status);
   },
 
-  [HEAD.CMD_AUTO_FIGHT_SET_DATA](
-    ds: DataStream,
+  [no.CMD_AUTO_FIGHT_SET_DATA](
+    ds,
     data: {
       id: number;
     },
   ) {
     ds.putLong(data.id); // 对象id
     ds.putChar(2); // 没蓝情况下，普攻还是补蓝
-    ds.putChar(0); // 当前使用的自动战斗索引，1 表示使用组合自动战斗，0 表示使用普通自动战斗
+    ds.putChar(1); // 当前使用的自动战斗索引，1 表示使用组合自动战斗，0 表示使用普通自动战斗
     ds.putChar(3); // 普通自动战斗动作
     ds.putLong(501); // 力破千钧
     ds.putShort(0); // 组合自动战斗条数
   },
 
-  [HEAD.CMD_CONSOLE_PASS_TASK_STATE](
-    ds: DataStream,
+  [no.CMD_CONSOLE_PASS_TASK_STATE](
+    ds,
     data: {
       name: string;
       state: string;
@@ -677,13 +677,13 @@ export const sendParser = {
     ds.putString(data.ver);
   },
 
-  [HEAD.CMD_OTHER_MOVE_TO](
+  [no.CMD_OTHER_MOVE_TO](
     ds,
     data: {
       id: number;
       map_id: number;
-      map_index: number;
       count: number;
+      dir: number;
       [key: string]: number;
     },
   ) {
@@ -696,7 +696,7 @@ export const sendParser = {
     ds.putShort(data.dir);
   },
 
-  [HEAD.CMD_QUERY_PARTYS](
+  [no.CMD_QUERY_PARTYS](
     ds,
     data: {
       type: string;
@@ -707,7 +707,7 @@ export const sendParser = {
     ds.putString(data.para);
   },
 
-  [HEAD.CMD_CREATE_PARTY](
+  [no.CMD_CREATE_PARTY](
     ds,
     data: {
       name: string;
@@ -718,35 +718,30 @@ export const sendParser = {
     ds.putString(data.announce);
   },
 
-  [HEAD.CMD_OPEN_ONLINE_MALL](
-    ds,
-    data: {
-      name: string;
-      para: string;
-    },
-  ) {
-    ds.putString(data.name);
-    ds.putString(data.para);
+  [no.CMD_OPEN_ONLINE_MALL](ds, _data) {
+    ds.putString('');
+    ds.putString('');
   },
 
-  [HEAD.CMD_BUY_FROM_ONLINE_MALL](
+  [no.CMD_BUY_FROM_ONLINE_MALL](
     ds,
     data: {
       id: string;
       num: number;
     },
   ) {
-    ds.putString(data.id);
-    ds.putShort(data.num);
+    ds.putString(data.id); //编号
+    ds.putShort(data.num); //数量num
     ds.putString('');
-    ds.putString('gold_coin');
+    ds.putString('');
   },
 
-  // p[no.CMD_REQUEST_SERVER_STATUS] = function(ds, data) {
-  // }
+  [no.CMD_REQUEST_SERVER_STATUS](_ds, _data) {
+    void 0;
+  },
 
-  [HEAD.CMD_REFRESH_TASK_LOG](
-    ds: DataStream,
+  [no.CMD_REFRESH_TASK_LOG](
+    ds,
     data: {
       name: string;
     },
@@ -754,13 +749,90 @@ export const sendParser = {
     ds.putString(data.name);
   },
 
-  [HEAD.CMD_ANSWER_SECURITY_CODE](
-    ds: DataStream,
+  [no.CMD_ANSWER_SECURITY_CODE](
+    ds,
     data: {
       answer: number;
     },
   ) {
     ds.putLong(data.answer);
+  },
+
+  [no.CMD_MAILBOX_OPERATE](
+    ds,
+    data: {
+      type: number;
+      mailId: string;
+      operate: number;
+    },
+  ) {
+    ds.putShort(data.type);
+    ds.putString2(data.mailId);
+    ds.putShort(data.operate);
+  },
+
+  [no.MSG_BUY_SHUADAO_RUYI_POINT](
+    ds,
+    data: {
+      num: number;
+    },
+  ) {
+    ds.putChar(data.num);
+  },
+
+  [no.CMD_SET_SHUADAO_RUYI_STATE](
+    ds,
+    data: {
+      type: number;
+    },
+  ) {
+    ds.putChar(data.type);
+  },
+
+  [no.CMD_NEW_LOTTERY_DRAW](
+    ds,
+    data: {
+      type: number;
+    },
+  ) {
+    ds.putChar(data.type);
+  },
+
+  [no.CMD_SEVENDAY_GIFT_FETCH](
+    ds,
+    data: {
+      type: number;
+    },
+  ) {
+    ds.putChar(data.type);
+  },
+
+  [no.CMD_SELECT_CURRENT_MOUNT](
+    ds,
+    data: {
+      petId: number;
+    },
+  ) {
+    ds.putLong(data.petId);
+  },
+
+  [no.CMD_SET_RECOMMEND_ATTRIB](
+    ds,
+    data: {
+      petId: number;
+      con: number;
+      wiz: number;
+      str: number;
+      dex: number;
+    },
+  ) {
+    ds.putLong(data.petId);
+    ds.putChar(data.con);
+    ds.putChar(data.wiz);
+    ds.putChar(data.str);
+    ds.putChar(data.dex);
+    ds.putChar(1);
+    ds.putChar(2);
   },
 } satisfies SendParserType;
 

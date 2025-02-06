@@ -124,12 +124,20 @@ export interface DummyAppContext {
   /** 是否开启调试模式 */
   debugOn?: boolean;
   logger?: DummyLogger;
+  genCharName: ({ gender, account }: { gender: number; account: string }) => {
+    new_name: string;
+  };
 }
+
+// export interface DummyClientContext {
+
+// }
 
 export interface DummyClientConfig {
   id: string;
   host: string;
   aaaPort: number;
+  /** 账号 110001 开头 */
   account: string;
   password: string;
   gid?: number;
@@ -137,4 +145,15 @@ export interface DummyClientConfig {
   gsLines: string[];
   dist: string;
   char?: string;
+  /** 默认线路 */
+  defaultGs?: string;
+}
+
+export interface RandomWalkRoute {
+  interval: number;
+  initNode: {
+    node: number;
+    pos: { x: number; y: number };
+  };
+  nodes: Record<number, Record<number, [number, number]>>;
 }

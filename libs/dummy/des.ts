@@ -143,6 +143,7 @@ class DES {
   key: Buffer;
   encKey: number[];
   decKey: number[];
+
   constructor(keyBuf: Buffer) {
     this.key = keyBuf;
     this.encKey = this.generateWorkingKey(true, keyBuf, 0);
@@ -159,7 +160,7 @@ class DES {
       if (block[idx] != 0) break;
     }
 
-    return block.slice(0, idx + 1).toString();
+    return block.subarray(0, idx + 1).toString();
   }
 
   encrypt(text: string) {
@@ -187,6 +188,7 @@ class DES {
 
     for (let j = 0; j < 56; j++) {
       l = pc1[j];
+
       pc1m[j] = (key[off + (l >>> 3)] & bytebit[l & 0o7]) != 0;
     }
 
@@ -258,21 +260,17 @@ class DES {
     out: Buffer,
     outOff: number,
   ) {
-    let work;
-    let right;
-    let left;
-
-    left = (inp[inOff + 0] & 0xff) << 24;
+    let left = (inp[inOff + 0] & 0xff) << 24;
     left |= (inp[inOff + 1] & 0xff) << 16;
     left |= (inp[inOff + 2] & 0xff) << 8;
     left |= inp[inOff + 3] & 0xff;
 
-    right = (inp[inOff + 4] & 0xff) << 24;
+    let right = (inp[inOff + 4] & 0xff) << 24;
     right |= (inp[inOff + 5] & 0xff) << 16;
     right |= (inp[inOff + 6] & 0xff) << 8;
     right |= inp[inOff + 7] & 0xff;
 
-    work = ((left >>> 4) ^ right) & 0x0f0f0f0f;
+    let work = ((left >>> 4) ^ right) & 0x0f0f0f0f;
     right ^= work;
     left ^= work << 4;
     work = ((left >>> 16) ^ right) & 0x0000ffff;
@@ -291,11 +289,9 @@ class DES {
     left = ((left << 1) | ((left >>> 31) & 1)) & 0xffffffff;
 
     for (let round = 0; round < 8; round++) {
-      let fval;
-
       work = (right << 28) | (right >>> 4);
       work ^= wKey[round * 4 + 0];
-      fval = SP7[work & 0x3f];
+      let fval = SP7[work & 0x3f];
       fval |= SP5[(work >>> 8) & 0x3f];
       fval |= SP3[(work >>> 16) & 0x3f];
       fval |= SP1[(work >>> 24) & 0x3f];
@@ -349,7 +345,7 @@ class DES {
 }
 
 // rawKey utf8 格式的字符串，只取前 8 个字节，不足 8 个字节则补 0
-const DES3MakeKey = function (rawKey: string) {
+const DES3MakeKey = (rawKey: string) => {
   const buf = Buffer.from('0000000000000000', 'hex');
   const tmp = Buffer.from(rawKey);
   const len = tmp.length > 8 ? 8 : tmp.length;
@@ -362,19 +358,8 @@ const DES3MakeKey = function (rawKey: string) {
   let ciph = cipher.update(buf.toString('hex'), 'hex', 'hex');
   ciph += cipher.final('hex');
 
-  return Buffer.from(ciph, 'hex').slice(0, 8);
+  return Buffer.from(ciph, 'hex').subarray(0, 8);
 };
-
-// export const create = (keyBuf: Buffer) => new DES(keyBuf);
-
-// export const d3MakeKey = DES3MakeKey;
-
-// module.exports = {
-//   d3MakeKey: DES3MakeKey,
-//   create: function (keyBuf) {
-//     return new DES(keyBuf);
-//   },
-// };
 
 /**
  * 加密
@@ -382,8 +367,17 @@ const DES3MakeKey = function (rawKey: string) {
  * @param rawKey 加密密钥
  * @returns 加密后的文本
  */
-export const encrypt = (text: string, rawKey: string) => {
-  const key = DES3MakeKey(rawKey);
-  const des = new DES(key);
-  return des.encrypt(text);
+export const encrypt = (
+  text: string,
+  rawKey: string,
+  cb: (err: Error | null, data: string) => void,
+) => {
+  try {
+    const key = DES3MakeKey(rawKey);
+    const des = new DES(key);
+    const result = des.encrypt(text);
+    cb(null, result);
+  } catch (error) {
+    cb(error as Error, '');
+  }
 };

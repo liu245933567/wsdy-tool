@@ -29,7 +29,10 @@ export class DummyCluster {
       throw new Error(`终端 ${config.id} 已存在`);
     }
 
-    const ins = new DummyClient(config, this.dummyAppContext);
+    const ins = new DummyClient({
+      clientConfig: config,
+      clusterContext: this.dummyAppContext,
+    });
 
     this.clientMap.set(id, {
       instance: ins,
