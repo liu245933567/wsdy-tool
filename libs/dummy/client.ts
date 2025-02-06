@@ -232,12 +232,11 @@ export class DummyClient {
 
   /** 登录 */
   login(loginType?: string) {
-    // this.log = Log.create(cfg.logPath, account);
     const { connection } = this.modules;
     const { host, aaaPort } = this.clientConfig;
 
     this.logger?.info(
-      'login.sart ' + this.loginAAAStep + ' connectType: ' + this.connectType,
+      `登录开始 login -> loginAAAStep: ${this.loginAAAStep} connectType: ${this.connectType}`,
     );
     this.connectAAA = true;
     this.connectGS = false;
@@ -251,7 +250,7 @@ export class DummyClient {
       connection.end();
     } else {
       // 没有连接，连接 AAA
-      this.logger?.info(`connecting aaa: ${host}:${aaaPort}`);
+      this.logger?.info(`连接 AAA: ${host}:${aaaPort}`);
       connection.connect(host, aaaPort);
     }
   }
@@ -277,7 +276,7 @@ export class DummyClient {
 
     const { connection } = this.modules;
 
-    this.logger?.info('CMD_L_REQUEST_LINE_INFO.');
+    this.logger?.info('执行 doRequestLine -> CMD_L_REQUEST_LINE_INFO.');
     connection.sendCmd(no.CMD_L_REQUEST_LINE_INFO, { account: this.account });
 
     if (this.requestLineTimer) {
@@ -295,15 +294,14 @@ export class DummyClient {
 
   // 登录
   doLogin() {
-    // TODO: 补全 me
-    // if (this.me.loginTimer) {
-    //   clearTimeout(this.me.loginTimer);
-    //   this.me.loginTimer = 0;
-    // }
+    const { connection, me } = this.modules;
 
-    const { connection } = this.modules;
+    if (me.loginTimer) {
+      clearTimeout(me.loginTimer);
+      me.loginTimer = null;
+    }
 
-    this.logger?.info('CMD_LOGIN.');
+    this.logger?.info(`执行 doLogin -> CMD_LOGIN`);
     connection.sendCmd(no.CMD_LOGIN, {
       user: this.account,
       seed: this.seed,
@@ -325,7 +323,7 @@ export class DummyClient {
       return;
     }
 
-    this.logger?.info('connected!');
+    this.logger?.info('onConnected 已连接!');
     if (this.connectAAA) {
       // 连接 AAA 成功
       this.loginAAAStep = 1;
@@ -339,13 +337,14 @@ export class DummyClient {
   }
 
   onDisConnected(data: MessageData<no.MSG_CLIENT_DISCONNECTED>) {
-    this.logger?.info('onDisConnected : ' + data.result);
-    this.logger?.info('loginAAAStep : ' + this.loginAAAStep);
+    this.logger?.info(
+      `onDisConnected -> ${data.result} loginAAAStep -> ${this.loginAAAStep}`,
+    );
 
     const { connection, me } = this.modules;
 
     if (this.connectAAA) {
-      this.logger?.info('AAA disconnected!');
+      this.logger?.info('AAA 断开连接!');
 
       // aaa 断开连接了
       this.connectAAA = false;
@@ -355,7 +354,7 @@ export class DummyClient {
       }
 
       if (4 === this.loginAAAStep) {
-        this.logger?.info('connecting gs: ' + this.gs + ':' + this.gsPort);
+        this.logger?.info(`连接 GS: ${this.gs}:${this.gsPort}`);
         this.connectGS = true;
         connection.setConnectGS(true);
         connection.connect(this.gs, this.gsPort);
@@ -372,11 +371,11 @@ export class DummyClient {
         me.isInswitchServer = false;
 
         // 需要连接 GS
-        this.logger?.info('switch to gs: ' + this.gs + ':' + this.gsPort);
+        this.logger?.info(`切换至 GS: ${this.gs}:${this.gsPort}`);
         connection.setConnectGS(true);
         connection.connect(this.gs, this.gsPort);
       } else {
-        this.logger?.info('GS disconnected!');
+        this.logger?.info('GS 断开连接!');
 
         // gs 断开连接了
         this.connectGS = false;
@@ -390,7 +389,7 @@ export class DummyClient {
       }
     } else {
       // 已经都连接上了，断开了
-      this.logger?.info('logout disconnected!');
+      this.logger?.info('注销 断开连接!');
     }
   }
 
@@ -579,7 +578,7 @@ export class DummyClient {
     ) {
       // 加载第一个角色
       connection.sendCmd(no.CMD_LOAD_EXISTED_CHAR, { char_name: data[0].name });
-      this.logger?.info('load char: ' + data[0].name);
+      this.logger?.info(`加载角色: ${data[0].name}`);
     } else if (
       data[0].trading_state == CONSTANT.TRADING_STATE.TIMEOUT ||
       data[0].trading_state == CONSTANT.TRADING_STATE.CANCEL ||
@@ -587,17 +586,17 @@ export class DummyClient {
     ) {
       // 角色寄售已经超时了，自动取回
       connection.sendCmd(no.CMD_TRADING_CANCEL_ROLE, { gid: data[0].gid });
-      this.logger?.info('get back char from trading: ' + data[0].name);
+      this.logger?.info(`从寄售中取回角色: ${data[0].name}`);
     } else {
       this.logger?.info(
-        'cannot load char: ' + data[0].name + ' state:' + data[0].trading_state,
+        `无法加载角色: ${data[0].name} 状态: ${data[0].trading_state}`,
       );
     }
   }
 
   onRandomName(data: MessageData<no.MSG_RANDOM_NAME>) {
     const { connection } = this.modules;
-    this.logger?.info('create char: ' + data.new_name);
+    this.logger?.info(`创建角色: ${data.new_name}`);
     connection.sendCmd(no.CMD_CREATE_NEW_CHAR, {
       polar: this.polar,
       gender: this.gender,
@@ -606,7 +605,7 @@ export class DummyClient {
   }
 
   onWaitInLine(data: MessageData<no.MSG_L_WAIT_IN_LINE>) {
-    this.logger?.info(' wait in line : ' + data.line_name);
+    this.logger?.info(`等待排队: ${data.line_name}`);
 
     if (this.requestLineTimer) {
       // 定时器有效
@@ -650,7 +649,7 @@ export class DummyClient {
       }
 
       if (0 == data.keep_alive) {
-        this.logger?.info('set timeout login');
+        this.logger?.info('设置登录超时');
         this.login();
       } else if (1 == data.keep_alive) {
         this.loginAAAStep = 1;
@@ -660,7 +659,7 @@ export class DummyClient {
   }
 
   onStartLogin(data: MessageData<no.MSG_L_START_LOGIN>) {
-    this.logger?.info(' start login.');
+    this.logger?.info('开始登录 onStartLogin');
 
     if (this.loginAAAStep == 3) {
       return;

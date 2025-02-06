@@ -262,7 +262,7 @@ export class Connection extends EventEmitter<MessageEvent> {
     if (cmd !== no.CMD_ECHO && cmd !== no.MSG_REPLY_ECHO) {
       // 如果开启输出
       if (this.parent.clusterContext.debugOn) {
-        this.logger?.info(`[Send ${genNoText(cmd)}] ${JSON.stringify(data)}`);
+        this.logger?.info(`[发送 ${genNoText(cmd)}] ${JSON.stringify(data)}`);
       }
     }
 
@@ -289,8 +289,6 @@ export class Connection extends EventEmitter<MessageEvent> {
     // console.log('send data: ' + console.log(JSON.stringify(temp)));
 
     const buf = this.writeBuf.subarray(idx, idx + len);
-
-    this.logger?.info(`[Send ${genNoText(cmd)}] ${buf.toString('hex')}`);
 
     this.socket.write(buf);
     this.writeIndex += len;
@@ -346,7 +344,6 @@ export class Connection extends EventEmitter<MessageEvent> {
   }
 
   parseData(buf: Buffer, start: number, end: number) {
-    // this.logger?.info(`[Parse ${buf.toString('hex')}]`);
     if (this.readHead) {
       if (buf[start] != 77 && buf[start + 1] != 90) {
         return;
@@ -378,8 +375,6 @@ export class Connection extends EventEmitter<MessageEvent> {
       } else {
         return;
       }
-    } else {
-      return;
     }
 
     // 读取消息类型
@@ -401,14 +396,14 @@ export class Connection extends EventEmitter<MessageEvent> {
       if (type !== no.CMD_ECHO && type !== no.MSG_REPLY_ECHO) {
         // 如果开启输出
         if (this.parent.clusterContext.debugOn) {
-          this.logger?.info(data, `[RCV ${genNoText(type)}]`);
+          this.logger?.info(data, `[接收 ${genNoText(type)}]`);
         }
       }
 
       // 调用对应的回调函数
       this.doCallback(type, data as never);
     } else {
-      this.logger?.warn(`Not found msg parser for type: ${type}`);
+      this.logger?.warn(`未找到消息解析器: ${genNoText(type)}`);
     }
   }
 }
