@@ -256,6 +256,19 @@ export class DataStream {
     return true;
   }
 
+  /**
+   * 写入十六进制字符串
+   * @param v '00 00 00 00'
+   */
+  putHex(v: string) {
+    const arr = v.split(' ');
+    for (const item of arr) {
+      this.putChar(parseInt(item, 16));
+    }
+
+    return true;
+  }
+
   getPutLen() {
     return this.putLen;
   }

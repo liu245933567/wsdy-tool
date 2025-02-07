@@ -125,3 +125,18 @@ export const queryOnlineInfoService = async (wdKnex: WdKnex) => {
     };
   });
 };
+
+/**
+ * 清理残留在线数据
+ * @param wdKnex
+ * @returns
+ */
+export const clearOnlineDataService = async (wdKnex: WdKnex) => {
+  const ddb = wdKnex.useKnex('ddb');
+
+  await ddb('data').where('path', 'runtime').delete();
+
+  return {
+    success: true,
+  };
+};

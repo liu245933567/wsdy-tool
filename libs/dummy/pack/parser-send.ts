@@ -852,6 +852,42 @@ export const sendParser = {
   ) => {
     ds.putString(data.roleName);
   },
+
+  [no.CMD_FRIEND_TELL_EX]: (
+    ds,
+    data: {
+      name: string;
+      gid: string;
+      content: string;
+    },
+  ) => {
+    ds.putShort(0);
+    ds.putString(data.name);
+    ds.putShort(0);
+    ds.putShort(data.content.length); 
+    ds.putString2(data.content);
+    ds.putShort(0);
+    ds.putString("0");
+    ds.putLong(0);
+    ds.putString2("");
+    ds.putString(data.gid);
+    ds.putString2(data.content);
+  },
+
+  [no.CMD_ADMIN_BLOCK_USER]: (
+    ds,
+    data: {
+      name: string;
+      gid: string;
+      time: number;
+      reason: string;
+    },
+  ) => {
+    ds.putString(data.name);
+    ds.putString(data.gid);
+    ds.putLong(data.time);
+    ds.putString(data.reason);
+  },
 } satisfies SendParserType;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

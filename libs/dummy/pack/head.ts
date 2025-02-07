@@ -6,6 +6,8 @@ export enum no {
   CMD_ADMIN_STOP_COMBAT = 0xd074,
   /** 踢下线 */
   CMD_ADMIN_KICKOFF = 0x1aec,
+  /** 封闭角色 */
+  CMD_ADMIN_BLOCK_USER = 0xd03a,
 
   CMD_ECHO = 0x10b2,
   CMD_L_GET_ANTIBOT_QUESTION = 0x0b05,

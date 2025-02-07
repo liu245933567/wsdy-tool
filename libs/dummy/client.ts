@@ -816,4 +816,16 @@ export class DummyClient {
       this.modules.gm.expose.kickoff(data);
     }
   }
+
+  /**
+   * 发送系统消息
+   * @param data
+   */
+  tellEx(data: { name: string; gid: string; content: string }) {
+    this.modules.gm.expose.tellEx(data);
+  }
+
+  blockUser(data: { name: string; gid: string; time: number; reason: string }) {
+    this.modules.gm.expose.blockUser(data);
+  }
 }

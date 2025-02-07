@@ -41,6 +41,7 @@ const CommentIndexLazyImport = createFileRoute('/comment/')()
 const ToolSdkLazyImport = createFileRoute('/tool/sdk')()
 const ToolLpcLazyImport = createFileRoute('/tool/lpc')()
 const ToolEtcPakLazyImport = createFileRoute('/tool/etc-pak')()
+const DashboardTellLazyImport = createFileRoute('/dashboard/tell')()
 const DashboardGiftMailLazyImport = createFileRoute('/dashboard/gift-mail')()
 const AuthRegLazyImport = createFileRoute('/auth/reg')()
 const AuthLoginLazyImport = createFileRoute('/auth/login')()
@@ -153,6 +154,14 @@ const ToolEtcPakLazyRoute = ToolEtcPakLazyImport.update({
   path: '/etc-pak',
   getParentRoute: () => ToolRouteRoute,
 } as any).lazy(() => import('./routes/tool/etc-pak.lazy').then((d) => d.Route))
+
+const DashboardTellLazyRoute = DashboardTellLazyImport.update({
+  id: '/tell',
+  path: '/tell',
+  getParentRoute: () => DashboardRouteRoute,
+} as any).lazy(() =>
+  import('./routes/dashboard/tell.lazy').then((d) => d.Route),
+)
 
 const DashboardGiftMailLazyRoute = DashboardGiftMailLazyImport.update({
   id: '/gift-mail',
@@ -434,6 +443,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardGiftMailLazyImport
       parentRoute: typeof DashboardRouteImport
     }
+    '/dashboard/tell': {
+      id: '/dashboard/tell'
+      path: '/tell'
+      fullPath: '/dashboard/tell'
+      preLoaderRoute: typeof DashboardTellLazyImport
+      parentRoute: typeof DashboardRouteImport
+    }
     '/tool/etc-pak': {
       id: '/tool/etc-pak'
       path: '/etc-pak'
@@ -693,6 +709,7 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 
 interface DashboardRouteRouteChildren {
   DashboardGiftMailLazyRoute: typeof DashboardGiftMailLazyRoute
+  DashboardTellLazyRoute: typeof DashboardTellLazyRoute
   DashboardIndexLazyRoute: typeof DashboardIndexLazyRoute
   DashboardAccountIndexLazyRoute: typeof DashboardAccountIndexLazyRoute
   DashboardActionRecordIndexLazyRoute: typeof DashboardActionRecordIndexLazyRoute
@@ -709,6 +726,7 @@ interface DashboardRouteRouteChildren {
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardGiftMailLazyRoute: DashboardGiftMailLazyRoute,
+  DashboardTellLazyRoute: DashboardTellLazyRoute,
   DashboardIndexLazyRoute: DashboardIndexLazyRoute,
   DashboardAccountIndexLazyRoute: DashboardAccountIndexLazyRoute,
   DashboardActionRecordIndexLazyRoute: DashboardActionRecordIndexLazyRoute,
@@ -802,6 +820,7 @@ export interface FileRoutesByFullPath {
   '/auth/login': typeof AuthLoginLazyRoute
   '/auth/reg': typeof AuthRegLazyRoute
   '/dashboard/gift-mail': typeof DashboardGiftMailLazyRoute
+  '/dashboard/tell': typeof DashboardTellLazyRoute
   '/tool/etc-pak': typeof ToolEtcPakLazyRoute
   '/tool/lpc': typeof ToolLpcLazyRoute
   '/tool/sdk': typeof ToolSdkLazyRoute
@@ -845,6 +864,7 @@ export interface FileRoutesByTo {
   '/auth/login': typeof AuthLoginLazyRoute
   '/auth/reg': typeof AuthRegLazyRoute
   '/dashboard/gift-mail': typeof DashboardGiftMailLazyRoute
+  '/dashboard/tell': typeof DashboardTellLazyRoute
   '/tool/etc-pak': typeof ToolEtcPakLazyRoute
   '/tool/lpc': typeof ToolLpcLazyRoute
   '/tool/sdk': typeof ToolSdkLazyRoute
@@ -891,6 +911,7 @@ export interface FileRoutesById {
   '/auth/login': typeof AuthLoginLazyRoute
   '/auth/reg': typeof AuthRegLazyRoute
   '/dashboard/gift-mail': typeof DashboardGiftMailLazyRoute
+  '/dashboard/tell': typeof DashboardTellLazyRoute
   '/tool/etc-pak': typeof ToolEtcPakLazyRoute
   '/tool/lpc': typeof ToolLpcLazyRoute
   '/tool/sdk': typeof ToolSdkLazyRoute
@@ -939,6 +960,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/reg'
     | '/dashboard/gift-mail'
+    | '/dashboard/tell'
     | '/tool/etc-pak'
     | '/tool/lpc'
     | '/tool/sdk'
@@ -981,6 +1003,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/reg'
     | '/dashboard/gift-mail'
+    | '/dashboard/tell'
     | '/tool/etc-pak'
     | '/tool/lpc'
     | '/tool/sdk'
@@ -1025,6 +1048,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/reg'
     | '/dashboard/gift-mail'
+    | '/dashboard/tell'
     | '/tool/etc-pak'
     | '/tool/lpc'
     | '/tool/sdk'
@@ -1124,6 +1148,7 @@ export const routeTree = rootRoute
       "filePath": "dashboard/route.tsx",
       "children": [
         "/dashboard/gift-mail",
+        "/dashboard/tell",
         "/dashboard/",
         "/dashboard/account/",
         "/dashboard/action-record/",
@@ -1174,6 +1199,10 @@ export const routeTree = rootRoute
     },
     "/dashboard/gift-mail": {
       "filePath": "dashboard/gift-mail.lazy.tsx",
+      "parent": "/dashboard"
+    },
+    "/dashboard/tell": {
+      "filePath": "dashboard/tell.lazy.tsx",
       "parent": "/dashboard"
     },
     "/tool/etc-pak": {

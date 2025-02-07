@@ -3,7 +3,14 @@
 import type { DateValue } from '@internationalized/date';
 import { useEffect, useState } from 'react';
 import { trpc } from '@/trpc';
-import { Button, Card, CardBody, CardHeader, DatePicker } from '@heroui/react';
+import {
+  Alert,
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  DatePicker,
+} from '@heroui/react';
 import { parseAbsoluteToLocal } from '@internationalized/date';
 import dayjs from 'dayjs';
 import { toast } from 'react-toastify';
@@ -63,6 +70,28 @@ export function Servertime() {
           }}
         >
           确认修改
+        </Button>
+      </CardBody>
+    </Card>
+  );
+}
+
+export function ClearOnlineData() {
+  const { mutate, isPending } = trpc.data.clearOnlineData.useMutation({
+    onSuccess: () => {
+      toast.success('清理成功');
+    },
+  });
+
+  return (
+    <Card>
+      <CardHeader>清理残留在线数据</CardHeader>
+      <CardBody className="flex flex-col gap-4">
+        <div>
+          <Alert>进行该操作前，请确认当前残留的在线数据为不正常数据，以免造成不必要的问题</Alert>
+        </div>
+        <Button color="danger" isLoading={isPending} onPress={() => mutate()}>
+          开始清理
         </Button>
       </CardBody>
     </Card>

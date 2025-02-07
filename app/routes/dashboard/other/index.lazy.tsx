@@ -1,5 +1,5 @@
 import { CharRank } from '@/biz-component/char-rank';
-import { Servertime } from '@/biz-component/server-time';
+import { ClearOnlineData, Servertime } from '@/biz-component/server-time';
 import { createLazyFileRoute } from '@tanstack/react-router';
 
 export const Route = createLazyFileRoute('/dashboard/other/')({
@@ -11,6 +11,7 @@ function RouteComponent() {
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       <CharRank />
       <Servertime />
+      <ClearOnlineData />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import {
 } from '@wdt/schema';
 import {
   cleanTableService,
+  clearOnlineDataService,
   deleteCustomMailService,
   modifyCustomMailService,
   queryCustomMailListService,
@@ -65,4 +66,9 @@ export const dataRouter = {
       .input(z.object({ ids: z.string().array() }))
       .mutation(({ ctx, input }) => deleteCustomMailService(ctx.wdKnex, input)),
   },
+
+  /** 清理残留在线数据 */
+  clearOnlineData: protectedProcedure.mutation(({ ctx }) =>
+    clearOnlineDataService(ctx.wdKnex),
+  ),
 } satisfies TRPCRouterRecord;

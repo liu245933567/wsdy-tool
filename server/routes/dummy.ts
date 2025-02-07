@@ -217,4 +217,47 @@ export const dummyRouter = {
         success: true,
       };
     }),
+
+  /** 发送系统消息 */
+  tellEx: protectedDummyProcedure
+    .input(
+      z.object({
+        name: z.string(),
+        gid: z.string(),
+        content: z.string(),
+      }),
+    )
+    .mutation(({ input, ctx }) => {
+      const { dummyCluster, serverConfig } = ctx;
+
+      const client = dummyCluster.queryGmClientInGroup(serverConfig.serverId);
+
+      if (!client) {
+        throw new Error('未匹配到相关权限终端');
+      }
+
+      client.tellEx(input);
+    }),
+
+  /** 封闭角色 */
+  blockUser: protectedDummyProcedure
+    .input(
+      z.object({
+        name: z.string(),
+        gid: z.string(),
+        time: z.number(),
+        reason: z.string(),
+      }),
+    )
+    .mutation(({ input, ctx }) => {
+      const { dummyCluster, serverConfig } = ctx;
+
+      const client = dummyCluster.queryGmClientInGroup(serverConfig.serverId);
+
+      if (!client) {
+        throw new Error('未匹配到相关权限终端');
+      }
+
+      client.blockUser(input);
+    }),
 } satisfies TRPCRouterRecord;
