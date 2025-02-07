@@ -142,6 +142,7 @@ export const protectedProcedure = t.procedure
     return next({
       ctx: {
         ...ctx,
+        serverConfig,
         wdKnex: wdKnex({
           host: serverConfig.serverHost,
           port: serverConfig.dbConfig.port,

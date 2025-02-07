@@ -73,6 +73,7 @@ export const DatabaseStoreConfig = sqliteTable('wdb_store_config', {
   tdb: text('tdb'),
   /** 区组名 */
   dist: text('dist'),
+  aaaPort: int('aaa_port'),
 });
 
 export const ServerConfigRelations = relations(ServerConfig, ({ one }) => ({
@@ -129,4 +130,17 @@ export const WdbRecord = sqliteTable('wdb_record', {
   createdAt: int('created_at', { mode: 'timestamp' })
     .notNull()
     .$defaultFn(() => new Date()),
+});
+
+export const WdDummy = sqliteTable('wdb_dummy', {
+  dummyId: text('dummy_id', { length: 36 })
+    .primaryKey()
+    .$defaultFn(() => randomUUID()),
+  serverId: text('server_id', { length: 36 })
+    .notNull()
+    .references(() => ServerConfig.serverId),
+  account: text('account').notNull(),
+  /** 是否启动时自动登录 */
+  autoLogin: int('auto_login', { mode: 'boolean' }).default(false),
+  defaultGid: text('default_gid', { length: 36 }),
 });

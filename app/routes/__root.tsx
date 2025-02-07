@@ -41,26 +41,44 @@ interface RouterContext {
   };
 }
 
+const fetchUser = async () => {
+  try {
+    const res = await trpcQueryUtils.user.current.ensureData();
+
+    return res;
+  } catch (error) {
+    const { message } = error as Error;
+
+    if (message.includes('当前还未注册用户')) {
+      return 'NEED_REG';
+    } else if (message.includes('请先登录')) {
+      return 'NEED_LOG';
+    } else {
+      throw error;
+    }
+  }
+};
+
 export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootComponent,
   async beforeLoad({ context, location }) {
     if (noAuth(location)) {
       return;
     }
-    try {
-      const userInfo = await trpcQueryUtils.user.current.ensureData();
+    const userInfo = await fetchUser();
 
-      context.userInfo = userInfo.info;
-    } catch (error) {
-      const { message } = error as Error;
-      if (message.includes('当前还未注册用户')) {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
-        throw redirect({ to: '/auth/reg' });
-      } else {
-        // eslint-disable-next-line @typescript-eslint/only-throw-error
-        throw redirect({ to: '/auth/login' });
-      }
+    if (typeof userInfo === 'string' && userInfo === 'NEED_REG') {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error
+      throw redirect({ to: '/auth/reg' });
+    } else if (typeof userInfo === 'string' && userInfo === 'NEED_LOG') {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error
+      throw redirect({ to: '/auth/login' });
     }
+
+    context.userInfo = userInfo.info;
+  },
+  onCatch(error) {
+    console.log('error2 = ', error);
   },
 });
 

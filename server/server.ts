@@ -9,8 +9,23 @@ import { createDb } from '@wdt/db/client';
 import { DummyCluster } from '@wdt/dummy';
 import { genRandomString } from '@wdt/wd-utils';
 import fastify from 'fastify';
+import pino from 'pino';
 
 import { appRouter } from './';
+
+const logger = pino(
+  // eslint-disable-next-line turbo/no-undeclared-env-vars
+  process.env.NODE_ENV !== 'development'
+    ? {}
+    : {
+        transport: {
+          target: 'pino-pretty',
+          options: {
+            singleLine: true,
+          },
+        },
+      },
+);
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -19,6 +34,17 @@ const { db, runMigrate } = createDb(
   path.resolve(__dirname, '../data/wdt.sqlite'),
   path.resolve(__dirname, '../migrations'),
 );
+
+const dummyCluster = new DummyCluster({
+  tmxDir: path.join(__dirname, '../tmx'),
+  debugOn: true,
+  logger,
+  genCharName(_data) {
+    return {
+      new_name: genRandomString(5),
+    };
+  },
+});
 
 const createTRPCContext = ({ req, res }: CreateFastifyContextOptions) => {
   const authorization = req.cookies.authorization;
@@ -29,16 +55,7 @@ const createTRPCContext = ({ req, res }: CreateFastifyContextOptions) => {
     db,
     logger: req.log,
     authorization,
-    dummyCluster: new DummyCluster({
-      tmxDir: path.join(__dirname, '../tmx'),
-      debugOn: true,
-      logger: req.log,
-      genCharName(_data) {
-        return {
-          new_name: genRandomString(5),
-        };
-      },
-    }),
+    dummyCluster,
   };
 };
 

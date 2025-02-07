@@ -135,14 +135,16 @@ export interface DummyAppContext {
 
 export interface DummyClientConfig {
   id: string;
+  /** 服务器 */
+  serverId: string;
   host: string;
   aaaPort: number;
   /** 账号 110001 开头 */
   account: string;
   password: string;
-  gid?: number;
+  gid?: string;
   /** 线路列表 */
-  gsLines: string[];
+  // gsLines: string[];
   dist: string;
   char?: string;
   /** 默认线路 */

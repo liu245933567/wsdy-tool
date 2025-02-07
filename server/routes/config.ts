@@ -1,6 +1,11 @@
 import type { TRPCRouterRecord } from '@trpc/server';
 import { and, eq } from '@wdt/db';
-import { AppConfig, DatabaseStoreConfig, ServerConfig } from '@wdt/db/schema';
+import {
+  AppConfig,
+  DatabaseStoreConfig,
+  ServerConfig,
+  WdDummy,
+} from '@wdt/db/schema';
 import { WdServerConfigNextSchema } from '@wdt/schema';
 import { getSerevrConfigService, wdKnex } from '@wdt/wd-service';
 import { z } from 'zod';
@@ -94,6 +99,7 @@ export const configRouter = {
           sldb: result.dbSldb,
           tdb: result.dbTdb,
           dist: result.dist,
+          aaaPort: result.aaaPort,
         })
         .returning();
 
@@ -152,6 +158,7 @@ export const configRouter = {
           sldb: result.dbSldb,
           tdb: result.dbTdb,
           dist: result.dist,
+          aaaPort: result.aaaPort,
         })
         .where(eq(DatabaseStoreConfig.dbId, serverConfig.dbId));
 
@@ -196,6 +203,8 @@ export const configRouter = {
       await ctx.db
         .delete(ServerConfig)
         .where(eq(ServerConfig.serverId, input.serverId));
+
+      await ctx.db.delete(WdDummy).where(eq(WdDummy.serverId, input.serverId));
 
       return ctx.db
         .delete(DatabaseStoreConfig)

@@ -20,10 +20,11 @@ export class DummyCluster {
 
   /**
    * 添加终端
-   * @param config
    */
   addClient(config: DummyClientConfig) {
     const { id } = config;
+
+    console.log(config);
 
     if (this.clientMap.has(config.id)) {
       throw new Error(`终端 ${config.id} 已存在`);
@@ -42,25 +43,29 @@ export class DummyCluster {
     ins.login();
   }
 
+  /**
+   * 移除终端
+   * @param id
+   */
   removeClient(id: string) {
     this.dummyAppContext.logger?.info(`移除终端: ${id}`);
     this.clientMap.delete(id);
   }
 
   /**
-   * 查询同一 aaa 端口下的终端
+   * 查询同一服务器区组下的终端
    */
-  queryClientGroup(config: Pick<DummyClientConfig, 'aaaPort' | 'host'>) {
+  queryClientGroup(serverId: string) {
     const result = [...this.clientMap.values()].filter((item) => {
-      return (
-        item.config.aaaPort === config.aaaPort &&
-        item.config.host === config.host
-      );
+      return item.config.serverId === serverId;
     });
 
     return result.map((i) => {
+      const state = i.instance.state;
+
       return {
-        gid: i.config.gid,
+        ...i.config,
+        ...state,
       };
     });
   }
@@ -70,13 +75,13 @@ export class DummyCluster {
    * @param config
    * @returns
    */
-  queryGmClientInGroup(config: Pick<DummyClientConfig, 'aaaPort' | 'host'>) {
+  queryGmClientInGroup(serverId: string) {
     const result = [...this.clientMap.values()].find((item) => {
+      const state = item.instance.state;
       return (
-        item.config.aaaPort === config.aaaPort &&
-        item.config.host === config.host &&
-        item.instance.connectGS &&
-        (item.instance.privilege === 300 || item.instance.privilege === 1000)
+        item.config.serverId === serverId &&
+        state.status === 'GSING' &&
+        (state.privilege === 300 || state.privilege === 1000)
       );
     });
 
