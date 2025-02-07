@@ -127,8 +127,8 @@ function RouteComponent() {
   });
 
   const { mutate: kickoffMutate } = trpc.dummy.kickoff.useMutation({
-    onSuccess: (data) => {
-      toast.success(data.message);
+    onSuccess: () => {
+      toast.success('操作成功请刷新后查看');
     },
     onError(error) {
       toast.error(error.message);

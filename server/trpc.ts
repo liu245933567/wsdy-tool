@@ -164,3 +164,43 @@ export const protectedProcedure = t.procedure
       },
     });
   });
+
+export const protectedDummyProcedure = protectedProcedure.use(
+  async ({ next, ctx }) => {
+    if (!ctx.dummyCluster) {
+      throw new TRPCError({
+        code: 'UNAUTHORIZED',
+        message: 'dummyCluster 未初始化',
+      });
+    }
+
+    if (
+      !ctx.serverConfig.serverId ||
+      !ctx.serverConfig.serverHost ||
+      !ctx.serverConfig.dbConfig.aaaPort ||
+      !ctx.serverConfig.dbConfig.dist
+    ) {
+      throw new TRPCError({
+        code: 'UNAUTHORIZED',
+        message: '区组端口参数缺失',
+      });
+    }
+
+    const serverConfig = {
+      ...ctx.serverConfig,
+      dbConfig: {
+        ...ctx.serverConfig.dbConfig,
+        aaaPort: ctx.serverConfig.dbConfig.aaaPort,
+        dist: ctx.serverConfig.dbConfig.dist,
+      },
+    };
+
+    return next({
+      ctx: {
+        ...ctx,
+        serverConfig,
+        dummyCluster: ctx.dummyCluster,
+      },
+    });
+  },
+);

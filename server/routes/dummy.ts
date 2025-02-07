@@ -3,19 +3,29 @@ import { and, eq } from '@wdt/db';
 import { WdDummy } from '@wdt/db/schema';
 import { z } from 'zod';
 
-import { protectedProcedure } from '../trpc';
+import { protectedDummyProcedure, protectedProcedure } from '../trpc';
 
 export const dummyRouter = {
   /** 踢下线 */
-  kickoff: protectedProcedure
+  kickoff: protectedDummyProcedure
     .input(
       z.object({
         gid: z.string(),
         roleName: z.string(),
       }),
     )
-    .mutation(() => {
-      throw new Error('该功能尚未完成');
+    .mutation(({ input, ctx }) => {
+      const { dummyCluster, serverConfig } = ctx;
+
+      const client = dummyCluster.queryGmClientInGroup(serverConfig.serverId);
+
+      if (!client) {
+        throw new Error('未匹配到相关权限终端');
+      }
+
+      client.kickoff(input.roleName, input.gid);
+
+      return { success: true };
     }),
 
   /** 获取假人配置列表 */
@@ -25,26 +35,66 @@ export const dummyRouter = {
     return db.query.WdDummy.findMany();
   }),
 
-  /** 获取当前区组下的假人列表 */
-  dummyRunningList: protectedProcedure.query(({ ctx }) => {
-    const { dummyCluster, serverConfig } = ctx;
+  destroyDummyClient: protectedDummyProcedure
+    .input(
+      z.object({
+        dummyId: z.string(),
+      }),
+    )
+    .mutation(({ input, ctx }) => {
+      const { dummyCluster } = ctx;
+      dummyCluster.removeClient(input.dummyId);
 
-    if (!dummyCluster) {
-      throw new Error('dummyCluster 未初始化');
-    }
+      return { success: true };
+    }),
+
+  /** 获取当前区组下的假人列表 */
+
+  dummyRunningList: protectedDummyProcedure.query(({ ctx }) => {
+    const { dummyCluster, serverConfig } = ctx;
 
     return dummyCluster.queryClientGroup(serverConfig.serverId);
   }),
 
+  /** 更新假人配置 */
+  updateDummy: protectedProcedure
+    .input(z.object({ dummyId: z.string(), autoLogin: z.boolean() }))
+
+    .mutation(({ input, ctx }) => {
+      return ctx.db
+        .update(WdDummy)
+        .set({
+          autoLogin: input.autoLogin,
+        })
+        .where(eq(WdDummy.dummyId, input.dummyId));
+    }),
+
+  /** 上线自动登录假人 */
+  onlineAutoLogin: protectedDummyProcedure.mutation(async ({ ctx }) => {
+    const { dummyCluster, serverConfig, db } = ctx;
+
+    const tar = await db.query.WdDummy.findMany({
+      where: eq(WdDummy.autoLogin, true),
+    });
+
+    for (const item of tar) {
+      dummyCluster.addClient({
+        id: item.dummyId,
+        serverId: serverConfig.serverId,
+        host: serverConfig.serverHost,
+        aaaPort: serverConfig.dbConfig.aaaPort,
+        account: item.account,
+        password: '111111',
+        dist: serverConfig.dbConfig.dist,
+      });
+    }
+  }),
+
   /** 删除假人 */
-  deleteDummy: protectedProcedure
+  deleteDummy: protectedDummyProcedure
     .input(z.object({ dummyId: z.string() }))
     .mutation(({ input, ctx }) => {
       const { dummyCluster } = ctx;
-
-      if (!dummyCluster) {
-        throw new Error('dummyCluster 未初始化');
-      }
 
       dummyCluster.removeClient(input.dummyId);
 
@@ -52,7 +102,7 @@ export const dummyRouter = {
     }),
 
   /** 上线假人 */
-  online: protectedProcedure
+  online: protectedDummyProcedure
     .input(
       z.object({
         dummyId: z.string(),
@@ -62,19 +112,6 @@ export const dummyRouter = {
 
     .mutation(({ input, ctx }) => {
       const { dummyCluster, serverConfig } = ctx;
-
-      if (!dummyCluster) {
-        throw new Error('dummyCluster 未初始化');
-      }
-
-      if (
-        !serverConfig.serverId ||
-        !serverConfig.serverHost ||
-        !serverConfig.dbConfig.aaaPort ||
-        !serverConfig.dbConfig.dist
-      ) {
-        throw new Error('区组端口参数缺失');
-      }
 
       dummyCluster.addClient({
         id: input.dummyId,
@@ -88,7 +125,7 @@ export const dummyRouter = {
     }),
 
   /** 注册假人 */
-  register: protectedProcedure
+  register: protectedDummyProcedure
     .input(
       z.object({
         gid: z.string().optional(),
@@ -101,14 +138,6 @@ export const dummyRouter = {
     .mutation(async ({ input, ctx }) => {
       const { dummyCluster, db, serverConfig } = ctx;
       const { serverId, serverHost, dbConfig } = serverConfig;
-
-      if (!dummyCluster) {
-        throw new Error('dummyCluster 未初始化');
-      }
-
-      if (!dbConfig.dist || !dbConfig.aaaPort) {
-        throw new Error('区组端口参数缺失');
-      }
 
       const account = input.account.startsWith('110001')
         ? input.account
@@ -138,7 +167,7 @@ export const dummyRouter = {
       const val = newTar[0];
 
       if (input.immediatelyRun) {
-        ctx.dummyCluster?.addClient({
+        dummyCluster?.addClient({
           id: val.dummyId,
           serverId: serverId,
           host: serverHost,

@@ -29,6 +29,28 @@ const DeleteButton = ({ dummyId }: { dummyId: string }) => {
   );
 };
 
+const DestroyButton = ({ dummyId }: { dummyId: string }) => {
+  const destroyMutation = trpc.dummy.destroyDummyClient.useMutation({
+    onSuccess: () => {
+      toast.success('终止成功');
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  return (
+    <Button
+      size="sm"
+      color="danger"
+      isLoading={destroyMutation.isPending}
+      onPress={() => destroyMutation.mutate({ dummyId })}
+    >
+      终止
+    </Button>
+  );
+};
+
 const OnlineButton = ({
   dummyId,
   account,
@@ -128,14 +150,20 @@ function RouteComponent() {
               <CardHeader className="flex items-center gap-2">
                 <StatusChip status={tar?.status} />
                 <div>{item.account.replace('110001', '')}</div>
-                {tar?.privilege && (
-                  <Chip size="sm" color="secondary">
-                    {tar.privilege}权限
-                  </Chip>
-                )}
               </CardHeader>
 
-              <CardBody>
+              <CardBody className="flex flex-col gap-2">
+                <div className="flex gap-2">
+                  {tar?.privilege && (
+                    <Chip size="sm" color="secondary">
+                      {tar.privilege}权限
+                    </Chip>
+                  )}
+                  <Chip size="sm">
+                    {item.autoLogin ? '自动登录' : '手动登录'}
+                  </Chip>
+                  tar?.currentGid = {tar?.currentGid}
+                </div>
                 <div className="flex gap-2">
                   {tar?.status !== 'GSING' && (
                     <OnlineButton
@@ -143,6 +171,7 @@ function RouteComponent() {
                       account={item.account}
                     />
                   )}
+                  {tar?.status && <DestroyButton dummyId={item.dummyId} />}
                   <DeleteButton dummyId={item.dummyId} />
                 </div>
               </CardBody>

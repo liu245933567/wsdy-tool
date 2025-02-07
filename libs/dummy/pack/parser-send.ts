@@ -834,6 +834,24 @@ export const sendParser = {
     ds.putChar(1);
     ds.putChar(2);
   },
+
+  [no.CMD_ADMIN_STOP_COMBAT]: (
+    ds,
+    data: {
+      gid: string;
+    },
+  ) => {
+    ds.putString(data.gid);
+  },
+
+  [no.CMD_ADMIN_KICKOFF]: (
+    ds,
+    data: {
+      roleName: string;
+    },
+  ) => {
+    ds.putString(data.roleName);
+  },
 } satisfies SendParserType;
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

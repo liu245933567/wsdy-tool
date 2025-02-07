@@ -24,8 +24,6 @@ export class DummyCluster {
   addClient(config: DummyClientConfig) {
     const { id } = config;
 
-    console.log(config);
-
     if (this.clientMap.has(config.id)) {
       throw new Error(`终端 ${config.id} 已存在`);
     }

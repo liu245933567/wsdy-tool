@@ -109,8 +109,6 @@ export interface TmxInfoParsed {
 
 export interface DummyLogger {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  trace: (...args: any[]) => void;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   info: (...args: any[]) => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   error: (...args: any[]) => void;
@@ -158,4 +156,11 @@ export interface RandomWalkRoute {
     pos: { x: number; y: number };
   };
   nodes: Record<number, Record<number, [number, number]>>;
+}
+
+export interface KickoffData {
+  roleName: string;
+  gid: string;
+  /** 110001 开头 */
+  account: string;
 }

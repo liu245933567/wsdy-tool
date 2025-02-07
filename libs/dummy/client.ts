@@ -2,25 +2,18 @@ import crypto from 'node:crypto';
 import os from 'node:os';
 
 import type { MessageData } from './pack';
-import type { DummyAppContext, DummyClientConfig, DummyLogger } from './types';
-import { Connection } from './connection.module';
+import type {
+  DummyAppContext,
+  DummyClientConfig,
+  DummyLogger,
+  KickoffData,
+} from './types';
 import { CONSTANT, VERSION } from './constant';
 import { encrypt } from './des';
-import { Me } from './me.module';
+import { Connection } from './module.connection';
+import { GmModule } from './module.gm';
+import { Me } from './module.me';
 import { no } from './pack';
-
-// function getRandomName() {
-//   // let maleRawData = fs.readFileSync(path.join(__dirname, 'name.json'));
-//   // console.log(maleRawData,'maleRawData')
-//   let maleRawData1 = fs.readFileSync('./name.json');
-//   var arr = JSON.parse(maleRawData1)
-//   var chineseString = arr.toString()
-//   const minLength = 2;
-//   const maxLength = 6;
-//   const nameLength = Math.floor(Math.random() * (maxLength - minLength + 1)) + minLength;
-//   const startIndex = Math.floor(Math.random() * (chineseString.length - nameLength));
-//   return chineseString.substr(startIndex, nameLength);
-// }
 
 interface DummyClientProps {
   clusterContext: DummyAppContext;
@@ -32,6 +25,7 @@ export class DummyClient {
   modules = {} as {
     connection: Connection;
     me: Me;
+    gm: GmModule;
   };
 
   private logger?: DummyLogger;
@@ -66,11 +60,11 @@ export class DummyClient {
   private gsPort = 0;
 
   /** 当前加载的 gid */
-  private curentGid = '';
+  private currentGid = '';
 
   get state() {
     return {
-      currentGid: this.curentGid,
+      currentGid: this.currentGid,
       privilege: this.privilege,
       status: this.connectGS ? 'GSING' : this.connectAAA ? 'AAAING' : 'NONING',
     };
@@ -86,6 +80,7 @@ export class DummyClient {
     const connection = new Connection(this);
     this.modules.connection = connection;
     this.modules.me = new Me(this);
+    this.modules.gm = new GmModule(this);
     this.connectType = props.connectType ?? 1;
 
     if (this.connectType == CONSTANT.CONNECT_TYPE.NORMAL) {
@@ -799,6 +794,25 @@ export class DummyClient {
     if (this.waitInTimer) {
       clearTimeout(this.waitInTimer);
       this.waitInTimer = null;
+    }
+  }
+
+  kickoff(data: KickoffData | KickoffData[]) {
+    if (Array.isArray(data)) {
+      data.forEach((item) => {
+        if (!item.account.startsWith('110001')) {
+          item.account = '110001' + item.account;
+        }
+        if (item.account === this.account) {
+          setTimeout(() => {
+            this.modules.gm.expose.kickoff(item);
+          }, 3000);
+        } else {
+          this.modules.gm.expose.kickoff(item);
+        }
+      });
+    } else {
+      this.modules.gm.expose.kickoff(data);
     }
   }
 }

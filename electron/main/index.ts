@@ -2,8 +2,11 @@
 import os from 'node:os';
 import path from 'node:path';
 import { createDb } from '@wdt/db/client';
+import { DummyCluster } from '@wdt/dummy';
 import { appRouter } from '@wdt/server';
+import { genRandomString } from '@wdt/wd-utils';
 import { app, BrowserWindow, ipcMain, Menu, shell, Tray } from 'electron';
+import logger from 'electron-log/main';
 import { createIPCHandler } from 'trpc-electron/main';
 
 import { update } from './update';
@@ -52,6 +55,17 @@ const preload = path.join(__dirname, '../preload/index.mjs');
 const indexHtml = path.join(RENDERER_DIST, 'index.html');
 
 let tray: Tray | null = null;
+
+const dummyCluster = new DummyCluster({
+  tmxDir: path.join(__dirname, '../tmx'),
+  debugOn: true,
+  logger: logger.default,
+  genCharName(_data) {
+    return {
+      new_name: genRandomString(5),
+    };
+  },
+});
 
 function createTrayIcon() {
   if (!tray) tray = new Tray(path.join(process.env.VITE_PUBLIC, 'favicon.ico'));
@@ -121,6 +135,7 @@ function createWindow() {
       return {
         db,
         runMigrate,
+        dummyCluster,
       };
     },
   });
