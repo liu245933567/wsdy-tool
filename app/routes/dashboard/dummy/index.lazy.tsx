@@ -1,7 +1,33 @@
 import { useMemo } from 'react';
-import { trpc } from '@/trpc';
+import { trpc, trpcQueryUtils } from '@/trpc';
 import { Button, Card, CardBody, CardHeader, Chip } from '@heroui/react';
 import { createLazyFileRoute } from '@tanstack/react-router';
+import { toast } from 'react-toastify';
+
+const DeleteButton = ({ dummyId }: { dummyId: string }) => {
+  const deleteMutation = trpc.dummy.deleteDummy.useMutation({
+    onSuccess: () => {
+      toast.success('删除成功');
+      void trpcQueryUtils.dummy.dummyConfigList.invalidate();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  return (
+    <Button
+      size="sm"
+      isLoading={deleteMutation.isPending}
+      color="danger"
+      onPress={() => {
+        deleteMutation.mutate({ dummyId });
+      }}
+    >
+      删除
+    </Button>
+  );
+};
 
 const OnlineButton = ({
   dummyId,
@@ -10,7 +36,11 @@ const OnlineButton = ({
   dummyId: string;
   account: string;
 }) => {
-  const onlineMutation = trpc.dummy.online.useMutation();
+  const onlineMutation = trpc.dummy.online.useMutation({
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
 
   return (
     <Button
@@ -22,6 +52,32 @@ const OnlineButton = ({
     >
       上线
     </Button>
+  );
+};
+
+const StatusChip = ({ status }: { status?: string }) => {
+  const statusText =
+    status === undefined
+      ? '未运行'
+      : status === 'AAAING'
+        ? '登录中'
+        : status === 'GSING'
+          ? '运行中'
+          : '未知';
+
+  return (
+    <Chip
+      color={
+        status === 'GSING'
+          ? 'success'
+          : status === 'AAAING'
+            ? 'secondary'
+            : 'default'
+      }
+      size="sm"
+    >
+      {statusText}
+    </Chip>
   );
 };
 
@@ -61,22 +117,33 @@ function RouteComponent() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <Button>全部上线</Button>
+        <Button isDisabled>全部上线</Button>
       </div>
       <div className="grid grid-cols-4 gap-4">
         {dummyConfigListQuery.data?.map((item) => {
+          const tar = dummyRunningMap[item.dummyId];
+
           return (
             <Card key={item.dummyId}>
               <CardHeader className="flex items-center gap-2">
-                <Chip color="primary" size="sm">
-                  {dummyRunningMap[item.dummyId]?.status || '未运行'}
-                </Chip>
+                <StatusChip status={tar?.status} />
                 <div>{item.account.replace('110001', '')}</div>
+                {tar?.privilege && (
+                  <Chip size="sm" color="secondary">
+                    {tar.privilege}权限
+                  </Chip>
+                )}
               </CardHeader>
+
               <CardBody>
                 <div className="flex gap-2">
-                  <OnlineButton dummyId={item.dummyId} account={item.account} />
-                  <Button size="sm">删除</Button>
+                  {tar?.status !== 'GSING' && (
+                    <OnlineButton
+                      dummyId={item.dummyId}
+                      account={item.account}
+                    />
+                  )}
+                  <DeleteButton dummyId={item.dummyId} />
                 </div>
               </CardBody>
             </Card>

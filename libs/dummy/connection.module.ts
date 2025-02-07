@@ -237,6 +237,15 @@ export class Connection extends EventEmitter<MessageEvent> {
     }
   }
 
+  destoryClient() {
+    this.destroy();
+    if (this.t) {
+      clearTimeout(this.t);
+      this.t = null;
+    }
+    this.removeAllListeners();
+  }
+
   setConnectGS(connectGS: boolean) {
     this.connectGS = connectGS;
   }

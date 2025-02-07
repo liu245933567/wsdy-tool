@@ -259,4 +259,13 @@ export class DataStream {
   getPutLen() {
     return this.putLen;
   }
+
+  skip(len: number) {
+    if (this.haveError || this.pos + len > this.end) {
+      this.haveError = true;
+      return;
+    }
+
+    this.pos += len;
+  }
 }

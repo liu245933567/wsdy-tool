@@ -17,4 +17,11 @@ export class Me {
     // TODO: 完善
     void 0;
   }
+
+  destoryClient() {
+    if (this.loginTimer) {
+      clearTimeout(this.loginTimer);
+      this.loginTimer = null;
+    }
+  }
 }

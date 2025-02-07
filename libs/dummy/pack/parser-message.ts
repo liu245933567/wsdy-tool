@@ -215,7 +215,8 @@ export const messageParser = {
   ) {
     let auth_key1: number | string = ds.getShort();
     data.result = ds.getLong();
-    data.privilege = ds.getLong();
+    ds.skip(2);
+    data.privilege = ds.getShort();
     data.ip = ds.getString() ?? '';
     data.port = ds.getShort();
     data.seed = ds.getLong();

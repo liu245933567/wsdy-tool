@@ -48,7 +48,13 @@ export class DummyCluster {
    * @param id
    */
   removeClient(id: string) {
+    const tar = this.clientMap.get(id);
+    if (!tar) {
+      return;
+    }
+
     this.dummyAppContext.logger?.info(`移除终端: ${id}`);
+    tar.instance.destoryClient();
     this.clientMap.delete(id);
   }
 

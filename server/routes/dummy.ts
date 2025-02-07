@@ -36,6 +36,21 @@ export const dummyRouter = {
     return dummyCluster.queryClientGroup(serverConfig.serverId);
   }),
 
+  /** 删除假人 */
+  deleteDummy: protectedProcedure
+    .input(z.object({ dummyId: z.string() }))
+    .mutation(({ input, ctx }) => {
+      const { dummyCluster } = ctx;
+
+      if (!dummyCluster) {
+        throw new Error('dummyCluster 未初始化');
+      }
+
+      dummyCluster.removeClient(input.dummyId);
+
+      return ctx.db.delete(WdDummy).where(eq(WdDummy.dummyId, input.dummyId));
+    }),
+
   /** 上线假人 */
   online: protectedProcedure
     .input(
@@ -122,15 +137,17 @@ export const dummyRouter = {
 
       const val = newTar[0];
 
-      ctx.dummyCluster?.addClient({
-        id: val.dummyId,
-        serverId: serverId,
-        host: serverHost,
-        aaaPort: dbConfig.aaaPort,
-        account: account.startsWith('110001') ? account : `110001${account}`,
-        password: input.password,
-        dist: dbConfig.dist,
-      });
+      if (input.immediatelyRun) {
+        ctx.dummyCluster?.addClient({
+          id: val.dummyId,
+          serverId: serverId,
+          host: serverHost,
+          aaaPort: dbConfig.aaaPort,
+          account: account.startsWith('110001') ? account : `110001${account}`,
+          password: input.password,
+          dist: dbConfig.dist,
+        });
+      }
 
       return {
         success: true,

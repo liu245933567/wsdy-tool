@@ -787,4 +787,18 @@ export class DummyClient {
       this.gsPort = parseInt(infos[1]);
     }
   }
+
+  public destoryClient() {
+    this.modules.connection.destoryClient();
+    this.modules.me.destoryClient();
+    if (this.requestLineTimer) {
+      clearTimeout(this.requestLineTimer);
+      this.requestLineTimer = null;
+    }
+
+    if (this.waitInTimer) {
+      clearTimeout(this.waitInTimer);
+      this.waitInTimer = null;
+    }
+  }
 }
