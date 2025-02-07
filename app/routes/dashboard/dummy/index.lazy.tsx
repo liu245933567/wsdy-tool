@@ -162,7 +162,6 @@ function RouteComponent() {
                   <Chip size="sm">
                     {item.autoLogin ? '自动登录' : '手动登录'}
                   </Chip>
-                  tar?.currentGid = {tar?.currentGid}
                 </div>
                 <div className="flex gap-2">
                   {tar?.status !== 'GSING' && (

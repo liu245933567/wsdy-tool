@@ -72,6 +72,16 @@ function RouteComponent() {
     );
   }, [allRolesQuery.data]);
 
+  const kickoffAllMutation = trpc.dummy.kickoffAll.useMutation({
+    onSuccess: () => {
+      toast.success('操作成功请刷新后查看');
+      void allRolesQuery.refetch();
+    },
+    onError(error) {
+      toast.error(error.message);
+    },
+  });
+
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'level', desc: true },
@@ -461,6 +471,7 @@ function RouteComponent() {
                               kickoffMutate({
                                 gid: roleItem.gid,
                                 roleName: roleItem.roleName,
+                                account: roleItem.account,
                               });
                             }}
                           >
@@ -499,16 +510,29 @@ function RouteComponent() {
           位角色，在线人数
           {onLineNumber}
         </div>
-        <Pagination
-          isCompact
-          showControls
-          showShadow
-          size="sm"
-          color="primary"
-          page={table.getState().pagination.pageIndex + 1}
-          total={table.getPageCount()}
-          onChange={(page) => table.setPageIndex(page - 1)}
-        />
+
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            color="danger"
+            isLoading={kickoffAllMutation.isPending}
+            onPress={() => {
+              kickoffAllMutation.mutate();
+            }}
+          >
+            全体下线
+          </Button>
+          <Pagination
+            isCompact
+            showControls
+            showShadow
+            size="sm"
+            color="primary"
+            page={table.getState().pagination.pageIndex + 1}
+            total={table.getPageCount()}
+            onChange={(page) => table.setPageIndex(page - 1)}
+          />
+        </div>
       </div>
     );
   };

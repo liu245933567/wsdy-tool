@@ -1,4 +1,4 @@
-import { BaseContent } from "./base";
+import { BaseContent } from './base';
 
 interface DataRuntimeContentParse {
   create_time: string;

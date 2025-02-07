@@ -799,6 +799,7 @@ export class DummyClient {
 
   kickoff(data: KickoffData | KickoffData[]) {
     if (Array.isArray(data)) {
+      // 将
       data.forEach((item) => {
         if (!item.account.startsWith('110001')) {
           item.account = '110001' + item.account;
@@ -806,7 +807,7 @@ export class DummyClient {
         if (item.account === this.account) {
           setTimeout(() => {
             this.modules.gm.expose.kickoff(item);
-          }, 3000);
+          }, 1500);
         } else {
           this.modules.gm.expose.kickoff(item);
         }

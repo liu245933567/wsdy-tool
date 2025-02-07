@@ -57,6 +57,17 @@ export class DummyCluster {
   }
 
   /**
+   * 清理所有终端
+   */
+  clearAllClient() {
+    this.clientMap.forEach((item) => {
+      item.instance.destoryClient();
+    });
+
+    this.clientMap.clear();
+  }
+
+  /**
    * 查询同一服务器区组下的终端
    */
   queryClientGroup(serverId: string) {

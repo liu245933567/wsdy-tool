@@ -1,5 +1,8 @@
-import { WdKnex } from './knex';
-import { WDBTable } from './table';
+import { DataRuntimeContent } from '@wdt/wd-content';
+import { decodeGb2312 } from '@wdt/wd-utils';
+
+import type { WdKnex } from './knex';
+import type { WDBTable } from './table';
 
 /**
  * 校验角色是否在线
@@ -11,12 +14,12 @@ export const verifyRoleInlineService = async (
   wdKnex: WdKnex,
   param: {
     gid: string;
-  }
+  },
 ) => {
   const ddb = wdKnex.useKnex('ddb');
 
   const [rows] = await ddb.raw<[WDBTable.LoginDataTable[]]>(
-    `SELECT path FROM data WHERE path = 'runtime' AND content LIKE '%${param.gid}%'`
+    `SELECT path FROM data WHERE path = 'runtime' AND content LIKE '%${param.gid}%'`,
   );
 
   if (rows && rows.length > 0) {
@@ -38,7 +41,7 @@ export const verifyAnyInlineService = async (wdKnex: WdKnex) => {
   const ddb = wdKnex.useKnex('ddb');
 
   const [rows] = await ddb.raw<[WDBTable.LoginDataTable[]]>(
-    `SELECT path FROM data WHERE path = 'runtime'`
+    `SELECT path FROM data WHERE path = 'runtime'`,
   );
 
   if (rows && rows.length > 0) {
@@ -60,13 +63,13 @@ export const verifyAccountIsOfflineService = async (
   wdKnex: WdKnex,
   param: {
     account: string;
-  }
+  },
 ) => {
   const ddb = wdKnex.useKnex('ddb');
 
   const [rows] = await ddb.raw<[WDBTable.LoginDataTable[]]>(
     `SELECT name FROM data WHERE path = 'runtime' AND name = ?`,
-    [param.account]
+    [param.account],
   );
 
   if (rows && rows.length > 0) {
@@ -74,4 +77,51 @@ export const verifyAccountIsOfflineService = async (
   }
 
   return true;
+};
+
+/**
+ * 查询角色在线状态映射
+ */
+export const queryCharOnlineMapService = async (wdKnex: WdKnex) => {
+  const ddb = wdKnex.useKnex('ddb');
+
+  // 查询在线角色
+  const inLineDatas = await ddb<WDBTable.LoginDataTable>('data')
+    .select('content')
+    .where('path', 'runtime');
+
+  const inLineMap = inLineDatas.reduce<Record<string, 1>>(
+    (acc, { content }) => {
+      const ins = new DataRuntimeContent(decodeGb2312(content));
+
+      acc[ins.inLineGid] = 1;
+      return acc;
+    },
+    {},
+  );
+
+  return inLineMap;
+};
+
+/**
+ * 查询在线角色信息
+ */
+export const queryOnlineInfoService = async (wdKnex: WdKnex) => {
+  const ddb = wdKnex.useKnex('ddb');
+
+  // 查询在线角色
+  const inLineDatas = await ddb<WDBTable.LoginDataTable>('data')
+    .select('content', 'name')
+    .where('path', 'runtime');
+
+  return inLineDatas.map((item) => {
+    const ins = new DataRuntimeContent(decodeGb2312(item.content));
+
+    return {
+      account: item.name,
+      gid: ins.inLineGid,
+      roleName: ins.currentData.active_char,
+      ...ins.currentData,
+    };
+  });
 };

@@ -9,12 +9,8 @@ import { decodeGb2312, encodeToGb2312, genChecksum } from '@wdt/wd-utils';
 
 import type { WdKnex } from './knex';
 import type { WDBTable } from './table';
-import {
-  queryAccountByGidService,
-  queryAccountMapService,
-  queryCharOnlineMapService,
-} from './data';
-import { verifyRoleInlineService } from './online';
+import { queryAccountByGidService, queryAccountMapService } from './data';
+import { queryCharOnlineMapService, verifyRoleInlineService } from './online';
 
 type RoleListItem = Pick<
   RoleInfoDetailSchema,

@@ -244,6 +244,7 @@ export declare namespace WDBTable {
   }
 
   interface LoginDataTable {
+    path: string;
     name: string;
     content: string;
   }

@@ -1,9 +1,12 @@
 import type { TRPCRouterRecord } from '@trpc/server';
 import { and, eq } from '@wdt/db';
 import { WdDummy } from '@wdt/db/schema';
+import { queryOnlineInfoService } from '@wdt/wd-service';
 import { z } from 'zod';
 
 import { protectedDummyProcedure, protectedProcedure } from '../trpc';
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const dummyRouter = {
   /** 踢下线 */
@@ -11,6 +14,7 @@ export const dummyRouter = {
     .input(
       z.object({
         gid: z.string(),
+        account: z.string(),
         roleName: z.string(),
       }),
     )
@@ -23,10 +27,33 @@ export const dummyRouter = {
         throw new Error('未匹配到相关权限终端');
       }
 
-      client.kickoff(input.roleName, input.gid);
+      client.kickoff(input);
 
       return { success: true };
     }),
+
+  /** 清理所有在线角色 */
+  kickoffAll: protectedDummyProcedure.mutation(async ({ ctx }) => {
+    const { dummyCluster, serverConfig, wdKnex } = ctx;
+
+    const client = dummyCluster.queryGmClientInGroup(serverConfig.serverId);
+
+    if (!client) {
+      throw new Error('未匹配到相关权限终端');
+    }
+
+    const list = await queryOnlineInfoService(wdKnex);
+
+    client.kickoff(list);
+
+    await sleep(3000);
+
+    dummyCluster.clearAllClient();
+
+    await sleep(1500);
+
+    return { success: true };
+  }),
 
   /** 获取假人配置列表 */
   dummyConfigList: protectedProcedure.query(({ ctx }) => {
@@ -49,7 +76,6 @@ export const dummyRouter = {
     }),
 
   /** 获取当前区组下的假人列表 */
-
   dummyRunningList: protectedDummyProcedure.query(({ ctx }) => {
     const { dummyCluster, serverConfig } = ctx;
 
@@ -100,6 +126,15 @@ export const dummyRouter = {
 
       return ctx.db.delete(WdDummy).where(eq(WdDummy.dummyId, input.dummyId));
     }),
+
+  /** 清理所有假人 */
+  clearAllDummy: protectedDummyProcedure.mutation(({ ctx }) => {
+    const { dummyCluster } = ctx;
+
+    dummyCluster.clearAllClient();
+
+    return { success: true };
+  }),
 
   /** 上线假人 */
   online: protectedDummyProcedure
