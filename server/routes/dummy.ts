@@ -44,7 +44,7 @@ export const dummyRouter = {
 
     const list = await queryOnlineInfoService(wdKnex);
 
-    client.kickoff(list);
+    client.kickoff(list.filter((i) => i.roleName));
 
     await sleep(3000);
 
@@ -57,9 +57,11 @@ export const dummyRouter = {
 
   /** 获取假人配置列表 */
   dummyConfigList: protectedProcedure.query(({ ctx }) => {
-    const { db } = ctx;
+    const { db, serverConfig } = ctx;
 
-    return db.query.WdDummy.findMany();
+    return db.query.WdDummy.findMany({
+      where: eq(WdDummy.serverId, serverConfig.serverId),
+    });
   }),
 
   destroyDummyClient: protectedDummyProcedure

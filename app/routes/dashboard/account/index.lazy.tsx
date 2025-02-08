@@ -9,7 +9,7 @@ import { EmptyIcon } from '@/components';
 import { RoleInfo } from '@/components/role-info';
 import { AVATAR_ENUM } from '@/config';
 import { allRolesQueryOptions } from '@/config/query';
-import { trpc } from '@/trpc';
+import { trpc, trpcQueryUtils } from '@/trpc';
 import {
   Avatar,
   AvatarGroup,
@@ -64,6 +64,7 @@ const RoleAvatar = ({
 }) => {
   const dummyRegisterMutation = trpc.dummy.register.useMutation({
     onSuccess: () => {
+      void trpcQueryUtils.dummy.dummyConfigList.invalidate();
       toast.success('已添加到虚拟终端');
     },
     onError: (error) => {

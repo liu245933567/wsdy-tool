@@ -67,10 +67,10 @@ export const useDashboardLinks = () => {
         children: '自定义邮件',
         href: '/dashboard/custom-mail',
       },
-      {
-        children: '喊话管理',
-        href: '/dashboard/tell',
-      },
+      // {
+      //   children: '喊话管理',
+      //   href: '/dashboard/tell',
+      // },
       {
         children: '其他功能',
         href: '/dashboard/other',

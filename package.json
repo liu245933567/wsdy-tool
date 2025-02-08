@@ -1,6 +1,6 @@
 {
   "name": "wdsy-tool",
-  "version": "2.0.0-rc.15",
+  "version": "2.0.0-rc.17",
   "description": "一款专注于维护游戏数据的工具",
   "author": "山有扶苏 <245933567@qq.com>",
   "license": "MIT",
@@ -107,6 +107,7 @@
     "jsonwebtoken": "^9.0.2",
     "lodash-es": "^4.17.21",
     "magic-string": "^0.30.17",
+    "markdown-it-custom-attrs": "^1.0.2",
     "numeral": "^2.0.6",
     "pino": "^9.6.0",
     "pino-pretty": "^13.0.0",
