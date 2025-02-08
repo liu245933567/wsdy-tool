@@ -102,10 +102,8 @@ export const getAttrEnumList = <T extends keyof typeof ATTRIBUTE_ENUM>(
 
 export const ATTRIBUTE_NAME_ENUM = Object.values(ATTRIBUTE_ENUM).reduce(
   (acc, cur) => {
-    if (cur && cur[0]) {
-      acc[cur[0]] = cur[1];
-    }
+    acc[cur[0]] = cur[1];
     return acc;
   },
-  {} as Record<string, string>
+  {} as Record<string, string>,
 );

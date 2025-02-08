@@ -1,22 +1,17 @@
 'use client';
 
+import type { SubmitHandler } from 'react-hook-form';
 import { ATTRIBUTE_ENUM, TAIYIN_ATTRIBUTE_ENUM } from '@/config';
 import { Button, Input, Select, SelectItem } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SendTaiyinItem } from '@wdt/schema';
 import { cloneDeep } from 'lodash-es';
-import type {
-  SubmitHandler} from 'react-hook-form';
-import {
-  Controller,
-  useFieldArray,
-  useForm,
-} from 'react-hook-form';
+import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import { z } from 'zod';
 
-import { ControllerInput } from '../form';
 import type { SendCustomCommonProps } from '../send-common';
+import { ControllerInput } from '../form';
 
 type SendTaiyinFormValues = SendTaiyinItem & {
   templateName?: string;
@@ -33,10 +28,20 @@ const selectItems = Object.entries(obj)
 
 const defaultValues: SendTaiyinFormValues = {
   color: '金色',
-  attributes: [selectItems[0], selectItems[1], selectItems[2]].map((i) => ({
-    attribute: Number(i[0]),
-    value: 10,
-  })),
+  attributes: [
+    {
+      attribute: 340,
+      value: 10,
+    },
+    {
+      attribute: 341,
+      value: 10,
+    },
+    {
+      attribute: 342,
+      value: 10,
+    },
+  ],
 };
 
 export const SendTaiyinCustom = ({

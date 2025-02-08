@@ -1,59 +1,65 @@
-import type { ButtonProps, ListboxItemProps } from "@heroui/react";
-import type { Href } from "@react-types/shared";
-import { useMemo } from "react";
-import { cn } from "@/utils";
+import type { ButtonProps, ListboxItemProps } from '@heroui/react';
+import type { Href } from '@react-types/shared';
+import { useMemo } from 'react';
+import { CLAZZ_S, GENDER } from '@/config';
+import { trpc } from '@/trpc';
+import { cn, pointsToYearsDaysPoints } from '@/utils';
 import {
   Button,
+  Chip,
+  Divider,
   Drawer,
   DrawerBody,
   DrawerContent,
   Listbox,
   ListboxItem,
   useDisclosure,
-} from "@heroui/react";
-import { useLocation } from "@tanstack/react-router";
+  User,
+} from '@heroui/react';
+import { useLocation } from '@tanstack/react-router';
+import { toast } from 'react-toastify';
 
 export const useRoleLinks = ({ gid }: { gid: string }) => {
   const navData = useMemo<ListboxItemProps[]>(() => {
     return [
       {
-        children: "角色信息",
-        href: "/role/$gid",
+        children: '角色信息',
+        href: '/role/$gid',
       },
       {
-        children: "包裹管理",
-        href: "/role/$gid/baggage/content-editor",
+        children: '包裹管理',
+        href: '/role/$gid/baggage/content-editor',
       },
       {
-        children: "宠物管理",
-        href: "/role/$gid/pet",
+        children: '宠物管理',
+        href: '/role/$gid/pet',
       },
       {
-        children: "娃娃管理",
-        href: "/role/$gid/child",
+        children: '娃娃管理',
+        href: '/role/$gid/child',
       },
       {
-        children: "邮件管理",
-        href: "/role/$gid/mail",
+        children: '邮件管理',
+        href: '/role/$gid/mail',
       },
       {
-        children: "聊天管理",
-        href: "/role/$gid/chat",
+        children: '聊天管理',
+        href: '/role/$gid/chat',
       },
       {
-        children: "太阴之气",
-        href: "/role/$gid/taiyin",
+        children: '太阴之气',
+        href: '/role/$gid/taiyin',
       },
       {
-        children: "武魂精魄",
-        href: "/role/$gid/wuhun",
+        children: '武魂精魄',
+        href: '/role/$gid/wuhun',
       },
     ];
   }, []);
 
   const { pathname: resultPathname } = useLocation();
 
-  const pathname = resultPathname.replace(gid, "$gid");
+  const pathname = resultPathname.replace(gid, '$gid');
 
   const pathTitle = navData.find((item) => item.href === pathname)?.children;
 
@@ -62,6 +68,78 @@ export const useRoleLinks = ({ gid }: { gid: string }) => {
     pathTitle,
     pathname,
   };
+};
+
+const BannerInfo = ({ gid }: { gid: string }) => {
+  const roleInfoQuery = trpc.role.info.useQuery({ gid });
+
+  const kickoffMutation = trpc.dummy.kickoff.useMutation({
+    onSuccess: () => {
+      toast.success('操作成功');
+
+      setTimeout(() => {
+       void roleInfoQuery.refetch();
+      }, 2500);
+    },
+    onError(error) {
+      toast.error(error.message);
+    },
+  });
+
+  if (!roleInfoQuery.data) {
+    return null;
+  }
+
+  const { clazz, gender, ability, account, roleName, level, status } =
+    roleInfoQuery.data;
+
+  return (
+    <div className="flex flex-col gap-2 pl-4">
+      <div className="relative">
+        <User
+          avatarProps={{
+            className: 'hidden',
+          }}
+          description={`${CLAZZ_S[clazz]}${GENDER[gender]} Lv.${level}@${account.replace('110001', '')}`}
+          name={
+            <div>
+              <span>{roleName}</span>
+              <span className={cn('ml-1 text-tiny text-default-500')}>
+                {pointsToYearsDaysPoints(ability)}
+              </span>
+            </div>
+          }
+        />
+        <Chip
+          color={status === 1 ? 'primary' : 'danger'}
+          size="sm"
+          variant="dot"
+          className="absolute right-0 top-[24px] h-4 border-none p-0"
+        >
+          {status === 1 ? '在线' : '离线'}
+        </Chip>
+      </div>
+
+      {status === 1 && (
+        <Button
+          color="danger"
+          variant="flat"
+          size="sm"
+          onPress={() => {
+            kickoffMutation.mutate({
+              gid: gid,
+              roleName: roleName,
+              account: account,
+            });
+          }}
+        >
+          强踢下线
+        </Button>
+      )}
+
+      <Divider />
+    </div>
+  );
 };
 
 interface RoleSidebarProps {
@@ -78,41 +156,44 @@ export function RoleSidebar({
   const { navData, pathname } = useRoleLinks({ gid });
 
   return (
-    <Listbox
-      className="list-none"
-      classNames={{
-        list: "items-center",
-      }}
-      hideSelectedIcon
-      as="nav"
-      itemClasses={{
-        base: cn(
-          "h-[36px] min-h-9 rounded-large px-3 data-[selected=true]:bg-default-100",
-        ),
-        title: cn(
-          "text-small font-medium text-default-500 group-data-[selected=true]:text-foreground",
-        ),
-      }}
-      aria-label="Listbox menu with icons"
-      variant="faded"
-      selectedKeys={[pathname]}
-      selectionMode="single"
-    >
-      {navData.map((link) => {
-        return (
-          <ListboxItem
-            aria-label={link.href}
-            endContent={null}
-            key={link.href}
-            onPress={() => {
-              onHrefChange?.(link.href);
-            }}
-            {...link}
-            {...listboxItemProps}
-          />
-        );
-      })}
-    </Listbox>
+    <div>
+      <BannerInfo gid={gid} />
+      <Listbox
+        className="list-none"
+        classNames={{
+          list: 'items-center',
+        }}
+        hideSelectedIcon
+        as="nav"
+        itemClasses={{
+          base: cn(
+            'h-[36px] min-h-9 rounded-large px-3 data-[selected=true]:bg-default-100',
+          ),
+          title: cn(
+            'text-small font-medium text-default-500 group-data-[selected=true]:text-foreground',
+          ),
+        }}
+        aria-label="Listbox menu with icons"
+        variant="faded"
+        selectedKeys={[pathname]}
+        selectionMode="single"
+      >
+        {navData.map((link) => {
+          return (
+            <ListboxItem
+              aria-label={link.href}
+              endContent={null}
+              key={link.href}
+              onPress={() => {
+                onHrefChange?.(link.href);
+              }}
+              {...link}
+              {...listboxItemProps}
+            />
+          );
+        })}
+      </Listbox>
+    </div>
   );
 }
 
@@ -140,14 +221,14 @@ export const RoleSidebarDrawer = ({
         {...restButtonProps}
         className={cn(className)}
       >
-        {pathTitle ?? "山有扶苏"}
+        {pathTitle ?? '山有扶苏'}
       </Button>
       <Drawer
         aria-label="dashboard-sidebar"
         isOpen={isOpen}
         closeButton={<span />}
         classNames={{
-          body: "px-2 py-4",
+          body: 'px-2 py-4',
         }}
         placement="left"
         className="w-56"

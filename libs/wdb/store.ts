@@ -72,6 +72,8 @@ export const queryWuhunStoreInfoService = async (
  * @returns
  */
 export const addWuhunService = async (wdKnex: WdKnex, params: SendWuhunReq) => {
+  await verifyRoleInlineService(wdKnex, params);
+
   const ddb = wdKnex.useKnex('ddb');
 
   const { content } = await queryWuhunStoreInfoService(wdKnex, {
@@ -159,6 +161,8 @@ export const addTaiyinService = async (
   wdKnex: WdKnex,
   params: SendTaiyinReq,
 ) => {
+  await verifyRoleInlineService(wdKnex, params);
+
   const ddb = wdKnex.useKnex('ddb');
   const { content } = await queryTaiyinStoreInfoService(wdKnex, {
     gid: params.gid,

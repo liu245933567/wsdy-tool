@@ -55,6 +55,9 @@ export const TAIYIN_ATTRIBUTE_ENUM = {
   337: [null, '抗吸血'],
   338: [null, '致残率'],
   339: [null, '抗致残'],
+  340: [null, '以守为攻'],
+  341: [null, '攻其不备'],
+  342: [null, '出其不意'],
 } as const;
 
 /**
