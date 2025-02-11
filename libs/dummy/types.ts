@@ -125,11 +125,26 @@ export interface DummyAppContext {
   genCharName: ({ gender, account }: { gender: number; account: string }) => {
     new_name: string;
   };
+  /** 生成世界喊话 */
+  genWorldChat?: () => {
+    time: number;
+    content: string;
+  };
+  /** 新手邮件名称 */
+  mailName: string;
+  /** 新手邮件装备 */
+  mailEquip: string;
+  /** 邮件宠物 */
+  mailPet: string;
+  /** 参战宠物 */
+  warPet: string;
+  /** 骑宠 */
+  ridePet: string;
+  /** 飞行法宝名称 */
+  equipFly: string;
+  /** 所有账号购买会员类型，：1：月卡。2：季卡，3：年卡 */
+  vipType: number;
 }
-
-// export interface DummyClientContext {
-
-// }
 
 export interface DummyClientConfig {
   id: string;
@@ -142,7 +157,7 @@ export interface DummyClientConfig {
   password: string;
   gid?: string;
   /** 线路列表 */
-  // gsLines: string[];
+  gsLines?: string[];
   dist: string;
   char?: string;
   /** 默认线路 */

@@ -14,6 +14,8 @@ import { Connection } from './module.connection';
 import { GmModule } from './module.gm';
 import { Me } from './module.me';
 import { no } from './pack';
+import { AutoWalk } from './module.autoWalk';
+import { Instruction } from './module.instruction';
 
 interface DummyClientProps {
   clusterContext: DummyAppContext;
@@ -26,6 +28,8 @@ export class DummyClient {
     connection: Connection;
     me: Me;
     gm: GmModule;
+    autoWalk: AutoWalk;
+    instruction: Instruction;
   };
 
   private logger?: DummyLogger;
@@ -80,6 +84,8 @@ export class DummyClient {
     const connection = new Connection(this);
     this.modules.connection = connection;
     this.modules.me = new Me(this);
+    this.modules.autoWalk = new AutoWalk(this);
+    this.modules.instruction = new Instruction(this);
     this.modules.gm = new GmModule(this);
     this.connectType = props.connectType ?? 1;
 
