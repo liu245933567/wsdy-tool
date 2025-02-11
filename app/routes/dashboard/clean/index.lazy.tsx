@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import type { ButtonProps } from '@heroui/react';
+import type { TableCleanParamSchema } from '@wdt/schema';
+import { useMemo, useState } from 'react';
 import {
   CHAR_RANK_LIST,
   CLEAN_ALL,
@@ -7,12 +9,11 @@ import {
   PET_RANK_LIST,
 } from '@/config';
 import { trpc } from '@/trpc';
-import type {
-  ButtonProps} from '@heroui/react';
 import {
   Button,
   Card,
   CardBody,
+  Checkbox,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -20,7 +21,6 @@ import {
 import { Icon } from '@iconify/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { createLazyFileRoute } from '@tanstack/react-router';
-import type { TableCleanParamSchema } from '@wdt/schema';
 import pLimit from 'p-limit';
 import { toast } from 'react-toastify';
 
@@ -30,11 +30,13 @@ interface CleanTaleCardProps {
   cleanList: TableCleanParamSchema[];
   iconClassName?: string;
   onSuccess?: () => void;
+  renderContent?: () => React.ReactNode;
 }
 
 const CleanTaleCard = ({
   icon,
   buttonProps,
+  renderContent,
   cleanList,
   onSuccess,
 }: CleanTaleCardProps) => {
@@ -93,6 +95,7 @@ const CleanTaleCard = ({
         <div className="mb-2 flex h-24 items-center justify-center">
           <Icon icon={icon} width={64} />
         </div>
+        {renderContent?.()}
         <Popover
           backdrop="blur"
           isOpen={isOpen}
@@ -178,12 +181,38 @@ const RankCharInfoClean = () => {
 const AllClean = () => {
   const queryClient = useQueryClient();
 
+  const [skipDatabases, setSkipDatabases] = useState<string[]>([]);
+
+  const cleanList = useMemo(() => {
+    return CLEAN_ALL.filter(
+      (item) => !skipDatabases.includes(item.databaseTag),
+    );
+  }, [skipDatabases]);
+
   return (
     <CleanTaleCard
       icon="maki:danger"
-      cleanList={CLEAN_ALL}
+      cleanList={cleanList}
       buttonProps={{
         children: '清档',
+      }}
+      renderContent={() => {
+        return (
+          <div className="mb-4">
+            <Checkbox
+              isSelected={skipDatabases.includes('sdk')}
+              onValueChange={(checked) => {
+                setSkipDatabases(
+                  checked
+                    ? [...skipDatabases, 'sdk']
+                    : skipDatabases.filter((i) => i !== 'sdk'),
+                );
+              }}
+            >
+              保留 SDK 数据
+            </Checkbox>
+          </div>
+        );
       }}
       onSuccess={() => {
         void queryClient.invalidateQueries();
@@ -204,6 +233,8 @@ function RouteComponent() {
         <RankItemInfoClean />
         <RankPetInfoClean />
         <RankCharInfoClean />
+      </div>
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-6">
         <AllClean />
       </div>
     </div>
