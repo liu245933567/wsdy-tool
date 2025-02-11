@@ -1,6 +1,7 @@
 import type { ButtonProps } from '@heroui/react';
 import type { TableCleanParamSchema } from '@wdt/schema';
 import { useMemo, useState } from 'react';
+import { ClearOnlineData } from '@/biz-component/server-time';
 import {
   CHAR_RANK_LIST,
   CLEAN_ALL,
@@ -236,6 +237,9 @@ function RouteComponent() {
       </div>
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-6">
         <AllClean />
+      </div>
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-6">
+        <ClearOnlineData />
       </div>
     </div>
   );
