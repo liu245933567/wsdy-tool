@@ -24,6 +24,7 @@ export interface SendThingCommonProps<T = object> {
     isDisabled: boolean;
     isLoading: boolean;
   }) => React.ReactNode;
+  submitButtonText?: string;
 }
 
 export type SendCustomCommonProps<T = object> = SendThingCommonProps<T> & {

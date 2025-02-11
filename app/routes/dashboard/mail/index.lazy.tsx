@@ -24,7 +24,7 @@ function RouteComponent() {
       <div>
         {!isPending ? (
           <div className="mb-4 flex h-8 items-center text-sm">
-            发放前请确认您要发送的内容, 以免造成不必要的事故!!!
+            发放全服邮件前请确认您要发送的内容, 以免造成不必要的事故!!!
           </div>
         ) : (
           <Progress

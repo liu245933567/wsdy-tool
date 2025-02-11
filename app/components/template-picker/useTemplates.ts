@@ -44,7 +44,6 @@ export const useTemplates = <T = any>(opeions: UseTemplatesOption<T>) => {
           ...i,
           deleteble: true,
         }))
-        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
         .filter((i) => !allPreTplname[i.templateName]);
 
       all = [...list, ...all];
@@ -102,13 +101,12 @@ export const useTemplates = <T = any>(opeions: UseTemplatesOption<T>) => {
       );
       const tar = draft[tarIndex];
 
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      if (tar && !tar.deleteble) {
-        return;
-      }
-
-      if (tar.deleteble) {
-        draft.splice(tarIndex, 1);
+      if (tar) {
+        if (tar.deleteble) {
+          draft.splice(tarIndex, 1);
+        } else {
+          return;
+        }
       }
 
       draft.unshift({ ...data, deleteble: true });

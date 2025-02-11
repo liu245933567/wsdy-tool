@@ -5,7 +5,7 @@ import { Icon } from '@iconify/react';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 
-import type { InData} from './useTemplates';
+import type { InData } from './useTemplates';
 import { useTemplates } from './useTemplates';
 
 export { useTemplates, type InData };
@@ -32,6 +32,7 @@ interface TemplatePiakerProps<T = object> {
       isSelected: boolean;
     },
   ) => React.JSX.Element;
+  submitButtonText?: string;
   onSendSuccess?: () => void;
 }
 
@@ -51,6 +52,7 @@ export const TemplatePiaker = <T extends object>(
     children,
     storgeKey,
     onSendSuccess,
+    submitButtonText = '确认发放',
   } = props;
 
   const {
@@ -75,7 +77,7 @@ export const TemplatePiaker = <T extends object>(
       onSendSuccess?.();
     },
     onError: (error) => {
-      toast.error((error).message);
+      toast.error(error.message);
     },
   });
 
@@ -104,7 +106,7 @@ export const TemplatePiaker = <T extends object>(
             );
           }}
         >
-          确认发放
+          {submitButtonText}
         </Button>
       </div>
 

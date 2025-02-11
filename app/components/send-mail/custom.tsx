@@ -26,6 +26,7 @@ export const SendMailCustom = ({
   onSendSuccess,
   mutationFn,
   renderSubmitButton,
+  submitButtonText = '确认发送',
 }: SendCustomCommonProps<SendMailItem>) => {
   const {
     register,
@@ -116,7 +117,7 @@ export const SendMailCustom = ({
         })
       ) : (
         <Button type="submit" color="primary" isLoading={isSubmitting}>
-          确认发送
+          {submitButtonText}
         </Button>
       )}
     </form>
