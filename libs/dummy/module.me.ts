@@ -2,10 +2,10 @@
 import os from 'node:os';
 
 import type { DummyClient } from './client';
-import type { Connection } from './module.connection';
-import type { MessageData, SendEvent } from './pack';
+import type { MessageData, SendData, SendEvent } from './pack';
 import { CONFIG, CONSTANT, GEN_NO } from './constant';
 import { MAP_INFO } from './map-info';
+import { mgr } from './mgr';
 import { Obstacle } from './obstacle';
 import { no } from './pack';
 
@@ -17,178 +17,6 @@ const getMapLength = (map: Record<number, [number, number]>) => {
 
 const SEND_MOVE_CMD_INTERVAL = 1000;
 const MAX_MOVE_STEP = 10;
-
-function getRandomInt(min: number, max: number) {
-  min = Math.ceil(min);
-  max = Math.floor(max);
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-/** 收集聚宝斋相关信息 */
-function collectTradingStat(me: Me, type: string, isOk: boolean) {
-  let stat, costTime;
-
-  const now = Date.now();
-
-  if ('sellRole' === type || 'cancelRole' === type) {
-    if ('sellRole' === type) stat = me.tradingStat.sellRole;
-    else if ('cancelRole' === type) stat = me.tradingStat.cancelRole;
-
-    if (!stat) return;
-
-    costTime = now - stat.lastReqOpTime;
-
-    if (isOk) {
-      ++stat.statObj.okCount;
-
-      const sec = Math.floor(costTime / 1000) + 1;
-      if (stat.statObj.secondOpStat[sec]) {
-        ++stat.statObj.secondOpStat[sec];
-      } else {
-        stat.statObj.secondOpStat[sec] = 1;
-      }
-    }
-
-    if (costTime > stat.statObj.maxCostTime)
-      stat.statObj.maxCostTime = costTime;
-    stat.lastReqOpTime = 0;
-
-    stat.statObj.endTime = now;
-    stat.statObj.useRealTime = stat.statObj.endTime - stat.statObj.startTime;
-    stat.statObj.totalCostTime += costTime;
-    return;
-  }
-}
-
-/** 收集摆摊统计信息 */
-function collectGoldStallStat(me: Me, type: string, isOk: boolean) {
-  let stat, costTime;
-
-  const now = os.uptime();
-
-  if ('buyGoods' === type || 'reqGoods' === type) {
-    if ('buyGoods' !== me.goldStallStat.type)
-      // 已经变换类型了
-      return;
-
-    stat = me.goldStallStat.buyGoods;
-
-    if (!(stat instanceof Object)) return;
-
-    if ('buyGoods' == type && stat.lastBuyOpTime > 0) {
-      // 购买返回
-      if (isOk) ++stat.statObj.buyOkCount;
-
-      stat.statObj.endTime = now;
-
-      costTime = now - stat.lastBuyOpTime;
-      if (costTime > stat.statObj.buyMaxTime)
-        stat.statObj.buyMaxTime = costTime;
-
-      stat.lastBuyOpTime = 0;
-    }
-
-    if ('reqGoods' == type && stat.lastReqOpTime > 0) {
-      // 查询返回
-      if (isOk) ++stat.statObj.reqOkCount;
-
-      stat.statObj.endTime = now;
-
-      costTime = now - stat.lastReqOpTime;
-      if (costTime > stat.statObj.reqMaxTime)
-        stat.statObj.reqMaxTime = costTime;
-
-      stat.lastReqOpTime = 0;
-    }
-
-    return;
-  } else {
-    if (type != me.goldStallStat.type)
-      // 已经变换类型了
-      return;
-
-    stat = me.goldStallStat[type];
-
-    if (!(stat instanceof Object)) return;
-
-    if (stat.lastOpTime > 0) {
-      if (isOk) ++stat.statObj.okCount;
-
-      stat.statObj.endTime = now;
-
-      costTime = now - stat.lastOpTime;
-
-      if (costTime > stat.statObj.maxTime) stat.statObj.maxTime = costTime;
-
-      stat.lastOpTime = 0;
-    }
-  }
-}
-
-// 收集摆摊统计信息
-function collectStallStat(me, type, isOk) {
-  let stat, now, costTime;
-
-  now = os.uptime();
-
-  if ('buyGoods' == type || 'reqGoods' == type) {
-    if ('buyGoods' != me.stallStat.type)
-      // 已经变换类型了
-      return;
-
-    stat = me.stallStat.buyGoods;
-
-    if (!(stat instanceof Object)) return;
-
-    if ('buyGoods' == type && stat.lastBuyOpTime > 0) {
-      // 购买返回
-      if (isOk) ++stat.statObj.buyOkCount;
-
-      stat.statObj.endTime = now;
-
-      costTime = now - stat.lastBuyOpTime;
-      if (costTime > stat.statObj.buyMaxTime)
-        stat.statObj.buyMaxTime = costTime;
-
-      stat.lastBuyOpTime = 0;
-    }
-
-    if ('reqGoods' == type && stat.lastReqOpTime > 0) {
-      // 查询返回
-      if (isOk) ++stat.statObj.reqOkCount;
-
-      stat.statObj.endTime = now;
-
-      costTime = now - stat.lastReqOpTime;
-      if (costTime > stat.statObj.reqMaxTime)
-        stat.statObj.reqMaxTime = costTime;
-
-      stat.lastReqOpTime = 0;
-    }
-
-    return;
-  } else {
-    if (type != me.stallStat.type)
-      // 已经变换类型了
-      return;
-
-    stat = me.stallStat[type];
-
-    if (!(stat instanceof Object)) return;
-
-    if (stat.lastOpTime > 0) {
-      if (isOk) ++stat.statObj.okCount;
-
-      stat.statObj.endTime = now;
-
-      costTime = now - stat.lastOpTime;
-
-      if (costTime > stat.statObj.maxTime) stat.statObj.maxTime = costTime;
-
-      stat.lastOpTime = 0;
-    }
-  }
-}
 
 interface MeModuleGoldStallStat {
   type: string;
@@ -217,6 +45,12 @@ interface MeModuleData {
   cur_node: number;
   name: string;
   level: number;
+  tao: number;
+  title: string;
+  gender: number;
+  map_name: string;
+  x: number;
+  y: number;
   [key: string]: any;
 }
 
@@ -277,10 +111,13 @@ export class Me {
   /** 金元宝交易统计信息 */
   goldStallStat = {} as MeModuleGoldStallStat;
   /** 拍卖统计信息 */
-  auctionStat = {};
+  auctionStat = {} as {
+    lastReqOpTime: Record<number, number>;
+    [k: string]: any;
+  };
   /** 寄售统计信息 */
   tradingStat = {} as MeModuleTradingStat;
-  allMailInfo = [] as MessageData<no.MSG_MAILBOX_REFRESH>[];
+  allMailInfo = [] as MessageData<no.MSG_MAILBOX_REFRESH>[0][];
 
   createTime = os.uptime();
 
@@ -294,18 +131,24 @@ export class Me {
   lastX = 0;
   lastY = 0;
 
-  con: Connection;
   obstacle: Obstacle;
 
   talkNpcId: number | null = null;
 
   lastWaitCmdTime = 0;
+  securityAnswer = 0;
+  securityTimer: NodeJS.Timeout | null = null;
+
+  debugSendAndRecvTimes = 0;
+  debugSendAndRecvMaxTimes = 0;
+  debugSendAndRecvStart = 0;
+  start_ti = 0;
 
   constructor(private readonly parent: DummyClient) {
-    this.con = parent.modules.connection;
     this.obstacle = new Obstacle({
       tmxDir: parent.clusterContext.tmxDir,
     });
+    this.setCon();
   }
 
   destoryClient() {
@@ -403,9 +246,10 @@ export class Me {
 
   /** 发送消息 */
   sendCmd<K extends keyof SendEvent>(cmd: K, data: SendEvent[K][0]) {
-    if (!this.con.getConnectGS()) return;
+    const { connection } = this.parent.modules;
+    if (!connection.getConnectGS()) return;
 
-    this.con.sendCmd(cmd, data);
+    connection.sendCmd(cmd, data);
   }
 
   /** 切换地图 */
@@ -454,19 +298,18 @@ export class Me {
     if (!this.data.id || !mapX || !mapY) {
       return;
     }
+    const { logger } = this.parent.clusterContext;
 
     if (!this.data.map_id) {
-      this.logWarning('[setEndPos]:还未收到过图数据 Me.data.map_id == null');
+      logger?.warn('[setEndPos]:还未收到过图数据 Me.data.map_id == null');
       return;
     }
 
-    this.trace(
+    logger?.info(
       '[setEndPos]:map_id:' + this.data.map_id + ', x:' + mapX + ', y:' + mapY,
     );
     if (this.obstacle.IsObstacle(mapX, mapY)) {
-      this.logWarning(
-        '[setEndPos]:' + '(' + mapX + ', ' + mapY + ') 在障碍点上',
-      );
+      logger?.warn('[setEndPos]:' + '(' + mapX + ', ' + mapY + ') 在障碍点上');
 
       const pos = this.obstacle.GetNearestPos(mapX, mapY);
 
@@ -505,10 +348,10 @@ export class Me {
       rawEndY,
     );
     if (!paths) {
-      this.trace(
+      logger?.info(
         '[setEndPos]:from:' + this.data.map_id + ', x:' + x + ', y:' + y,
       );
-      this.trace(
+      logger?.info(
         '[setEndPos]:to:' + this.data.map_id + ', x:' + mapX + ', y:' + mapY,
       );
       return;
@@ -634,6 +477,8 @@ export class Me {
   }
   /** 驱动队员移动 */
   teamMemberMove(info: { id: number; x: number; y: number }) {
+    const { logger } = this.parent.clusterContext;
+
     let member = this.teamData[this.data.id];
 
     if (!member || member.index != 0)
@@ -672,10 +517,10 @@ export class Me {
       rawEndY,
     );
     if (!paths) {
-      this.trace(
+      logger?.info(
         '[teamMemberMove]:from:' + this.data.map_id + ', x:' + x + ', y:' + y,
       );
-      this.trace(
+      logger?.info(
         '[teamMemberMove]:to:' +
           this.data.map_id +
           ', x:' +
@@ -911,7 +756,7 @@ export class Me {
     if (autoFight) this.autoFight = 1;
     else this.autoFight = 0;
 
-    this.con.sendCmd(no.CMD_GENERAL_NOTIFY, {
+    this.sendCmd(no.CMD_GENERAL_NOTIFY, {
       type: GEN_NO.NOTIFY_START_AUTO_FIGHT,
       para1: '' + this.autoFight,
       para2: '',
@@ -925,7 +770,7 @@ export class Me {
   }
 
   sendChatEx(message: string) {
-    this.con.sendCmd(no.CMD_CHAT_EX, {
+    this.sendCmd(no.CMD_CHAT_EX, {
       channel: 2,
       comp: 0,
       org_len: message.length,
@@ -937,7 +782,7 @@ export class Me {
   }
 
   sendTellEx(channel: number, message: string) {
-    this.con.sendCmd(no.CMD_CHAT_EX, {
+    this.sendCmd(no.CMD_CHAT_EX, {
       channel: channel,
       comp: 0,
       org_len: message.length,
@@ -1078,22 +923,22 @@ export class Me {
 
           //   if (this.data.gold_coin && this.data.gold_coin > 0 && newVal < 100000000) {
           //     // 购买金钱
-          //     this.con.sendCmd("CMD_OPEN_ONLINE_MALL", {});
-          //     this.con.sendCmd("CMD_BUY_FROM_ONLINE_MALL", {});
+          //     this.sendCmd("CMD_OPEN_ONLINE_MALL", {});
+          //     this.sendCmd("CMD_BUY_FROM_ONLINE_MALL", {});
           //   }
           //   break;
           // case "cash":
           //   if (this.data.gold_coin && this.data.gold_coin > 0 && newVal < 100000000) {
           //     // 购买金钱
-          //     this.con.sendCmd("CMD_OPEN_ONLINE_MALL", {});
-          //     this.con.sendCmd("CMD_BUY_FROM_ONLINE_MALL", {});
+          //     this.sendCmd("CMD_OPEN_ONLINE_MALL", {});
+          //     this.sendCmd("CMD_BUY_FROM_ONLINE_MALL", {});
           //   }
           break;
         case 'extra_life':
           //气血？
           if ((newVal as number) <= 1200000 && flag >= 70) {
             // 补充储备
-            this.con.sendCmd(no.CMD_GENERAL_NOTIFY, {
+            this.sendCmd(no.CMD_GENERAL_NOTIFY, {
               type: GEN_NO.NOTIFY_FAST_ADD_EXTRA,
               para1: '' + { extra_life: 1 }[k],
               para2: '',
@@ -1104,7 +949,7 @@ export class Me {
           //法力？
           if ((newVal as number) <= 1200000 && flag >= 70) {
             // 补充储备
-            this.con.sendCmd(no.CMD_GENERAL_NOTIFY, {
+            this.sendCmd(no.CMD_GENERAL_NOTIFY, {
               type: GEN_NO.NOTIFY_FAST_ADD_EXTRA,
               para1: '' + { extra_mana: 2 }[k],
               para2: '',
@@ -1115,7 +960,7 @@ export class Me {
           //忠诚？
           if ((newVal as number) <= 600 && flag >= 70) {
             // 补充储备
-            this.con.sendCmd(no.CMD_GENERAL_NOTIFY, {
+            this.sendCmd(no.CMD_GENERAL_NOTIFY, {
               type: GEN_NO.NOTIFY_FAST_ADD_EXTRA,
               para1: '' + { backup_loyalty: 3 }[k],
               para2: '',
@@ -1485,9 +1330,9 @@ export class Me {
 
   // 通知自己的摆摊信息
   onStallMine(info: MessageData<no.MSG_STALL_MINE>) {
-    collectStallStat(this, 'putAwayGoods', true);
-    collectStallStat(this, 'removeGoods', true);
-    collectStallStat(this, 'takeCash', true);
+    this.collectStallStat('putAwayGoods', true);
+    this.collectStallStat('removeGoods', true);
+    this.collectStallStat('takeCash', true);
 
     this.stallInfo = info;
   }
@@ -1507,14 +1352,14 @@ export class Me {
 
   // 收到搜索结果
   onStallSearchResult() {
-    collectStallStat(this, 'searchGoods', true);
+    this.collectStallStat('searchGoods', true);
   }
 
   // 收到摆摊查询结果
   onStallItemList(info: MessageData<no.MSG_STALL_ITEM_LIST>) {
     const now = os.uptime();
 
-    collectStallStat(this, 'reqGoods', true);
+    this.collectStallStat('reqGoods', true);
     this.stallStat.buyGoods.reqOk = true;
 
     // 发起购买请求
@@ -1874,23 +1719,23 @@ export class Me {
 
   // 通知自己的金元宝交易信息
   onGoldStallMine(info: MessageData<no.MSG_GOLD_STALL_MINE>) {
-    collectGoldStallStat(this, 'putAwayGoods', true);
-    collectGoldStallStat(this, 'removeGoods', true);
-    collectGoldStallStat(this, 'takeCash', true);
+    this.collectGoldStallStat('putAwayGoods', true);
+    this.collectGoldStallStat('removeGoods', true);
+    this.collectGoldStallStat('takeCash', true);
 
     this.goldStallInfo = info;
   }
 
   // 收到金元宝交易搜索结果
   onGoldStallSearchResult(_info: MessageData<no.MSG_GOLD_STALL_SEARCH_GOODS>) {
-    collectGoldStallStat(this, 'searchGoods', true);
+    this.collectGoldStallStat('searchGoods', true);
   }
 
   // 收到金元宝交易查询结果
   onGoldStallItemList(info: MessageData<no.MSG_GOLD_STALL_GOODS_LIST>) {
     const now = os.uptime();
 
-    collectGoldStallStat(this, 'reqGoods', true);
+    this.collectGoldStallStat('reqGoods', true);
     this.goldStallStat.buyGoods.reqOk = true;
 
     // 发起购买请求
@@ -2031,87 +1876,80 @@ export class Me {
   }
 
   // 金元宝交易下架
-  goldStallRemoveGoods(index, statObj, remove_one) {
+  goldStallRemoveGoods(index: number, statObj: any, remove_one: boolean) {
     const now = os.uptime();
-    const me = this;
-    let i, pos, price, item;
 
     if (0 == index) {
-      setGoldStallType(me, 'removeGoods');
+      this.setGoldStallType('removeGoods');
 
       // 初始化统计信息
-      me.goldStallStat.removeGoods = {
+      this.goldStallStat.removeGoods = {
         statObj: statObj, // 外部统计对象
         lastOpTime: 0, // 最后操作时间
       };
     }
 
-    if ('removeGoods' != me.goldStallStat.type)
+    if ('removeGoods' != this.goldStallStat.type)
       // 已经变换类型了
       return;
 
-    if (now - me.goldStallStat.removeGoods.lastOpTime < 30) {
+    if (now - this.goldStallStat.removeGoods.lastOpTime < 30) {
       // 再尝试摆商品
-      setTimeout(function () {
-        if (me instanceof Me)
-          me.goldStallRemoveGoods(index, statObj, remove_one);
+      setTimeout(() => {
+        this.goldStallRemoveGoods(index, statObj, remove_one);
       }, 100);
 
       return;
     }
 
-    pos = getGoldStallRemovePos(me, index);
+    const pos = this.getGoldStallRemovePos(index);
     if (0 == pos)
       // 没有需要下架的了
       return;
 
     if (-1 == pos) {
       // 秒钟后再尝试摆商品
-      setTimeout(function () {
-        if (me instanceof Me)
-          me.goldStallRemoveGoods(index, statObj, remove_one);
+      setTimeout(() => {
+        this.goldStallRemoveGoods(index, statObj, remove_one);
       }, 100);
 
       return;
     }
 
     // 发起请求
-    me.con.sendCmd('CMD_GOLD_STALL_REMOVE_GOODS', {
-      goods_gid: me.goldStallInfo.items[pos].id,
+    this.sendCmd(no.CMD_GOLD_STALL_REMOVE_GOODS, {
+      goods_gid: this.goldStallInfo.items[pos].id,
     });
 
-    me.goldStallStat.removeGoods.lastOpTime = now;
+    this.goldStallStat.removeGoods.lastOpTime = now;
     ++statObj.count;
 
     if (!remove_one)
       // 继续下一个
-      setTimeout(function () {
-        if (me instanceof Me)
-          me.goldStallRemoveGoods(pos + 1, statObj, remove_one);
+      setTimeout(() => {
+        this.goldStallRemoveGoods(pos + 1, statObj, remove_one);
       }, 100);
   }
 
   // 金元宝交易搜索
-  goldStallSearchGoods(statObj) {
+  goldStallSearchGoods(statObj: any) {
     const now = os.uptime();
-    const me = this;
-    let condition, extra, i;
 
-    setGoldStallType(me, 'searchGoods');
+    this.setGoldStallType('searchGoods');
 
     // 初始化统计信息
-    me.goldStallStat.searchGoods = {
+    this.goldStallStat.searchGoods = {
       statObj: statObj, // 外部统计对象
       lastOpTime: now, // 最后操作时间
     };
 
     ++statObj.count;
-    i = Math.floor(Math.random() * cfg.goldStallSearch.length);
-    condition = cfg.goldStallSearch[i];
-    extra = condition.extra;
+    let i = Math.floor(Math.random() * CONFIG.goldStallSearch.length);
+    const condition = CONFIG.goldStallSearch[i];
+    let extra = condition.extra;
     if (condition.key == '宠物_变异') {
-      i = Math.floor(Math.random() * cfg.goldStallSearchPet.length);
-      extra = extra.replace('%s', cfg.goldStallSearchPet[i]);
+      i = Math.floor(Math.random() * CONFIG.goldStallSearchPet.length);
+      extra = extra.replace('%s', CONFIG.goldStallSearchPet[i]);
     } else if (condition.key == '装备_男帽_50') {
       i = Math.floor(Math.random() * 8000);
       extra = extra.replace('%d', '' + i);
@@ -2119,7 +1957,7 @@ export class Me {
     }
 
     // 发起请求
-    me.con.sendCmd('CMD_GOLD_STALL_SEARCH_GOODS', {
+    this.sendCmd(no.CMD_GOLD_STALL_SEARCH_GOODS, {
       key: condition.key,
       extra: extra,
       type: condition.type,
@@ -2127,16 +1965,14 @@ export class Me {
   }
 
   // 金元宝交易购买
-  goldStallBuyGoods(statObj, is_start) {
+  goldStallBuyGoods(statObj: any, is_start: boolean) {
     const now = os.uptime();
-    const me = this;
-    let i;
 
     if (is_start) {
-      setGoldStallType(me, 'buyGoods');
+      this.setGoldStallType('buyGoods');
 
       // 初始化统计信息
-      me.goldStallStat.buyGoods = {
+      this.goldStallStat.buyGoods = {
         statObj: statObj, // 外部统计对象
         lastReqOpTime: 0, // 请求数据最后操作时间
         reqOk: false, // 是否成功请求了数据
@@ -2144,35 +1980,33 @@ export class Me {
       };
     }
 
-    if ('buyGoods' != me.goldStallStat.type)
+    if ('buyGoods' != this.goldStallStat.type)
       // 已经变换类型了
       return;
 
-    if (me.goldStallStat.buyGoods.reqOk)
+    if (this.goldStallStat.buyGoods.reqOk)
       // 已经请求成功了
       return;
 
     ++statObj.reqCount;
-    me.goldStallStat.buyGoods.lastReqOpTime = now;
-    i = Math.floor(Math.random() * cfg.goldStallReqList.length);
+    this.goldStallStat.buyGoods.lastReqOpTime = now;
+    const i = Math.floor(Math.random() * CONFIG.goldStallReqList.length);
 
     // 请求数据，请求成功后购买其中一个商品
-    me.con.sendCmd('CMD_GOLD_STALL_OPEN', {
-      path: cfg.goldStallReqList[i],
-      page_str: '' + (Math.floor(Math.random() * 50) + 1) + ';1;1', // 随机页数
+    this.sendCmd(no.CMD_GOLD_STALL_OPEN, {
+      path: CONFIG.goldStallReqList[i],
+      page: '' + (Math.floor(Math.random() * 50) + 1) + ';1;1', // 随机页数
     });
   }
 
   // 金元宝交易提取金元宝
-  goldStallTakeCash(statObj) {
+  goldStallTakeCash(statObj: any) {
     const now = os.uptime();
-    const me = this;
-    let i;
 
-    setGoldStallType(me, 'takeCash');
+    this.setGoldStallType('takeCash');
 
     // 初始化统计信息
-    me.goldStallStat.takeCash = {
+    this.goldStallStat.takeCash = {
       statObj: statObj, // 外部统计对象
       lastOpTime: now, // 最后操作时间
     };
@@ -2180,18 +2014,16 @@ export class Me {
     ++statObj.count;
 
     // 取钱
-    me.con.sendCmd('CMD_GOLD_STALL_TAKE_CASH', {});
+    this.sendCmd(no.CMD_GOLD_STALL_TAKE_CASH, {});
   }
 
   // 拍卖竞价
-  auctionBidGoods(statObj, count) {
+  auctionBidGoods(statObj: any, count: number) {
     const now = Date.now();
-    const me = this;
-    let i;
 
     if (0 == count)
       // 初始化统计信息
-      me.auctionStat = {
+      this.auctionStat = {
         statObj: statObj, // 外部统计对象
         lastReqOpTime: {}, // 请求数据最后操作时间
         reqOk: false, // 是否成功请求了数据
@@ -2202,18 +2034,17 @@ export class Me {
       };
 
     ++statObj.reqCount;
-    me.auctionStat.lastReqOpTime[count] = now;
+    this.auctionStat.lastReqOpTime[count] = now;
 
     // 请求拍卖数据
-    me.con.sendCmd('CMD_SYS_AUCTION_GOODS_LIST', {});
+    this.sendCmd(no.CMD_SYS_AUCTION_GOODS_LIST, {});
   }
 
   // 收到拍卖查询结果
-  onSysAuctionGoodsList(msg, info) {
+  onSysAuctionGoodsList(info: MessageData<no.MSG_SYS_AUCTION_GOODS_LIST>) {
     const now = Date.now();
-    let reqOpTime, i_offset;
 
-    reqOpTime =
+    let reqOpTime =
       now - this.auctionStat.lastReqOpTime[this.auctionStat.reqRetCount];
     if (isNaN(this.auctionStat.lastReqOpTime[this.auctionStat.reqRetCount]))
       // 已经发出足够多次的竞价请求了
@@ -2229,16 +2060,16 @@ export class Me {
     this.auctionStat.statObj.endTime = now;
 
     // 发起购买请求
-    i_offset = Math.floor(Math.random() * info.count);
-    for (i = 0; i < info.count; ++i) {
-      key = i + i_offset;
+    const i_offset = Math.floor(Math.random() * info.count);
+    for (let i = 0; i < info.count; ++i) {
+      let key = i + i_offset;
       if (key >= info.count) key -= info.count;
 
       // 请求竞价商品
       this.auctionStat.lastBidOpTime[this.auctionStat.bidCount] = now;
       ++this.auctionStat.statObj.bidCount;
       ++this.auctionStat.bidCount;
-      this.con.sendCmd('CMD_SYS_AUCTION_BID_GOODS', {
+      this.sendCmd(no.CMD_SYS_AUCTION_BID_GOODS, {
         goods_gid: info.goodsList[key].gid,
         bid_price: Math.floor(
           info.goodsList[key].price * 1.05 * (1 + Math.random() / 10),
@@ -2251,7 +2082,7 @@ export class Me {
   }
 
   // 收到刷新拍卖商品的数据
-  onSysAuctionGoodsUpdate(msg, info) {
+  onSysAuctionGoodsUpdate(_info: MessageData<no.MSG_SYS_AUCTION_UPDATE_GOODS>) {
     const now = Date.now();
     let reqOpTime;
 
@@ -2271,34 +2102,34 @@ export class Me {
     this.auctionStat.statObj.endTime = now;
   }
 
-  onNotifyMiscEx(data) {
+  onNotifyMiscEx(data: MessageData<no.MSG_NOTIFY_MISC_EX>) {
     switch (data.msg) {
       case '你花费了#c40FF40500000#n文钱#n寄售了自己的角色。':
-        collectTradingStat(this, 'sellRole', true);
+        this.collectTradingStat('sellRole', true);
         break;
     }
   }
 
-  onDialogOk(data) {
+  onDialogOk(data: MessageData<no.MSG_DIALOG_OK>) {
     switch (data.msg) {
       case '暂无搜索结果，请稍后再试。':
-        collectStallStat(this, 'searchGoods', false);
-        collectGoldStallStat(this, 'searchGoods', false);
+        this.collectStallStat('searchGoods', false);
+        this.collectGoldStallStat('searchGoods', false);
         break;
 
       case '摊位信息有变动，请重新操作。':
-        collectStallStat(this, 'removeGoods', false);
-        collectGoldStallStat(this, 'removeGoods', false);
+        this.collectStallStat('removeGoods', false);
+        this.collectGoldStallStat('removeGoods', false);
         break;
 
       case '购买成功!':
-        collectStallStat(this, 'buyGoods', true);
-        collectGoldStallStat(this, 'buyGoods', true);
+        this.collectStallStat('buyGoods', true);
+        this.collectGoldStallStat('buyGoods', true);
         break;
 
       case '当前商品已卖出，请选择其他商品。':
-        collectStallStat(this, 'buyGoods', false);
-        collectGoldStallStat(this, 'buyGoods', false);
+        this.collectStallStat('buyGoods', false);
+        this.collectGoldStallStat('buyGoods', false);
         break;
 
       case '帐户余额为0，提款失败。':
@@ -2306,15 +2137,15 @@ export class Me {
       case '身上金元宝已达上限，提款失败！':
       case '提款后身上金钱将超出上限，提款失败！':
       case '提款后身上金元宝将超出上限，提款失败！':
-        collectStallStat(this, 'takeCash', false);
-        collectGoldStallStat(this, 'takeCash', false);
+        this.collectStallStat('takeCash', false);
+        this.collectGoldStallStat('takeCash', false);
         break;
 
       case '上一次操作未完成，请稍后再试。':
-        collectStallStat(this, 'putAwayGoods', false);
-        collectStallStat(this, 'removeGoods', false);
-        collectGoldStallStat(this, 'putAwayGoods', false);
-        collectGoldStallStat(this, 'removeGoods', false);
+        this.collectStallStat('putAwayGoods', false);
+        this.collectStallStat('removeGoods', false);
+        this.collectGoldStallStat('putAwayGoods', false);
+        this.collectGoldStallStat('removeGoods', false);
         break;
 
       default:
@@ -2322,21 +2153,21 @@ export class Me {
     }
 
     if (data.msg == '你已成功取回角色#Y' + this.data.name + '#n。') {
-      collectTradingStat(this, 'cancelRole', true);
+      this.collectTradingStat('cancelRole', true);
       return;
     }
   }
 
   // 充值元宝
   rechargeGoldCoin() {
-    this.con.sendCmd('CMD_GENERAL_NOTIFY', {
+    this.sendCmd(no.CMD_GENERAL_NOTIFY, {
       type: 30015,
       para1: '1',
       para2: '',
     });
   }
 
-  onChargeInfo(msg, info) {
+  onChargeInfo(info: MessageData<no.MSG_CHARGE_INFO>) {
     console.log('Recv charge info : ' + info.order_id);
 
     // TODO 不允许发送 HTTP 请求
@@ -2344,35 +2175,35 @@ export class Me {
   }
 
   // 收到general消息
-  onGeneralNotify(msg, info) {
+  onGeneralNotify(info: MessageData<no.MSG_GENERAL_NOTIFY>) {
     let tempObj;
 
     switch (info.notify) {
-      case GenNo.NOTIFY_OPEN_CONFIRM_DLG:
+      case GEN_NO.NOTIFY_OPEN_CONFIRM_DLG:
         // 确认请求
-        this.con.sendCmd('CMD_CONFIRM_RESULT', { result: '1' });
+        this.sendCmd(no.CMD_CONFIRM_RESULT, { result: '1' });
         break;
 
-      case GenNo.NOTIFY_FETCH_BONUS:
+      case GEN_NO.NOTIFY_FETCH_BONUS:
         // 领取奖励
-        this.con.sendCmd('CMD_GENERAL_NOTIFY', {
-          type: GenNo.NOTIFY_FETCH_BONUS,
+        this.sendCmd(no.CMD_GENERAL_NOTIFY, {
+          type: GEN_NO.NOTIFY_FETCH_BONUS,
           para1: info.para,
           para2: '',
         });
         break;
 
-      case GenNo.NOTIFY_OPEN_DLG:
+      case GEN_NO.NOTIFY_OPEN_DLG:
         // 打开界面
         if (info.para == 'DonateDlgDlg') {
           // 乐善施捐助
-          this.con.sendCmd('CMD_SHIMEN_TASK_DONATE', {
+          this.sendCmd(no.CMD_SHIMEN_TASK_DONATE, {
             money: 1500 + Math.random() * 500,
           });
         } else if ((tempObj = /^PetAttribDlg=(\d+):combat/g.exec(info.para))) {
           // 选择宠物出战
-          this.con.sendCmd('CMD_SELECT_CURRENT_PET', {
-            id: tempObj[1],
+          this.sendCmd(no.CMD_SELECT_CURRENT_PET, {
+            id: Number(tempObj[1]),
             pet_status: 1,
           });
         }
@@ -2383,17 +2214,17 @@ export class Me {
     }
   }
 
-  onConfirmDlg(msg, info) {
+  onConfirmDlg(_info: MessageData<no.MSG_CONFIRM_DLG>) {
     // 确认请求
-    this.con.sendCmd('CMD_CONFIRM_RESULT', {
+    this.sendCmd(no.CMD_CONFIRM_RESULT, {
       result: '1',
     });
   }
 
   // 收到播放剧本
-  onPlayScenariod(msg, info) {
+  onPlayScenariod(_info: MessageData<no.MSG_PLAY_SCENARIOD>) {
     // 直接跳过
-    this.con.sendCmd('CMD_OPER_SCENARIOD', {
+    this.sendCmd(no.CMD_OPER_SCENARIOD, {
       id: this.data.id,
       type: 1,
       para: '',
@@ -2401,56 +2232,58 @@ export class Me {
   }
 
   // 对象出现
-  onAppear(msg, info) {
+  onAppear(info: MessageData<no.MSG_APPEAR>) {
     if (info.id == this.data.id)
       // 自己不管
       return;
 
     if (
-      info.type == Const.OBJECT_TYPE.MONSTER ||
-      info.type == Const.OBJECT_TYPE.NPC ||
-      info.type == Const.OBJECT_TYPE.SPECIAL_NPC ||
-      info.type == Const.OBJECT_TYPE.GATHER
+      info.type == CONSTANT.OBJECT_TYPE.MONSTER ||
+      info.type == CONSTANT.OBJECT_TYPE.NPC ||
+      info.type == CONSTANT.OBJECT_TYPE.SPECIAL_NPC ||
+      info.type == CONSTANT.OBJECT_TYPE.GATHER
     ) {
       this.appearData[info.id] = info;
-    } else if (info.type == Const.OBJECT_TYPE.CHAR) {
+    } else if (info.type == CONSTANT.OBJECT_TYPE.CHAR) {
       // 其他玩家，如果是队员则需要跟随队长移动
       this.teamMemberMove(info);
     }
   }
 
   // 对象消失
-  onDisAppear(msg, info) {
+  onDisAppear(info: MessageData<no.MSG_DISAPPEAR>) {
     if (info.id == this.data.id)
       // 自己不管
       return;
 
     if (
-      info.type == Const.OBJECT_TYPE.MONSTER ||
-      info.type == Const.OBJECT_TYPE.NPC ||
-      info.type == Const.OBJECT_TYPE.SPECIAL_NPC ||
-      info.type == Const.OBJECT_TYPE.GATHER
+      info.type == CONSTANT.OBJECT_TYPE.MONSTER ||
+      info.type == CONSTANT.OBJECT_TYPE.NPC ||
+      info.type == CONSTANT.OBJECT_TYPE.SPECIAL_NPC ||
+      info.type == CONSTANT.OBJECT_TYPE.GATHER
     ) {
-      this.appearData[info.id];
+      delete this.appearData[info.id];
     }
   }
 
   // NPC 菜单
-  onMenuList(msg, info) {
+  onMenuList(info: MessageData<no.MSG_MENU_LIST>) {
     if (null == info.content) return;
+
+    const { autoWalk, instruction } = this.parent.modules;
 
     const menuList = mgr.parseMenu(info.content);
 
-    if (this.autoWalk.onMenuList(info.id, menuList)) return;
+    if (autoWalk.onMenuList(info.id, menuList)) return;
 
-    if (this.instruction.onMenuList(info.id, menuList)) return;
+    if (instruction.onMenuList(info.id, menuList)) return;
 
     // 关闭 NPC 对话框
-    this.con.sendCmd('CMD_CLOSE_MENU', { id: info.id });
+    this.sendCmd(no.CMD_CLOSE_MENU, { id: info.id });
   }
 
   // 选择 NPC 菜单
-  onTaskPrompt(msg, info) {
+  onTaskPrompt(info: MessageData<no.MSG_TASK_PROMPT>) {
     for (const taskType in info) {
       const val = info[taskType];
       if (!val.task_prompt || val.task_prompt.length <= 0) {
@@ -2466,24 +2299,27 @@ export class Me {
   }
 
   // 触发任务自动寻路
-  onTaskPromptEx(data) {
-    if (this.instruction.onTaskPrompt(data))
+  onTaskPromptEx(data: MessageData<no.MSG_TASK_PROMPT>) {
+    const { instruction } = this.parent.modules;
+
+    if (instruction.onTaskPrompt(data))
       // 主线
       return;
   }
 
   // 新手指引
-  onPlayInstruction(msg, info) {
+  onPlayInstruction(info: MessageData<no.MSG_PLAY_INSTRUCTION>) {
+    const { instruction } = this.parent.modules;
     switch (info.guideId) {
-      case Const.GUIDE_ID.AUTO_FIGHT:
+      case CONSTANT.GUIDE_ID.AUTO_FIGHT:
         this.sendAutoFight(true);
         break;
 
-      case Const.GUIDE_ID.EQUIP_WEAPON:
-      case Const.GUIDE_ID.APPLY_XLCHI:
-      case Const.GUIDE_ID.LEARN_PHY_SKIL:
-      case Const.GUIDE_ID.SUMMON_GUARD:
-        this.instruction.onTaskPrompt(this.taskData);
+      case CONSTANT.GUIDE_ID.EQUIP_WEAPON:
+      case CONSTANT.GUIDE_ID.APPLY_XLCHI:
+      case CONSTANT.GUIDE_ID.LEARN_PHY_SKIL:
+      case CONSTANT.GUIDE_ID.SUMMON_GUARD:
+        instruction.onTaskPrompt(this.taskData);
         break;
 
       default:
@@ -2491,30 +2327,32 @@ export class Me {
     }
 
     // 结束指引
-    this.con.sendCmd('CMD_GENERAL_NOTIFY', {
-      type: GenNo.NOTICE_OVER_INSTRUCTION,
+    this.sendCmd(no.CMD_GENERAL_NOTIFY, {
+      type: GEN_NO.NOTICE_OVER_INSTRUCTION,
       para1: '' + info.guideId,
       para2: '',
     });
   }
 
   // NPC 商店列表
-  onGoodsList(msg, info) {
-    this.instruction.onGoodsList(info);
+  onGoodsList(info: MessageData<no.MSG_GOODS_LIST>) {
+    const { instruction } = this.parent.modules;
+    instruction.onGoodsList(info);
   }
 
   // NPC 野生宠物商店列表
-  onOpenExchangeShop(msg, info) {
-    this.instruction.onOpenExchangeShop(info);
+  onOpenExchangeShop(info: MessageData<no.MSG_OPEN_EXCHANGE_SHOP>) {
+    const { instruction } = this.parent.modules;
+    instruction.onOpenExchangeShop(info);
   }
 
   // 要求提交宠物
-  onSubmitPet(msg, info) {
+  onSubmitPet(info: MessageData<no.MSG_SUBMIT_PET>) {
     for (const id in this.pets) {
       if (this.pets[id].raw_name == info.petName && this.pets[id].rank == 1) {
         // 直接提交
-        this.con.sendCmd('CMD_GENERAL_NOTIFY', {
-          type: GenNo.NOTIFY_SUBMIT_PET,
+        this.sendCmd(no.CMD_GENERAL_NOTIFY, {
+          type: GEN_NO.NOTIFY_SUBMIT_PET,
           para1: '' + id,
           para2: '',
         });
@@ -2524,32 +2362,32 @@ export class Me {
   }
 
   // 会员信息
-  onInsiderInfo(msg, info) {
+  onInsiderInfo(info: MessageData<no.MSG_INSIDER_INFO>) {
     this.data.insider_type = info.vipType;
   }
 
   // 组队信息
-  onUpdateTeamList(msg, info) {
+  onUpdateTeamList(info: MessageData<no.MSG_UPDATE_TEAM_LIST>) {
     this.teamData = info.members;
     this.teamMatchData.lastTime = os.uptime();
   }
 
   // 队伍匹配信息
-  onMatchTeamState(msg, info) {
+  onMatchTeamState(info: MessageData<no.MSG_MATCH_TEAM_STATE>) {
     this.teamMatchData.state = info.state;
     this.teamMatchData.type = info.type ? info.type : 0;
     this.teamMatchData.lastTime = os.uptime();
   }
 
   // 帮派列表
-  onPartyListEx(msg, info) {
+  onPartyListEx(info: MessageData<no.MSG_PARTY_LIST_EX>) {
     if (this.data['party/name'])
       // 已经有帮派了
       return;
 
     if (info.count <= 0) {
       //自己创建帮派
-      this.con.sendCmd('CMD_CREATE_PARTY', {
+      this.sendCmd(no.CMD_CREATE_PARTY, {
         name: this.data.name,
         announce: this.data.name,
       });
@@ -2558,7 +2396,7 @@ export class Me {
       const index = Math.floor(Math.random() * info.count);
       const party = info.partiesInfo[index];
 
-      this.con.sendCmd('CMD_REQUEST_JOIN', {
+      this.sendCmd(no.CMD_REQUEST_JOIN, {
         peer_name: party.partyName,
         id: 0,
         ask_type: 'party_remote',
@@ -2567,7 +2405,7 @@ export class Me {
   }
 
   // 线路列表
-  onRequestServerStatus(msg, info) {
+  onRequestServerStatus(info: MessageData<no.MSG_REQUEST_SERVER_STATUS>) {
     if (info.size <= 0) return;
 
     let index = Math.floor(info.size * Math.random());
@@ -2580,104 +2418,93 @@ export class Me {
       if (info.size == index) index = 0;
     }
 
-    this.con.sendCmd('CMD_SWITCH_SERVER', {
+    this.sendCmd(no.CMD_SWITCH_SERVER, {
       serverName: info.list[index],
     });
   }
 
   // 老君查岗
-  onNotifySecurityCode(msg, info) {
-    const me = this;
-
-    me.securityAnswer =
+  onNotifySecurityCode(info: MessageData<no.MSG_NOTIFY_SECURITY_CODE>) {
+    this.securityAnswer =
       info.choices[Math.floor(Math.random() * info.choices.length)];
 
-    clearTimeout(this.securityTimer);
-    this.securityTimer = setTimeout(function () {
-      me.con.sendCmd('CMD_ANSWER_SECURITY_CODE', { answer: me.securityAnswer });
+    if (this.securityTimer) {
+      clearTimeout(this.securityTimer);
+      this.securityTimer = null;
+    }
+
+    this.securityTimer = setTimeout(() => {
+      this.sendCmd(no.CMD_ANSWER_SECURITY_CODE, {
+        answer: this.securityAnswer,
+      });
     }, 6000);
   }
 
   // 选择 NPC 菜单
-  selectMenuItem(data) {
-    this.con.sendCmd('CMD_SELECT_MENU_ITEM', data);
+  selectMenuItem(data: SendData<no.CMD_SELECT_MENU_ITEM>) {
+    this.sendCmd(no.CMD_SELECT_MENU_ITEM, data);
   }
 
   // 出售角色
-  tradingSellRole(statObj) {
+  tradingSellRole(statObj: any) {
     const now = Date.now();
-    const me = this;
 
     // 初始化统计信息
-    me.tradingStat.sellRole = {
+    this.tradingStat.sellRole = {
       statObj: statObj, // 外部统计对象
       lastReqOpTime: now, // 请求数据最后操作时间
     };
 
     ++statObj.opCount;
 
-    me.con.sendCmd('CMD_TRADING_SELL_ROLE', { price: 1000, appointee: '' });
+    this.sendCmd(no.CMD_TRADING_SELL_ROLE, { price: 1000, appointee: '' });
   }
 
   // 取消出售角色
-  tradingCancelRole(statObj) {
+  tradingCancelRole(statObj: any) {
     const now = Date.now();
-    const me = this;
 
     // 初始化统计信息
-    me.tradingStat.cancelRole = {
+    this.tradingStat.cancelRole = {
       statObj: statObj, // 外部统计对象
       lastReqOpTime: now, // 请求数据最后操作时间
     };
 
     ++statObj.opCount;
 
-    me.con.sendCmd('CMD_TRADING_CANCEL_ROLE', { gid: this.data.gid });
+    this.sendCmd(no.CMD_TRADING_CANCEL_ROLE, { gid: this.data.gid });
   }
 
   // 购买角色
-  tradingBuyRole(statObj, orderNo) {
+  tradingBuyRole(statObj: any, orderNo: string) {
     const now = Date.now();
-    const me = this;
 
     // 初始化统计信息
-    me.tradingStat.buyRole = {
+    this.tradingStat.buyRole = {
       statObj: statObj, // 外部统计对象
       lastReqOpTime: now, // 请求数据最后操作时间
     };
 
     ++statObj.opCount;
 
-    me.tradingBuyRoleByWeb(orderNo);
+    this.tradingBuyRoleByWeb(orderNo);
   }
 
   // 购买角色是由平台发起的，所以调用平台的测试接口
-  tradingBuyRoleByWeb(orderNo) {
+  tradingBuyRoleByWeb(orderNo: string) {
     console.log('Recv buy role request : ' + orderNo);
 
     // TODO 考虑发送给服务器，有服务器实现 http 请求
   }
 
-  logInfo(info) {
-    if (this.con) this.con.logInfo(info);
-  }
-
-  logWarning(info) {
-    if (this.con) {
-      this.con.logWarning(info);
-    }
-  }
-
-  logError(info) {
-    if (this.con) this.con.logError(info);
-  }
-
   // 收到聊天消息
-  onMessageEx(msg, msgData) {
+  onMessageEx(msgData: MessageData<no.MSG_MESSAGE_EX>) {
+    const { logger, worldTeam } = this.parent.clusterContext;
+
     if (msgData.msg == 'testSendAndRecv') {
       if (this.debugSendAndRecvTimes >= this.debugSendAndRecvMaxTimes) {
         const interval = process.uptime() - this.start_ti;
-        console.log(
+        logger?.info(
           'sendAndRecvTimes:' +
             this.debugSendAndRecvMaxTimes +
             ' indterval:' +
@@ -2690,87 +2517,97 @@ export class Me {
       }
 
       this.debugSendAndRecvTimes++;
-      this.con.sendCmd('CMD_CHAT_EX', {
+      this.sendCmd(no.CMD_CHAT_EX, {
         channel: 1,
         comp: 0,
         org_len: 'testSendAndRecv'.length,
         msg: 'testSendAndRecv',
-        item_ids: {},
+        // item_ids: {},
         duration: 0,
         url: '',
       });
     }
 
-    // let arr = cfg.world_Team.split('，');
-    const arr = getConfig('world_Team').split('，');
-
-    const flag = arr.some(function (element) {
+    const flag = worldTeam.some(function (element) {
       return msgData.msg.includes(element);
     });
-    //this.me.data.level
 
-    // if (cfg.world_Team.includes(msgData.msg) || flag ) {
-    if (getConfig('world_Team').includes(msgData.msg) || flag) {
-      for (const key in clients) {
-        const client = clients[key];
-        if (client.me.data.level >= 70) {
-          //随机
-          const random = getRandomInt(1, cfg.users_end);
-          //总数20，挑 10个
-          //2分之1的 概率申请
-          if (random < 10) {
-            client.me.sendCmd('CMD_REQUEST_JOIN', {
-              peer_name: msgData.name,
-              id: msgData.id,
-              ask_type: 'request_join',
-            });
-          }
+    if (worldTeam.includes(msgData.msg) || flag) {
+      if (this.data.level >= 70) {
+        //随机
+        const random = Math.floor(Math.random() * 100) + 1;
+        //总数20，挑 10个
+        //2分之1的 概率申请
+        if (random > 80) {
+          this.sendCmd(no.CMD_REQUEST_JOIN, {
+            peer_name: msgData.name,
+            id: msgData.id,
+            ask_type: 'request_join',
+          });
         }
       }
+
+      // for (const key in clients) {
+      //   const client = clients[key];
+      //   if (client.me.data.level >= 70) {
+      //     //随机
+      //     const random = getRandomInt(1, cfg.users_end);
+      //     //总数20，挑 10个
+      //     //2分之1的 概率申请
+      //     if (random < 10) {
+      //       client.me.sendCmd('CMD_REQUEST_JOIN', {
+      //         peer_name: msgData.name,
+      //         id: msgData.id,
+      //         ask_type: 'request_join',
+      //       });
+      //     }
+      //   }
+      // }
     }
   }
 
-  startSendRecvTest(num) {
+  startSendRecvTest(num: number) {
     this.debugSendAndRecvTimes = 1;
     this.debugSendAndRecvMaxTimes = num;
     this.start_ti = process.uptime();
-    this.con.sendCmd('CMD_CHAT_EX', {
+    this.sendCmd(no.CMD_CHAT_EX, {
       channel: 1,
       comp: 0,
       org_len: 'testSendAndRecv'.length,
       msg: 'testSendAndRecv',
-      item_ids: {},
+      // item_ids: {},
       duration: 0,
       url: '',
     });
   }
+
   // 当前人领取邮件
-  receiveCurrentMail(type) {
-    for (let i = 0; i < this.allMailInfo.length; i++) {
-      const allMailInfoElement = this.allMailInfo[i];
+  receiveCurrentMail(type: string) {
+    for (const allMailInfoElement of this.allMailInfo) {
       if (allMailInfoElement.title === type) {
-        this.receiveMailAtta(this.allMailInfo[i].id);
+        this.receiveMailAtta(allMailInfoElement.id);
       }
     }
   }
 
-  receiveMailAtta(mailId) {
-    this.con.sendCmd('CMD_MAILBOX_OPERATE', {
+  receiveMailAtta(mailId: string) {
+    this.sendCmd(no.CMD_MAILBOX_OPERATE, {
       type: 0,
-      mailId: mailId,
+      mailId,
       operate: 0,
     });
 
-    this.con.sendCmd('CMD_MAILBOX_OPERATE', {
+    this.sendCmd(no.CMD_MAILBOX_OPERATE, {
       type: 0,
-      mailId: mailId,
+      mailId,
       operate: 1,
     });
   }
+
   // 购买会员
-  buyVip(type) {
-    this.con.sendCmd('CMD_GENERAL_NOTIFY', {
-      type: GenNo.NOTIFY_BUY_INSIDER,
+  buyVip(type: number) {
+    this.sendCmd(no.CMD_GENERAL_NOTIFY, {
+      type: GEN_NO.NOTIFY_BUY_INSIDER,
       para1: type + '',
       para2: '',
     });
@@ -2778,28 +2615,23 @@ export class Me {
 
   //去降妖
   GoXiangYao(_type?: unknown) {
-    this.instruction.setType('xiangyao');
-  }
-  trace(info) {
-    if (!cfg.enableTrace) return;
-
-    console.log('[' + os.uptime() + '][' + this.data.name + '] ' + info);
+    const { instruction } = this.parent.modules;
+    instruction.setType('xiangyao');
   }
 
   /** 获取金元宝交易下架的商品gid */
   getGoldStallRemovePos(index: number) {
-    const con = this.parent.modules.connection;
-    let total, i;
+    let total;
 
-    if (isNaN((total = me.goldStallInfo.stallTotalNum))) {
+    if (isNaN((total = this.goldStallInfo.stallTotalNum))) {
       // 还没有数据，请求之
-      con.sendCmd('CMD_GOLD_STALL_OPEN_MY', {});
+      this.sendCmd(no.CMD_GOLD_STALL_OPEN_MY, {});
 
       return -1;
     }
 
-    for (i = index; i <= total; ++i) {
-      if (me.goldStallInfo.items[i] != undefined)
+    for (let i = index; i <= total; ++i) {
+      if (this.goldStallInfo.items[i] != undefined)
         // 找到啦
         return i;
     }
@@ -2809,17 +2641,16 @@ export class Me {
 
   /** 获取金元宝交易的空位置 */
   getGoldStallIdlePos() {
-    const con = this.parent.modules.connection;
-    let total, i;
+    let total;
 
     if (isNaN((total = this.goldStallInfo.stallTotalNum))) {
       // 还没有数据，请求之
-      con.sendCmd('CMD_GOLD_STALL_OPEN_MY', {});
+      this.sendCmd(no.CMD_GOLD_STALL_OPEN_MY, {});
 
       return -1;
     }
 
-    for (i = 1; i <= total; ++i) {
+    for (let i = 1; i <= total; ++i) {
       if (this.goldStallInfo.items[i] == undefined)
         // 找到啦
         return i;
@@ -2827,5 +2658,171 @@ export class Me {
 
     // 已满
     return 0;
+  }
+
+  // 收集摆摊统计信息
+  collectStallStat(type: string, isOk: boolean) {
+    let stat, costTime;
+
+    const now = os.uptime();
+
+    if ('buyGoods' == type || 'reqGoods' == type) {
+      if ('buyGoods' != this.stallStat.type)
+        // 已经变换类型了
+        return;
+
+      stat = this.stallStat.buyGoods;
+
+      if (!(stat instanceof Object)) return;
+
+      if ('buyGoods' == type && stat.lastBuyOpTime > 0) {
+        // 购买返回
+        if (isOk) ++stat.statObj.buyOkCount;
+
+        stat.statObj.endTime = now;
+
+        costTime = now - stat.lastBuyOpTime;
+        if (costTime > stat.statObj.buyMaxTime)
+          stat.statObj.buyMaxTime = costTime;
+
+        stat.lastBuyOpTime = 0;
+      }
+
+      if ('reqGoods' == type && stat.lastReqOpTime > 0) {
+        // 查询返回
+        if (isOk) ++stat.statObj.reqOkCount;
+
+        stat.statObj.endTime = now;
+
+        costTime = now - stat.lastReqOpTime;
+        if (costTime > stat.statObj.reqMaxTime)
+          stat.statObj.reqMaxTime = costTime;
+
+        stat.lastReqOpTime = 0;
+      }
+
+      return;
+    } else {
+      if (type != this.stallStat.type)
+        // 已经变换类型了
+        return;
+
+      stat = this.stallStat[type];
+
+      if (!(stat instanceof Object)) return;
+
+      if (stat.lastOpTime > 0) {
+        if (isOk) ++stat.statObj.okCount;
+
+        stat.statObj.endTime = now;
+
+        costTime = now - stat.lastOpTime;
+
+        if (costTime > stat.statObj.maxTime) stat.statObj.maxTime = costTime;
+
+        stat.lastOpTime = 0;
+      }
+    }
+  }
+
+  /** 收集聚宝斋相关信息 */
+  collectTradingStat(type: string, isOk: boolean) {
+    let stat, costTime;
+
+    const now = Date.now();
+
+    if ('sellRole' === type || 'cancelRole' === type) {
+      if ('sellRole' === type) stat = this.tradingStat.sellRole;
+      else if ('cancelRole' === type) stat = this.tradingStat.cancelRole;
+
+      if (!stat) return;
+
+      costTime = now - stat.lastReqOpTime;
+
+      if (isOk) {
+        ++stat.statObj.okCount;
+
+        const sec = Math.floor(costTime / 1000) + 1;
+        if (stat.statObj.secondOpStat[sec]) {
+          ++stat.statObj.secondOpStat[sec];
+        } else {
+          stat.statObj.secondOpStat[sec] = 1;
+        }
+      }
+
+      if (costTime > stat.statObj.maxCostTime)
+        stat.statObj.maxCostTime = costTime;
+      stat.lastReqOpTime = 0;
+
+      stat.statObj.endTime = now;
+      stat.statObj.useRealTime = stat.statObj.endTime - stat.statObj.startTime;
+      stat.statObj.totalCostTime += costTime;
+      return;
+    }
+  }
+
+  /** 收集摆摊统计信息 */
+  collectGoldStallStat(type: string, isOk: boolean) {
+    let stat, costTime;
+
+    const now = os.uptime();
+
+    if ('buyGoods' === type || 'reqGoods' === type) {
+      if ('buyGoods' !== this.goldStallStat.type)
+        // 已经变换类型了
+        return;
+
+      stat = this.goldStallStat.buyGoods;
+
+      if (!(stat instanceof Object)) return;
+
+      if ('buyGoods' == type && stat.lastBuyOpTime > 0) {
+        // 购买返回
+        if (isOk) ++stat.statObj.buyOkCount;
+
+        stat.statObj.endTime = now;
+
+        costTime = now - stat.lastBuyOpTime;
+        if (costTime > stat.statObj.buyMaxTime)
+          stat.statObj.buyMaxTime = costTime;
+
+        stat.lastBuyOpTime = 0;
+      }
+
+      if ('reqGoods' == type && stat.lastReqOpTime > 0) {
+        // 查询返回
+        if (isOk) ++stat.statObj.reqOkCount;
+
+        stat.statObj.endTime = now;
+
+        costTime = now - stat.lastReqOpTime;
+        if (costTime > stat.statObj.reqMaxTime)
+          stat.statObj.reqMaxTime = costTime;
+
+        stat.lastReqOpTime = 0;
+      }
+
+      return;
+    } else {
+      if (type != this.goldStallStat.type)
+        // 已经变换类型了
+        return;
+
+      stat = this.goldStallStat[type];
+
+      if (!(stat instanceof Object)) return;
+
+      if (stat.lastOpTime > 0) {
+        if (isOk) ++stat.statObj.okCount;
+
+        stat.statObj.endTime = now;
+
+        costTime = now - stat.lastOpTime;
+
+        if (costTime > stat.statObj.maxTime) stat.statObj.maxTime = costTime;
+
+        stat.lastOpTime = 0;
+      }
+    }
   }
 }

@@ -1,7 +1,34 @@
-import type { DummyAppContext, DummyClientConfig } from './types';
+import type {
+  DummyAppContext,
+  DummyClientConfig,
+  DummyClusterConfig,
+  DummyClusterOptions,
+} from './types';
 import { DummyClient } from './client';
 
-export type DummyClusterOptions = DummyAppContext;
+const defaultClusterConfig: DummyClusterConfig = {
+  mailName: '新手礼包',
+  mailEquip: '新手装备',
+  mailPet: '新手宠物',
+  warPet: '武极',
+  ridePet: '无极熊',
+  equipFly: '御天梭',
+  vipType: 3,
+  worldTeam: [
+    '刷道',
+    '副本',
+    '天地',
+    '上古',
+    '万年',
+    '1030',
+    '1010',
+    '修行',
+    '除暴',
+    '伏魔',
+    '天星',
+    '试道来',
+  ],
+};
 
 export class DummyCluster {
   private clientMap = new Map<
@@ -15,7 +42,7 @@ export class DummyCluster {
   dummyAppContext: DummyAppContext;
 
   constructor(options: DummyClusterOptions) {
-    this.dummyAppContext = options;
+    this.dummyAppContext = { ...options, ...defaultClusterConfig };
   }
 
   /**
@@ -101,6 +128,15 @@ export class DummyCluster {
     });
 
     return result?.instance;
+  }
+
+  /**
+   * 判断是否存在指定终端
+   * @param key
+   * @returns
+   */
+  hasClient(key: string) {
+    return this.clientMap.has(key);
   }
 
   /**

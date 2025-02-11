@@ -52,7 +52,7 @@ export default defineConfig({
       {
         text: '指南',
         link: '/guide',
-        activeMatch: '/guide/',
+        activeMatch: '/guide/setting',
       },
       { text: '更新日志', link: '/changelog' },
     ],
@@ -107,9 +107,22 @@ export default defineConfig({
 function sidebarGuide(): DefaultTheme.SidebarItem[] {
   return [
     {
-      text: '基础使用',
+      text: '应用使用',
       collapsed: false,
       items: [{ text: '应用设置', link: 'setting' }],
+    },
+    {
+      text: '管理面板',
+      collapsed: false,
+      items: [
+        { text: '角色管理', link: 'roles' },
+        { text: '虚拟终端', link: 'dummy' },
+      ],
+    },
+    {
+      text: '角色管理',
+      collapsed: false,
+      items: [{ text: '角色信息', link: 'role-info' }],
     },
   ];
 }

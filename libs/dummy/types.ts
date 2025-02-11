@@ -116,7 +116,7 @@ export interface DummyLogger {
   warn: (...args: any[]) => void;
 }
 
-export interface DummyAppContext {
+export interface DummyClusterOptions {
   /** 存放 tmx 文件的目录 */
   tmxDir: string;
   /** 是否开启调试模式 */
@@ -130,6 +130,9 @@ export interface DummyAppContext {
     time: number;
     content: string;
   };
+}
+
+export interface DummyClusterConfig {
   /** 新手邮件名称 */
   mailName: string;
   /** 新手邮件装备 */
@@ -144,7 +147,11 @@ export interface DummyAppContext {
   equipFly: string;
   /** 所有账号购买会员类型，：1：月卡。2：季卡，3：年卡 */
   vipType: number;
+  /** 组队喊话关键词 */
+  worldTeam: string[];
 }
+
+export type DummyAppContext = DummyClusterConfig & DummyClusterOptions;
 
 export interface DummyClientConfig {
   id: string;

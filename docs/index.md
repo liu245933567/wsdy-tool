@@ -14,16 +14,21 @@ hero:
       link: /zh/guide/what-is-vitepress
     - theme: alt
       text: 查看文档
-      link: /guide
+      link: /guide/setting
     - theme: alt
       text: Docker 部署
       link: /zh/guide/getting-started
-    - theme: alt
-      text: 关于扶苏
-      link: https://github.com/vuejs/vitepress
   image:
     src: https://img.oneddd.com/alpha/2025/02/08/67a70eafda5dc.png
     alt: 山有扶苏 WDT
+
+features:
+  - icon: 📝
+    title: 专注数据
+    details: 让您更简单的维护游戏数据
+  - icon: ☎️
+    title: 反馈意见
+    details: QQ群 585081476
 ---
 
 <style>

@@ -161,6 +161,46 @@ export const dummyRouter = {
       });
     }),
 
+  /** 上线所有假人 */
+  onlineAll: protectedDummyProcedure.mutation(async ({ ctx }) => {
+    const { dummyCluster, serverConfig, db } = ctx;
+
+    const list = await db.query.WdDummy.findMany({
+      where: eq(WdDummy.serverId, serverConfig.serverId),
+    });
+
+    for (const item of list) {
+      if (dummyCluster.hasClient(item.dummyId)) {
+        continue;
+      }
+
+      dummyCluster.addClient({
+        id: item.dummyId,
+        serverId: serverConfig.serverId,
+        host: serverConfig.serverHost,
+        aaaPort: serverConfig.dbConfig.aaaPort,
+        account: item.account,
+        password: '111111',
+        dist: serverConfig.dbConfig.dist,
+      });
+
+      await sleep(200);
+    }
+
+    return { success: true };
+  }),
+
+  /** 下线所有假人 */
+  offlineAll: protectedDummyProcedure.mutation(async ({ ctx }) => {
+    const { dummyCluster } = ctx;
+
+    dummyCluster.clearAllClient();
+
+    await sleep(3000);
+
+    return { success: true };
+  }),
+
   /** 注册假人 */
   register: protectedDummyProcedure
     .input(

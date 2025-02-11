@@ -210,8 +210,6 @@ export class DataStream {
       v = iconv.encode(v, 'gbk');
     }
 
-    console.log('v ===========', v);
-
     this.putChar(v.length);
 
     const idx = this.pos + this.putLen;

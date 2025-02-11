@@ -65,6 +65,12 @@ const dummyCluster = new DummyCluster({
       new_name: genRandomString(5),
     };
   },
+  genWorldChat() {
+    return {
+      time: Date.now(),
+      content: '随便写的文案',
+    };
+  },
 });
 
 function createTrayIcon() {

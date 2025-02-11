@@ -1,1 +1,2 @@
-export { DummyCluster, type DummyClusterOptions } from './cluster';
+export { DummyCluster } from './cluster';
+export type { DummyClusterOptions } from './types';

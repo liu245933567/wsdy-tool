@@ -78,6 +78,26 @@ export const getSerevrConfigService = async (wdKnex: WdKnex) => {
 };
 
 /**
+ * 查询线路列表
+ * @param wdKnex
+ * @returns
+ */
+export const queryGsListService = async (wdKnex: WdKnex) => {
+  const adb = wdKnex.useKnex('adb');
+
+  const serverList = await adb<WDBTable.ServerTable>('server')
+    .select('port', 'server')
+    .orderBy('id', 'asc');
+
+  return serverList.map((item) => {
+    return {
+      port: item.port,
+      server: decodeGb2312(item.server),
+    };
+  });
+};
+
+/**
  * 查询区组名称
  * @param adb
  */

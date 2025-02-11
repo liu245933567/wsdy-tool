@@ -277,7 +277,7 @@ export class Instruction {
     return true;
   }
 
-  onTaskPrompt(_data: unknown) {
+  onTaskPrompt(_data: MessageData<no.MSG_TASK_PROMPT>) {
     if (!CONFIG.enableAutoTask) {
       // 开关未开启
       return false;

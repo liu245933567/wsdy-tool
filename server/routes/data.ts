@@ -10,6 +10,7 @@ import {
   deleteCustomMailService,
   modifyCustomMailService,
   queryCustomMailListService,
+  queryGsListService,
   readAdbConfigService,
   writeAdbConfigService,
 } from '@wdt/wd-service';
@@ -71,4 +72,8 @@ export const dataRouter = {
   clearOnlineData: protectedProcedure.mutation(({ ctx }) =>
     clearOnlineDataService(ctx.wdKnex),
   ),
+
+  gsList: protectedProcedure.query(async ({ ctx }) => {
+    return queryGsListService(ctx.wdKnex);
+  }),
 } satisfies TRPCRouterRecord;

@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import os from 'node:os';
+import { pick } from 'lodash-es';
 
 import type { MessageData } from './pack';
 import type {
@@ -10,12 +11,13 @@ import type {
 } from './types';
 import { CONSTANT, VERSION } from './constant';
 import { encrypt } from './des';
+import { AutoWalk } from './module.autowalk';
 import { Connection } from './module.connection';
 import { GmModule } from './module.gm';
+import { Instruction } from './module.instruction';
 import { Me } from './module.me';
 import { no } from './pack';
-import { AutoWalk } from './module.autoWalk';
-import { Instruction } from './module.instruction';
+import { TimmerCluster } from './timer';
 
 interface DummyClientProps {
   clusterContext: DummyAppContext;
@@ -66,11 +68,25 @@ export class DummyClient {
   /** 当前加载的 gid */
   private currentGid = '';
 
+  timmerCluster = new TimmerCluster();
+
   get state() {
     return {
       currentGid: this.currentGid,
       privilege: this.privilege,
       status: this.connectGS ? 'GSING' : this.connectAAA ? 'AAAING' : 'NONING',
+      info: pick(this.modules.me.data, [
+        'tao',
+        'polar',
+        'title',
+        'level',
+        'name',
+        'gender',
+        'map_name',
+        'x',
+        'y',
+      ]),
+      gsPort: this.gsPort,
     };
   }
 
@@ -170,14 +186,6 @@ export class DummyClient {
       );
     }
   }
-
-  // 设置帐号跟密码
-  // TODO: 补全 me 的 account
-  // setAccount(account, pwd) {
-  //   this.account = account;
-  //   this.pwd = pwd;
-  //   this.me.setAccount(account);
-  // }
 
   /** 登录 */
   login(loginType?: string) {
@@ -801,6 +809,8 @@ export class DummyClient {
       clearTimeout(this.waitInTimer);
       this.waitInTimer = null;
     }
+
+    this.timmerCluster.clearAll();
   }
 
   kickoff(data: KickoffData | KickoffData[]) {
