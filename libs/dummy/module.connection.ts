@@ -2,7 +2,6 @@ import EventEmitter from 'node:events';
 import net from 'node:net';
 import os from 'node:os';
 
-import type { DummyClient } from './client';
 import type { MessageData, MessageEvent, SendData, SendParser } from './pack';
 import type { DummyLogger } from './types';
 import { CONFIG } from './constant';
@@ -96,11 +95,18 @@ function decryptData(data: Buffer, key1: number) {
   return result;
 }
 
+interface ConnectionProps {
+  debugOn: boolean;
+  logger: DummyLogger;
+}
+
 export class Connection extends EventEmitter<MessageEvent> {
   readBuf = Buffer.alloc(MAX_PACKET_SIZE);
   readSize = 0; // 已读取的数据大小
   readHead = true;
   needReadSize = PACKET_HEADER_SIZE;
+
+  debugOn = false;
 
   writeBuf = Buffer.alloc(MAX_PACKET_SIZE * 2);
   writeIndex = 0;
@@ -113,15 +119,16 @@ export class Connection extends EventEmitter<MessageEvent> {
 
   loginType = CONFIG.loginType;
 
-  logger?: DummyLogger;
+  logger: DummyLogger;
 
   connectGS = false;
 
   fourthByte = 0;
 
-  constructor(private parent: DummyClient) {
+  constructor(props: ConnectionProps) {
     super();
-    this.logger = parent.clusterContext.logger;
+    this.logger = props.logger;
+    this.debugOn = props.debugOn;
     this.regCallback(no.CMD_ECHO, this.onEcho.bind(this));
     this.regCallback(no.MSG_REPLY_ECHO, this.onReplyEcho.bind(this));
   }
@@ -159,7 +166,7 @@ export class Connection extends EventEmitter<MessageEvent> {
     const existingListeners = this.listeners(msgType);
 
     if (existingListeners.length > 0) {
-      this.logger?.warn(`编号为: ${no[msgType]} 的消息已注册过回调函数!`);
+      this.logger.warn(`编号为: ${no[msgType]} 的消息已注册过回调函数!`);
       return;
     }
 
@@ -171,9 +178,7 @@ export class Connection extends EventEmitter<MessageEvent> {
     const existingListeners = this.listeners(msgType);
 
     if (existingListeners.length === 0) {
-      this.logger?.warn(
-        `编号为: ${genNoText(msgType)} 的消息未注册过回调函数!`,
-      );
+      this.logger.warn(`编号为: ${genNoText(msgType)} 的消息未注册过回调函数!`);
       return;
     }
     // @ts-expect-error EventEmitter type mismatch
@@ -197,13 +202,13 @@ export class Connection extends EventEmitter<MessageEvent> {
       this.doCallback(no.MSG_CLIENT_DISCONNECTED, {
         result: 'error',
       });
-      this.logger?.error(error, 'socket error');
+      this.logger.error(error, 'socket error');
     });
 
     this.socket.on('end', () => {
       this.socket = null;
       this.doCallback(no.MSG_CLIENT_DISCONNECTED, { result: 'end' });
-      this.logger?.info('socket end');
+      this.logger.info('socket end');
     });
 
     this.socket.on('connect', () => {
@@ -257,21 +262,21 @@ export class Connection extends EventEmitter<MessageEvent> {
   /** 发送命令 */
   sendCmd<K extends keyof SendParser>(cmd: K, data: SendData<K>) {
     if (!this.socket) {
-      this.logger?.warn('未发现连接');
+      this.logger.warn(`未发现连接 ${genNoText(cmd)}`);
       return;
     }
 
     const fn = sendParser[cmd];
 
     if (typeof fn !== 'function') {
-      this.logger?.warn(`未找到命令解析器: ${genNoText(cmd)}`);
+      this.logger.warn(`未找到命令解析器: ${genNoText(cmd)}`);
       return;
     }
 
     if (cmd !== no.CMD_ECHO && cmd !== no.MSG_REPLY_ECHO) {
       // 如果开启输出
-      if (this.parent.clusterContext.debugOn) {
-        this.logger?.info(`[发送 ${genNoText(cmd)}] ${JSON.stringify(data)}`);
+      if (this.debugOn) {
+        this.logger.trace({ data }, `[发送 ${genNoText(cmd)}]`);
       }
     }
 
@@ -404,15 +409,15 @@ export class Connection extends EventEmitter<MessageEvent> {
 
       if (type !== no.CMD_ECHO && type !== no.MSG_REPLY_ECHO) {
         // 如果开启输出
-        if (this.parent.clusterContext.debugOn) {
-          this.logger?.info(data, `[接收 ${genNoText(type)}]`);
+        if (this.debugOn) {
+          this.logger.info({ data }, `[接收 ${genNoText(type)}]`);
         }
       }
 
       // 调用对应的回调函数
       this.doCallback(type, data as never);
     } else {
-      this.logger?.warn(`未找到消息解析器: ${genNoText(type)}`);
+      this.logger.warn(`未找到消息解析器: ${genNoText(type)}`);
     }
   }
 }

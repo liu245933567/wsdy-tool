@@ -30,6 +30,15 @@ const defaultClusterConfig: DummyClusterConfig = {
   ],
 };
 
+const createLogger = () => {
+  return {
+    trace: console.trace,
+    info: console.info,
+    error: console.error,
+    warn: console.warn,
+  };
+};
+
 export class DummyCluster {
   private clientMap = new Map<
     string,
@@ -42,7 +51,29 @@ export class DummyCluster {
   dummyAppContext: DummyAppContext;
 
   constructor(options: DummyClusterOptions) {
-    this.dummyAppContext = { ...options, ...defaultClusterConfig };
+    const defaultLogger = {
+      ...createLogger(),
+      child: createLogger(),
+    };
+
+    const defaultOptions = {
+      logger: defaultLogger,
+      debugOn: false,
+      genWorldChat: () => ({
+        time: Date.now(),
+        content: '山有扶苏',
+      }),
+    };
+
+    const resultOptions = {
+      ...defaultOptions,
+      ...options,
+    } as Required<DummyClusterOptions>;
+
+    this.dummyAppContext = {
+      ...resultOptions,
+      ...defaultClusterConfig,
+    };
   }
 
   /**

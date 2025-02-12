@@ -1,6 +1,7 @@
 import type { DummyClient } from './client';
 import { CONSTANT } from './constant';
 import { mgr } from './mgr';
+import { ClientModule } from './module';
 import { no } from './pack';
 
 // const AUTO_WALK_MAGIC_KEY = 'auto_walk'; // 自动寻路标记
@@ -34,13 +35,15 @@ interface Dest {
 /**
  * 自动寻路
  */
-export class AutoWalk {
+export class AutoWalk extends ClientModule {
   randomWalking = false;
   hasNext: string | null = null;
   autoWalk: Dest | null = null;
   autoClickKeys: string[] = [];
 
-  constructor(private readonly parent: DummyClient) {}
+  constructor(parent: DummyClient) {
+    super(parent);
+  }
 
   // 是否可以自动寻路
   checkCanAutoWalk() {
@@ -230,7 +233,7 @@ export class AutoWalk {
 
     me.moveToAround(8);
 
-    setTimeout(() => {
+    this.setTimeout(() => {
       this.randomWalk(mapId, x, y);
     }, 3000);
   }
@@ -243,7 +246,6 @@ export class AutoWalk {
       return;
 
     const { me } = this.parent.modules;
-    const { logger } = this.parent.clusterContext;
 
     if (!this.checkCanAutoWalk())
       // 当前不允许寻路
@@ -301,7 +303,7 @@ export class AutoWalk {
       }
     }
 
-    logger?.info('[beginAutoWalk]setEndPos x:' + dest.x + ', y:' + dest.y);
+    this.logger.info(`开始行走 setEndPos x:${dest.x}, y:${dest.y}`);
 
     // 设置寻路终点
     me.setEndPos(dest.x, dest.y);
@@ -334,7 +336,7 @@ export class AutoWalk {
   enterRoomContinueAutoWalk() {
     // 检查是否有自动寻路
     if (this.autoWalk) {
-      setTimeout(this.continueAutoWalk.bind(this), 1000);
+      this.setTimeout(this.continueAutoWalk.bind(this), 1000);
     }
   }
 

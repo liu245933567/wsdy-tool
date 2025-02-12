@@ -34,7 +34,7 @@ export class DummyClient {
     instruction: Instruction;
   };
 
-  private logger?: DummyLogger;
+  logger: DummyLogger;
 
   private polar = 1;
   private gender = 1;
@@ -93,11 +93,17 @@ export class DummyClient {
   constructor(props: DummyClientProps) {
     this.clientConfig = props.clientConfig;
     this.clusterContext = props.clusterContext;
-    this.logger = props.clusterContext.logger;
+
+    this.logger = props.clusterContext.logger.child({
+      name: this.clientConfig.account.replace('110001', ''),
+    });
 
     this.account = this.clientConfig.account;
 
-    const connection = new Connection(this);
+    const connection = new Connection({
+      logger: this.logger,
+      debugOn: this.clusterContext.debugOn,
+    });
     this.modules.connection = connection;
     this.modules.me = new Me(this);
     this.modules.autoWalk = new AutoWalk(this);
@@ -192,7 +198,7 @@ export class DummyClient {
     const { connection } = this.modules;
     const { host, aaaPort } = this.clientConfig;
 
-    this.logger?.info(
+    this.logger.info(
       `登录开始 login -> loginAAAStep: ${this.loginAAAStep} connectType: ${this.connectType}`,
     );
     this.connectAAA = true;
@@ -207,7 +213,7 @@ export class DummyClient {
       connection.end();
     } else {
       // 没有连接，连接 AAA
-      this.logger?.info(`连接 AAA: ${host}:${aaaPort}`);
+      this.logger.info(`连接 AAA: ${host}:${aaaPort}`);
       connection.connect(host, aaaPort);
     }
   }
@@ -233,7 +239,7 @@ export class DummyClient {
 
     const { connection } = this.modules;
 
-    this.logger?.info('执行 doRequestLine -> CMD_L_REQUEST_LINE_INFO.');
+    this.logger.info('执行 doRequestLine -> CMD_L_REQUEST_LINE_INFO.');
     connection.sendCmd(no.CMD_L_REQUEST_LINE_INFO, { account: this.account });
 
     if (this.requestLineTimer) {
@@ -258,7 +264,7 @@ export class DummyClient {
       me.loginTimer = null;
     }
 
-    this.logger?.info(`执行 doLogin -> CMD_LOGIN`);
+    this.logger.info(`执行 doLogin -> CMD_LOGIN`);
     connection.sendCmd(no.CMD_LOGIN, {
       user: this.account,
       seed: this.seed,
@@ -280,7 +286,7 @@ export class DummyClient {
       return;
     }
 
-    this.logger?.info('onConnected 已连接!');
+    this.logger.info('onConnected 已连接!');
     if (this.connectAAA) {
       // 连接 AAA 成功
       this.loginAAAStep = 1;
@@ -294,14 +300,14 @@ export class DummyClient {
   }
 
   private onDisConnected(data: MessageData<no.MSG_CLIENT_DISCONNECTED>) {
-    this.logger?.info(
+    this.logger.info(
       `onDisConnected -> ${data.result} loginAAAStep -> ${this.loginAAAStep}`,
     );
 
     const { connection, me } = this.modules;
 
     if (this.connectAAA) {
-      this.logger?.info('AAA 断开连接!');
+      this.logger.info('AAA 断开连接!');
 
       // aaa 断开连接了
       this.connectAAA = false;
@@ -311,7 +317,7 @@ export class DummyClient {
       }
 
       if (4 === this.loginAAAStep) {
-        this.logger?.info(`连接 GS: ${this.gs}:${this.gsPort}`);
+        this.logger.info(`连接 GS: ${this.gs}:${this.gsPort}`);
         this.connectGS = true;
         connection.setConnectGS(true);
         connection.connect(this.gs, this.gsPort);
@@ -328,11 +334,11 @@ export class DummyClient {
         me.isInswitchServer = false;
 
         // 需要连接 GS
-        this.logger?.info(`切换至 GS: ${this.gs}:${this.gsPort}`);
+        this.logger.info(`切换至 GS: ${this.gs}:${this.gsPort}`);
         connection.setConnectGS(true);
         connection.connect(this.gs, this.gsPort);
       } else {
-        this.logger?.info('GS 断开连接!');
+        this.logger.info('GS 断开连接!');
 
         // gs 断开连接了
         this.connectGS = false;
@@ -346,7 +352,7 @@ export class DummyClient {
       }
     } else {
       // 已经都连接上了，断开了
-      this.logger?.info('注销 断开连接!');
+      this.logger.info('注销 断开连接!');
     }
   }
 
@@ -368,7 +374,7 @@ export class DummyClient {
     // 断开连接
     me.isInswitchServer = true;
     connection.end();
-    this.logger?.info('onSwitchServer.end');
+    this.logger.trace('onSwitchServer.end');
   }
 
   /** 跨服换线 */
@@ -391,7 +397,7 @@ export class DummyClient {
     // 断开连接
     me.isInswitchServer = true;
     connection.destroy();
-    this.logger?.info('onSpecialSwitchServerEx.end');
+    this.logger.trace('onSpecialSwitchServerEx.end');
   }
 
   private onAntibotQuestion(_msgData: MessageData<no.MSG_L_ANTIBOT_QUESTION>) {
@@ -403,7 +409,7 @@ export class DummyClient {
     const { dist } = this.clientConfig;
 
     if (!msgData.result) {
-      this.logger?.error('Check user data failed!');
+      this.logger.error('Check user data failed!');
     } else {
       this.cookie = msgData.cookie;
       let userId = this.account;
@@ -416,9 +422,9 @@ export class DummyClient {
         this.cookie,
         (error, encodePwd) => {
           if (error) {
-            this.logger?.error(error);
+            this.logger.error(error);
             connection.end();
-            this.logger?.info('onCheckUserData.end');
+            this.logger.trace('onCheckUserData.end');
           } else {
             connection.sendCmd(no.CMD_L_ACCOUNT, {
               type: this.loginType,
@@ -441,12 +447,12 @@ export class DummyClient {
     const { connection } = this.modules;
 
     if (data.result != 1) {
-      this.logger?.error('onAuth : ' + data.msg);
+      this.logger.error(`onAuth : ${data.msg}`);
       return;
     }
 
     this.authKey = data.auth_key;
-    this.logger?.info('CMD_L_GET_SERVER_LIST');
+    this.logger.trace('CMD_L_GET_SERVER_LIST');
 
     connection.sendCmd(no.CMD_L_GET_SERVER_LIST, {
       account: this.account,
@@ -460,7 +466,7 @@ export class DummyClient {
     const { defaultGs } = this.clientConfig;
 
     if (data.count < 1) {
-      this.logger?.error('Not found game server!');
+      this.logger.error('Not found game server!');
       return;
     }
 
@@ -493,11 +499,11 @@ export class DummyClient {
       this.gsPort = data.port;
       connection.end();
 
-      this.logger?.info('onAgentResult.end');
+      this.logger.trace('onAgentResult.end');
 
       this.loginAAAStep = 4;
     } else {
-      this.logger?.error('agentResult : ' + data.msg);
+      this.logger.error(`agentResult : ${data.msg}`);
       this.loginAAAStep = 5;
     }
   }
@@ -536,7 +542,7 @@ export class DummyClient {
       // TODO: 研究当角色列表为空时 是否会走该方法
       // 加载第一个角色
       connection.sendCmd(no.CMD_LOAD_EXISTED_CHAR, { char_name: data[0].name });
-      this.logger?.info(`加载角色: ${data[0].name}`);
+      this.logger.info(`加载角色: ${data[0].name}`);
     } else if (
       data[0].trading_state == CONSTANT.TRADING_STATE.TIMEOUT ||
       data[0].trading_state == CONSTANT.TRADING_STATE.CANCEL ||
@@ -544,9 +550,9 @@ export class DummyClient {
     ) {
       // 角色寄售已经超时了，自动取回
       connection.sendCmd(no.CMD_TRADING_CANCEL_ROLE, { gid: data[0].gid });
-      this.logger?.info(`从寄售中取回角色: ${data[0].name}`);
+      this.logger.info(`从寄售中取回角色: ${data[0].name}`);
     } else {
-      this.logger?.info(
+      this.logger.info(
         `无法加载角色: ${data[0].name} 状态: ${data[0].trading_state}`,
       );
     }
@@ -554,7 +560,7 @@ export class DummyClient {
 
   private onRandomName(data: MessageData<no.MSG_RANDOM_NAME>) {
     const { connection } = this.modules;
-    this.logger?.info(`创建角色: ${data.new_name}`);
+    this.logger.info(`创建角色: ${data.new_name}`);
     connection.sendCmd(no.CMD_CREATE_NEW_CHAR, {
       polar: this.polar,
       gender: this.gender,
@@ -563,7 +569,7 @@ export class DummyClient {
   }
 
   private onWaitInLine(data: MessageData<no.MSG_L_WAIT_IN_LINE>) {
-    this.logger?.info(`等待排队: ${data.line_name}`);
+    this.logger.info(`等待排队: ${data.line_name}`);
 
     if (this.requestLineTimer) {
       // 定时器有效
@@ -607,7 +613,7 @@ export class DummyClient {
       }
 
       if (0 == data.keep_alive) {
-        this.logger?.info('设置登录超时');
+        this.logger.info('设置登录超时');
         this.login();
       } else if (1 == data.keep_alive) {
         this.loginAAAStep = 1;
@@ -617,7 +623,7 @@ export class DummyClient {
   }
 
   private onStartLogin(data: MessageData<no.MSG_L_START_LOGIN>) {
-    this.logger?.info('开始登录 onStartLogin');
+    this.logger.info('开始登录');
 
     if (this.loginAAAStep == 3) {
       return;
@@ -637,9 +643,9 @@ export class DummyClient {
       this.cookie,
       (error, encodePwd) => {
         if (error) {
-          this.logger?.error(JSON.stringify(error));
+          this.logger.error(error);
           connection.end();
-          this.logger?.info('onStartLogin.end');
+          this.logger.trace('onStartLogin.end');
         } else {
           connection.sendCmd(no.CMD_L_ACCOUNT, {
             type: this.loginType,
@@ -658,7 +664,7 @@ export class DummyClient {
   }
 
   private onChargeData(_data: MessageData<no.MSG_L_CHARGE_DATA>) {
-    this.logger?.info('onChargeData : ' + this.account);
+    this.logger.trace(`onChargeData : ${this.account}`);
 
     // TODO 接收到充值数据
     // TODO 考虑发送给服务器，有服务器实现 http 请求
@@ -679,11 +685,11 @@ export class DummyClient {
         this.cookie,
         (error, encodePwd) => {
           if (error) {
-            this.logger?.error(JSON.stringify(error));
+            this.logger.error(error);
             connection.end();
-            this.logger?.info('charge onConnected.end');
+            this.logger.trace('charge onConnected.end');
           } else {
-            this.logger?.info('charge CMD_L_ACCOUNT');
+            this.logger.trace('charge CMD_L_ACCOUNT');
             connection.sendCmd(no.CMD_L_ACCOUNT, {
               type: this.loginType,
               account: this.account,
@@ -756,25 +762,25 @@ export class DummyClient {
 
   private onDialogOk(data: MessageData<no.MSG_DIALOG_OK>) {
     const { me } = this.modules;
-    this.logger?.info('dialog ok : ' + data.msg);
+    this.logger.trace(`dialog ok : ${data.msg}`);
 
     me.onDialogOk(data);
   }
 
   private onNotifyMiscEx(data: MessageData<no.MSG_NOTIFY_MISC_EX>) {
     const { me } = this.modules;
-    this.logger?.info('MSG_NOTIFY_MISC_EX : ' + data.msg);
+    this.logger.trace(`MSG_NOTIFY_MISC_EX : ${data.msg}`);
     me.onNotifyMiscEx(data);
   }
 
   private onOtherLogin(data: MessageData<no.MSG_OTHER_LOGIN>) {
-    this.logger?.info('other login : ' + data.msg);
+    this.logger.trace(`other login : ${data.msg}`);
   }
 
   private onAccountInOtherServer(
     data: MessageData<no.MSG_ACCOUNT_IN_OTHER_SERVER>,
   ) {
-    this.logger?.info('accout in other server : ' + data.msg);
+    this.logger.trace(`accout in other server : ${data.msg}`);
     const infos = data.msg.split(',');
     this.connectAAA = true;
     this.gs = infos[0];
@@ -789,7 +795,7 @@ export class DummyClient {
       this.authKey = arrUint32[0];
       this.seed = arrUint32[1];
       this.modules.connection.end();
-      this.logger?.info('onAccountInOtherServer.end');
+      this.logger.trace('onAccountInOtherServer.end');
       this.loginAAAStep = 4;
       this.gs = infos[0];
 

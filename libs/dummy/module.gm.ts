@@ -1,9 +1,12 @@
 import type { DummyClient } from './client';
 import type { KickoffData } from './types';
 import { no } from './pack';
+import { ClientModule } from './module';
 
-export class GmModule {
-  constructor(private readonly parent: DummyClient) {}
+export class GmModule extends ClientModule {
+  constructor(parent: DummyClient) {
+    super(parent);
+  }
 
   /**
    * 踢下线

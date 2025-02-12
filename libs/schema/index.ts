@@ -10,3 +10,4 @@ export * from './user-carry';
 export * from './user-data';
 export * from './wd-account';
 export * from './wuhun';
+export * from './dummy';

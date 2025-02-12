@@ -109,11 +109,15 @@ export interface TmxInfoParsed {
 
 export interface DummyLogger {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  trace: (...args: any[]) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   info: (...args: any[]) => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   error: (...args: any[]) => void;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   warn: (...args: any[]) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  child: (...args: any[]) => DummyLogger;
 }
 
 export interface DummyClusterOptions {
@@ -133,6 +137,8 @@ export interface DummyClusterOptions {
 }
 
 export interface DummyClusterConfig {
+  /** 是否开启调试模式 */
+  debugOn?: boolean;
   /** 新手邮件名称 */
   mailName: string;
   /** 新手邮件装备 */
@@ -151,7 +157,8 @@ export interface DummyClusterConfig {
   worldTeam: string[];
 }
 
-export type DummyAppContext = DummyClusterConfig & DummyClusterOptions;
+export type DummyAppContext = DummyClusterConfig &
+  Required<DummyClusterOptions>;
 
 export interface DummyClientConfig {
   id: string;

@@ -5,6 +5,7 @@ import type { DummyClient } from './client';
 import type { MessageData } from './pack';
 import type { TaskData } from './types';
 import { CONFIG, CONSTANT, GEN_NO, VERSION } from './constant';
+import { ClientModule } from './module';
 import { no } from './pack';
 
 const TYPE_COUNT_MAX = 6;
@@ -23,7 +24,7 @@ const TYPE_TRANSFORM: Record<string, string> = {
 };
 
 /** 主线任务 */
-export class Instruction {
+export class Instruction extends ClientModule {
   lastTime = os.uptime();
   lastTask = '';
   lastState = '';
@@ -36,17 +37,18 @@ export class Instruction {
 
   taskPromptTimer: NodeJS.Timeout | null = null;
 
-  constructor(private readonly parent: DummyClient) {
+  constructor(parent: DummyClient) {
+    super(parent);
     this.setType(TYPE_ZHUXIAN);
     //setInterval(this.wabao.bind(this), 5000);
     //十秒
-    setInterval(this.onInterval0.bind(this), 10 * 1000);
+    this.setInterval(this.onInterval0.bind(this), 10 * 1000);
     // 半分钟执行一次
     // setInterval(this.onInterval2.bind(this), 30000);
     // 半分钟执行一次
-    setInterval(this.onInterval.bind(this), 30 * 1000);
+    this.setInterval(this.onInterval.bind(this), 30 * 1000);
     // 喊话定时
-    setInterval(this.onInterval3.bind(this), 30 * 1000);
+    this.setInterval(this.onInterval3.bind(this), 30 * 1000);
     // setInterval(this.test.bind(this), 1000);
   }
 
@@ -284,11 +286,11 @@ export class Instruction {
     }
 
     if (this.taskPromptTimer) {
-      clearTimeout(this.taskPromptTimer);
+      this.clearTimeout(this.taskPromptTimer);
       this.taskPromptTimer = null;
     }
 
-    this.taskPromptTimer = setTimeout(
+    this.taskPromptTimer = this.setTimeout(
       this.onTaskPromptCb.bind(this),
       CONFIG.delayAutoTask,
     );
@@ -299,10 +301,9 @@ export class Instruction {
   onTaskPromptCb() {
     let flag = false;
     const { me, autoWalk } = this.parent.modules;
-    const { logger } = this.parent.clusterContext;
 
     if (!me.data.id || !me.data.name) {
-      logger?.error('[onTaskPrompt] 缺少 id 或者名字');
+      this.logger.error('[onTaskPrompt] 缺少 id 或者名字');
       return false;
     }
 

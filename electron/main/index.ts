@@ -6,9 +6,8 @@ import { DummyCluster } from '@wdt/dummy';
 import { appRouter } from '@wdt/server';
 import { genRandomString } from '@wdt/wd-utils';
 import { app, BrowserWindow, ipcMain, Menu, shell, Tray } from 'electron';
-import logger from 'electron-log/main';
 import { createIPCHandler } from 'trpc-electron/main';
-
+import { logger } from './logger';
 import { update } from './update';
 
 // The built directory structure
@@ -59,7 +58,7 @@ let tray: Tray | null = null;
 const dummyCluster = new DummyCluster({
   tmxDir: path.join(__dirname, '../tmx'),
   debugOn: true,
-  logger: logger.default,
+  logger: logger,
   genCharName(_data) {
     return {
       new_name: genRandomString(5),

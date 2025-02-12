@@ -6,6 +6,7 @@ import type { MessageData, SendData, SendEvent } from './pack';
 import { CONFIG, CONSTANT, GEN_NO } from './constant';
 import { MAP_INFO } from './map-info';
 import { mgr } from './mgr';
+import { ClientModule } from './module';
 import { Obstacle } from './obstacle';
 import { no } from './pack';
 
@@ -66,7 +67,7 @@ interface MeModuleStallStat {
   [k: string]: any;
 }
 
-export class Me {
+export class Me extends ClientModule {
   data = {} as MeModuleData;
   /** 出现在视野内的其他对象 */
   appearData: Record<
@@ -144,7 +145,8 @@ export class Me {
   debugSendAndRecvStart = 0;
   start_ti = 0;
 
-  constructor(private readonly parent: DummyClient) {
+  constructor(parent: DummyClient) {
+    super(parent);
     this.obstacle = new Obstacle({
       tmxDir: parent.clusterContext.tmxDir,
     });
@@ -153,7 +155,7 @@ export class Me {
 
   destoryClient() {
     if (this.loginTimer) {
-      clearTimeout(this.loginTimer);
+      this.clearTimeout(this.loginTimer);
       this.loginTimer = null;
     }
   }
@@ -298,18 +300,17 @@ export class Me {
     if (!this.data.id || !mapX || !mapY) {
       return;
     }
-    const { logger } = this.parent.clusterContext;
 
     if (!this.data.map_id) {
-      logger?.warn('[setEndPos]:还未收到过图数据 Me.data.map_id == null');
+      this.logger.warn('[setEndPos]: 还未收到过图数据 Me.data.map_id 为空');
       return;
     }
 
-    logger?.info(
-      '[setEndPos]:map_id:' + this.data.map_id + ', x:' + mapX + ', y:' + mapY,
+    this.logger.info(
+      `[setEndPos]: map_id:${this.data.map_id}, x:${mapX}, y:${mapY}`,
     );
     if (this.obstacle.IsObstacle(mapX, mapY)) {
-      logger?.warn('[setEndPos]:' + '(' + mapX + ', ' + mapY + ') 在障碍点上');
+      this.logger.warn(`[setEndPos]: (${mapX}, ${mapY}) 在障碍点上`);
 
       const pos = this.obstacle.GetNearestPos(mapX, mapY);
 
@@ -348,10 +349,10 @@ export class Me {
       rawEndY,
     );
     if (!paths) {
-      logger?.info(
+      this.logger.info(
         '[setEndPos]:from:' + this.data.map_id + ', x:' + x + ', y:' + y,
       );
-      logger?.info(
+      this.logger.info(
         '[setEndPos]:to:' + this.data.map_id + ', x:' + mapX + ', y:' + mapY,
       );
       return;
@@ -377,7 +378,7 @@ export class Me {
   clearWalkData() {
     this.moveCmds = [];
     if (this.moveCmdTimer) {
-      clearTimeout(this.moveCmdTimer);
+      this.clearTimeout(this.moveCmdTimer);
       this.moveCmdTimer = null;
     }
   }
@@ -477,8 +478,6 @@ export class Me {
   }
   /** 驱动队员移动 */
   teamMemberMove(info: { id: number; x: number; y: number }) {
-    const { logger } = this.parent.clusterContext;
-
     let member = this.teamData[this.data.id];
 
     if (!member || member.index != 0)
@@ -517,16 +516,11 @@ export class Me {
       rawEndY,
     );
     if (!paths) {
-      logger?.info(
-        '[teamMemberMove]:from:' + this.data.map_id + ', x:' + x + ', y:' + y,
+      this.logger.info(
+        `[teamMemberMove]: from:${this.data.map_id}, x:${x}, y:${y}`,
       );
-      logger?.info(
-        '[teamMemberMove]:to:' +
-          this.data.map_id +
-          ', x:' +
-          endX +
-          ', y:' +
-          endY,
+      this.logger.info(
+        `[teamMemberMove]: to:${this.data.map_id}, x:${endX}, y:${endY}`,
       );
       return;
     }
@@ -620,11 +614,11 @@ export class Me {
     // 先飞到临时地图
     this.enterMap(CONFIG.tempMap);
 
-    setTimeout(() => {
+    this.setTimeout(() => {
       this.enterMap(CONFIG.lizongbingRoutes.mapId);
     }, 1300);
 
-    setTimeout(() => {
+    this.setTimeout(() => {
       if (this.data.map_id != CONFIG.lizongbingRoutes.mapId) {
         return;
       }
@@ -647,7 +641,7 @@ export class Me {
     this.enterMap(CONFIG.tempMap);
     this.enterMap(mapId);
 
-    setTimeout(() => {
+    this.setTimeout(() => {
       const path = CONFIG.walkPath[mapId];
       if (path[0].length > 0) {
         for (const cmd of path[0]) {
@@ -694,7 +688,7 @@ export class Me {
 
     this.clearWalkData();
 
-    setTimeout(() => {
+    this.setTimeout(() => {
       if (this.data.map_id != mapId) {
         return;
       }
@@ -705,7 +699,7 @@ export class Me {
 
   continueWalk() {
     if (this.moveCmdTimer) {
-      clearTimeout(this.moveCmdTimer);
+      this.clearTimeout(this.moveCmdTimer);
       this.moveCmdTimer = null;
     }
 
@@ -807,11 +801,11 @@ export class Me {
   /** 开始移动 */
   beginMove() {
     if (this.moveCmdTimer) {
-      clearTimeout(this.moveCmdTimer);
+      this.clearTimeout(this.moveCmdTimer);
       this.moveCmdTimer = null;
     }
 
-    this.moveCmdTimer = setTimeout(
+    this.moveCmdTimer = this.setTimeout(
       this.sendMoveCmd.bind(this),
       SEND_MOVE_CMD_INTERVAL,
     );
@@ -820,7 +814,7 @@ export class Me {
   /** 发送移动命令 */
   sendMoveCmd() {
     if (this.moveCmdTimer) {
-      clearTimeout(this.moveCmdTimer);
+      this.clearTimeout(this.moveCmdTimer);
     }
 
     if (!this.data.id || this.inCombat) {
@@ -878,12 +872,12 @@ export class Me {
     }
 
     if (this.moveCmds.length > 0) {
-      this.moveCmdTimer = setTimeout(
+      this.moveCmdTimer = this.setTimeout(
         this.sendMoveCmd.bind(this),
         SEND_MOVE_CMD_INTERVAL,
       );
     } else if (this.autoWalking || this.isRandomWalkCfg) {
-      this.moveCmdTimer = setTimeout(
+      this.moveCmdTimer = this.setTimeout(
         this.continueWalk.bind(this),
         SEND_MOVE_CMD_INTERVAL,
       );
@@ -979,7 +973,7 @@ export class Me {
     this.data.serverName = info.name;
 
     if (this.loginTimer) {
-      clearTimeout(this.loginTimer);
+      this.clearTimeout(this.loginTimer);
       this.loginTimer = null;
     }
   }
@@ -1041,10 +1035,10 @@ export class Me {
     }
 
     // 防止卡战斗，多发点结束动画
-    setTimeout(this.sendEndAnimate.bind(this, ms), 10000);
-    setTimeout(this.sendEndAnimate.bind(this, ms), 20000);
-    setTimeout(this.sendEndAnimate.bind(this, ms), 30000);
-    setTimeout(this.sendEndAnimate.bind(this, ms), 40000);
+    this.setTimeout(this.sendEndAnimate.bind(this, ms), 10000);
+    this.setTimeout(this.sendEndAnimate.bind(this, ms), 20000);
+    this.setTimeout(this.sendEndAnimate.bind(this, ms), 30000);
+    this.setTimeout(this.sendEndAnimate.bind(this, ms), 40000);
   }
 
   // 地图中结点间随机行走初始设置
@@ -1055,14 +1049,14 @@ export class Me {
     // 先飞到临时地图
     this.enterMap(CONFIG.tempMap);
 
-    setTimeout(() => {
+    this.setTimeout(() => {
       this.enterMap(mapId);
     }, 1300);
 
     this.clearWalkData();
 
     // 1秒后开始行走
-    setTimeout(() => {
+    this.setTimeout(() => {
       // 设置当前结点
       if (this.data.map_id != mapId) {
         return;
@@ -1080,7 +1074,7 @@ export class Me {
     }
 
     if (interval && interval > 1) {
-      setTimeout(this.randomWalkMove.bind(this), interval * 1000);
+      this.setTimeout(this.randomWalkMove.bind(this), interval * 1000);
       return;
     }
 
@@ -1127,7 +1121,10 @@ export class Me {
     const interval = Math.random() * 10 * 1000;
 
     if (--num > 0) {
-      setTimeout(this.randomSwitchServer.bind(this, num), interval + 30000);
+      this.setTimeout(
+        this.randomSwitchServer.bind(this, num),
+        interval + 30000,
+      );
     }
 
     if (this.isInswitchServer)
@@ -1139,7 +1136,7 @@ export class Me {
     for (let i = start; i < gsLines.length + start; ++i) {
       const serverName = gsLines[i % gsLines.length];
       if (serverName != this.data.serverName) {
-        setTimeout(() => {
+        this.setTimeout(() => {
           this.sendCmd(no.CMD_SWITCH_SERVER, {
             serverName: serverName,
           });
@@ -1194,11 +1191,11 @@ export class Me {
     // 先飞到临时地图
     this.enterMap(CONFIG.tempMap);
 
-    setTimeout(() => {
+    this.setTimeout(() => {
       this.enterMap(CONFIG.birthRoutes.mapId);
     }, 1300);
 
-    setTimeout(() => {
+    this.setTimeout(() => {
       if (this.data.map_id != CONFIG.birthRoutes.mapId) {
         return;
       }
@@ -1215,14 +1212,14 @@ export class Me {
   onStartCombat(_info: MessageData<no.MSG_C_START_COMBAT>) {
     this.inCombat = true;
 
-    setTimeout(() => {
+    this.setTimeout(() => {
       this.sendCmd(no.CMD_C_END_ANIMATE, { ans: 0 });
     }, 1000);
   }
 
   // 战斗结束
   onEndCombat(_info: MessageData<no.MSG_C_END_COMBAT>) {
-    setTimeout(() => {
+    this.setTimeout(() => {
       this.inCombat = false;
       if (this.autoWalking || this.isRandomWalkCfg) {
         this.sendMoveCmd();
@@ -1245,7 +1242,7 @@ export class Me {
     this.stopAutoWalk();
 
     // 1秒后开始行走
-    setTimeout(() => {
+    this.setTimeout(() => {
       this.continueSimulateWalking();
     }, 1000);
   }
@@ -1302,7 +1299,7 @@ export class Me {
       ti *= 1000;
 
       // 正常触发下一步
-      setTimeout(
+      this.setTimeout(
         () => {
           this.continueSimulateWalking();
         },
@@ -1454,7 +1451,7 @@ export class Me {
 
     if (now - this.stallStat.putAwayGoods.lastOpTime < 30) {
       // 再尝试摆商品
-      setTimeout(() => {
+      this.setTimeout(() => {
         this.stallPutAwayGoods(index, statObj, put_one);
       }, 100);
 
@@ -1468,7 +1465,7 @@ export class Me {
 
     if (-1 == pos) {
       // 1 秒钟后再尝试摆商品
-      setTimeout(() => {
+      this.setTimeout(() => {
         this.stallPutAwayGoods(index, statObj, put_one);
       }, 100);
       return;
@@ -1527,7 +1524,7 @@ export class Me {
 
     if (index < 200)
       // 1 秒钟后再尝试摆下一个商品
-      setTimeout(() => {
+      this.setTimeout(() => {
         this.stallPutAwayGoods(index, statObj, put_one);
       }, 100);
   }
@@ -1585,7 +1582,7 @@ export class Me {
 
     if (now - this.stallStat.removeGoods.lastOpTime < 30) {
       // 再尝试摆商品
-      setTimeout(() => {
+      this.setTimeout(() => {
         this.stallRemoveGoods(index, statObj, remove_one);
       }, 100);
 
@@ -1599,7 +1596,7 @@ export class Me {
 
     if (-1 == pos) {
       // 秒钟后再尝试摆商品
-      setTimeout(() => {
+      this.setTimeout(() => {
         this.stallRemoveGoods(index, statObj, remove_one);
       }, 100);
 
@@ -1618,7 +1615,7 @@ export class Me {
 
     if (!remove_one)
       // 继续下一个
-      setTimeout(() => {
+      this.setTimeout(() => {
         this.stallRemoveGoods(pos + 1, statObj, remove_one);
       }, 100);
   }
@@ -1800,7 +1797,7 @@ export class Me {
 
     if (now - this.goldStallStat.putAwayGoods.lastOpTime < 30) {
       // 再尝试摆商品
-      setTimeout(() => {
+      this.setTimeout(() => {
         this.goldStallPutAwayGoods(index, statObj, put_one);
       }, 100);
 
@@ -1814,7 +1811,7 @@ export class Me {
 
     if (-1 == pos) {
       // 1 秒钟后再尝试摆商品
-      setTimeout(() => {
+      this.setTimeout(() => {
         this.goldStallPutAwayGoods(index, statObj, put_one);
       }, 100);
       return;
@@ -1870,7 +1867,7 @@ export class Me {
 
     if (index < 200)
       // 1 秒钟后再尝试摆下一个商品
-      setTimeout(() => {
+      this.setTimeout(() => {
         this.goldStallPutAwayGoods(index, statObj, put_one);
       }, 100);
   }
@@ -1895,7 +1892,7 @@ export class Me {
 
     if (now - this.goldStallStat.removeGoods.lastOpTime < 30) {
       // 再尝试摆商品
-      setTimeout(() => {
+      this.setTimeout(() => {
         this.goldStallRemoveGoods(index, statObj, remove_one);
       }, 100);
 
@@ -1909,7 +1906,7 @@ export class Me {
 
     if (-1 == pos) {
       // 秒钟后再尝试摆商品
-      setTimeout(() => {
+      this.setTimeout(() => {
         this.goldStallRemoveGoods(index, statObj, remove_one);
       }, 100);
 
@@ -1926,7 +1923,7 @@ export class Me {
 
     if (!remove_one)
       // 继续下一个
-      setTimeout(() => {
+      this.setTimeout(() => {
         this.goldStallRemoveGoods(pos + 1, statObj, remove_one);
       }, 100);
   }
@@ -2429,11 +2426,11 @@ export class Me {
       info.choices[Math.floor(Math.random() * info.choices.length)];
 
     if (this.securityTimer) {
-      clearTimeout(this.securityTimer);
+      this.clearTimeout(this.securityTimer);
       this.securityTimer = null;
     }
 
-    this.securityTimer = setTimeout(() => {
+    this.securityTimer = this.setTimeout(() => {
       this.sendCmd(no.CMD_ANSWER_SECURITY_CODE, {
         answer: this.securityAnswer,
       });
@@ -2499,16 +2496,13 @@ export class Me {
 
   // 收到聊天消息
   onMessageEx(msgData: MessageData<no.MSG_MESSAGE_EX>) {
-    const { logger, worldTeam } = this.parent.clusterContext;
+    const { worldTeam } = this.parent.clusterContext;
 
     if (msgData.msg == 'testSendAndRecv') {
       if (this.debugSendAndRecvTimes >= this.debugSendAndRecvMaxTimes) {
         const interval = process.uptime() - this.start_ti;
-        logger?.info(
-          'sendAndRecvTimes:' +
-            this.debugSendAndRecvMaxTimes +
-            ' indterval:' +
-            interval,
+        this.logger.info(
+          `sendAndRecvTimes: ${this.debugSendAndRecvMaxTimes} interval:${interval}`,
         );
         this.start_ti = 0;
         this.debugSendAndRecvTimes = 0;
