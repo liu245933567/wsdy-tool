@@ -325,7 +325,7 @@ export class DummyClient {
       }
 
       // n 秒后，重连aaa
-      setTimeout(() => {
+      this.timmerCluster.setTimeout(() => {
         if (this.connectAAA || this.connectGS) return;
         this.login();
       }, 30000);
@@ -345,7 +345,7 @@ export class DummyClient {
         connection.setConnectGS(false);
 
         // n 秒后，重连aaa
-        setTimeout(() => {
+        this.timmerCluster.setTimeout(() => {
           if (this.connectAAA || this.connectGS) return;
           this.login();
         }, 10000);
@@ -517,7 +517,10 @@ export class DummyClient {
       clearTimeout(me.loginTimer);
     }
 
-    me.loginTimer = setTimeout(this.doLogin.bind(this), 30000);
+    me.loginTimer = this.timmerCluster.setTimeout(
+      this.doLogin.bind(this),
+      30000,
+    );
 
     if (data.count === 0) {
       this.polar = (Math.floor(Math.random() * 10) % 5) + 1;
@@ -603,7 +606,7 @@ export class DummyClient {
       this.waitInTimer = null;
     }
 
-    this.waitInTimer = setTimeout(() => {
+    this.waitInTimer = this.timmerCluster.setTimeout(() => {
       if (this.loginAAAStep == 3) {
         return;
       }
@@ -750,7 +753,7 @@ export class DummyClient {
 
   private restartWaitLine() {
     // 过一段时间重新开启
-    setTimeout(() => {
+    this.timmerCluster.setTimeout(() => {
       this.waitLineAction(this.account, this.loginType);
     }, 1);
   }
@@ -827,7 +830,7 @@ export class DummyClient {
           item.account = '110001' + item.account;
         }
         if (item.account === this.account) {
-          setTimeout(() => {
+          this.timmerCluster.setTimeout(() => {
             this.modules.gm.expose.kickoff(item);
           }, 1500);
         } else {

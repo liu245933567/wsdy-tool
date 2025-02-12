@@ -1,7 +1,14 @@
-import { trpc, trpcQueryUtils } from "@/trpc";
+import type { ButtonProps } from '@heroui/react';
+import type { SubmitHandler } from 'react-hook-form';
+import {
+  CtrlInputHidden,
+  CtrlInputPassword,
+  registerInputNumberProps,
+  registerInputProps,
+} from '@/components/form';
+import { trpc, trpcQueryUtils } from '@/trpc';
 import {
   Button,
-  ButtonProps,
   Drawer,
   DrawerBody,
   DrawerContent,
@@ -9,17 +16,11 @@ import {
   DrawerHeader,
   Input,
   useDisclosure,
-} from "@heroui/react";
-import { Controller, SubmitHandler, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { WdServerConfigNextSchema } from "@wdt/schema";
-import {
-  CtrlInputHidden,
-  CtrlInputPassword,
-  registerInputNumberProps,
-  registerInputProps,
-} from "@/components/form";
-import { toast } from "react-toastify";
+} from '@heroui/react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { WdServerConfigNextSchema } from '@wdt/schema';
+import { Controller, useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
 
 interface ServerConfigDrawerProps {
   values?: WdServerConfigNextSchema;
@@ -41,13 +42,13 @@ export function ServerConfigDrawer({
     formState: { errors, isSubmitting },
   } = useForm<WdServerConfigNextSchema>({
     defaultValues: {
-      serverName: "山有扶苏的服务",
-      serverHost: "127.0.0.1",
+      serverName: '山有扶苏的服务',
+      serverHost: '127.0.0.1',
       dbPort: 3306,
-      dbUsername: "root",
-      dbPassword: "",
-      dbSdk: "xytdyz",
-      dbAdb: "release_adb",
+      dbUsername: 'root',
+      dbPassword: '',
+      dbSdk: 'xytdyz',
+      dbAdb: 'release_adb',
     },
     values,
     resolver: zodResolver(WdServerConfigNextSchema),
@@ -59,11 +60,11 @@ export function ServerConfigDrawer({
 
   const { mutateAsync: createServerConfig } = fn.useMutation({
     onError: (error) => {
-      toast.error(error.message || "添加服务器失败");
+      toast.error(error.message || '添加服务器失败');
     },
     onSuccess: () => {
       onClose();
-      trpcQueryUtils.config.serverConfig.invalidate();
+      void trpcQueryUtils.config.serverConfig.invalidate();
       reset();
       onSuccess?.();
     },
@@ -86,7 +87,7 @@ export function ServerConfigDrawer({
           {(onClose) => (
             <>
               <DrawerHeader className="flex flex-col gap-1">
-                {values ? "编辑服务器" : "添加新服务器"}
+                {values ? '编辑服务器' : '添加新服务器'}
               </DrawerHeader>
               <DrawerBody>
                 <div className="grid grid-cols-2 gap-4">

@@ -1,12 +1,15 @@
 /* eslint-disable turbo/no-undeclared-env-vars */
 import os from 'node:os';
 import path from 'node:path';
+import { eq } from '@wdt/db';
 import { createDb } from '@wdt/db/client';
+import { AppConfig } from '@wdt/db/schema';
 import { DummyCluster } from '@wdt/dummy';
 import { appRouter } from '@wdt/server';
 import { genRandomString } from '@wdt/wd-utils';
 import { app, BrowserWindow, ipcMain, Menu, shell, Tray } from 'electron';
 import { createIPCHandler } from 'trpc-electron/main';
+
 import { logger } from './logger';
 import { update } from './update';
 
@@ -151,6 +154,13 @@ function createWindow() {
 
 void app.whenReady().then(async () => {
   await runMigrate();
+  const tar = await db.query.AppConfig.findFirst({
+    where: eq(AppConfig.name, 'DUMMY_CONFIG'),
+  });
+
+  if (tar?.value) {
+    dummyCluster.setDummyConfig(JSON.parse(tar.value));
+  }
   createWindow();
   createTrayIcon();
 });

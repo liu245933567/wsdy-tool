@@ -5,6 +5,7 @@ import type {
   InputProps,
   SelectProps,
   SharedSelection,
+  SwitchProps,
   TextAreaProps,
 } from '@heroui/react';
 import type {
@@ -28,7 +29,7 @@ export const CtrlInputHidden = <
 >(
   props: Omit<ControllerProps<TFieldValues, TName>, 'render'> & InputProps,
 ) => {
-  const { control, name, type, ...rest } = props;
+  const { control, name } = props;
 
   return (
     <Controller
@@ -47,7 +48,7 @@ export const CtrlInputPassword = <
 >(
   props: Omit<ControllerProps<TFieldValues, TName>, 'render'> & InputProps,
 ) => {
-  const { control, name, type, ...rest } = props;
+  const { control, name, ...rest } = props;
 
   const [isVisible, setIsVisible] = useState(false);
 
@@ -279,6 +280,26 @@ export const registerCheckboxProps = <
 }): CheckboxProps => {
   return {
     isInvalid: fieldState.invalid,
+    isSelected: field.value,
+    onValueChange: (val) => {
+      field.onChange(val);
+    },
+  };
+};
+
+export const registerSwitchProps = <
+  TFieldValues extends FieldValues = FieldValues,
+  TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
+>({
+  field,
+  // fieldState,
+  // formState,
+}: {
+  field: ControllerRenderProps<TFieldValues, TName>;
+  fieldState: ControllerFieldState;
+  formState: UseFormStateReturn<TFieldValues>;
+}): SwitchProps => {
+  return {
     isSelected: field.value,
     onValueChange: (val) => {
       field.onChange(val);

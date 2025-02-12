@@ -82,17 +82,31 @@ export const getSerevrConfigService = async (wdKnex: WdKnex) => {
  * @param wdKnex
  * @returns
  */
-export const queryGsListService = async (wdKnex: WdKnex) => {
+export const queryGsListService = async (
+  wdKnex: WdKnex,
+  {
+    alias,
+  }: {
+    alias?: string;
+  },
+) => {
   const adb = wdKnex.useKnex('adb');
 
-  const serverList = await adb<WDBTable.ServerTable>('server')
-    .select('port', 'server')
+  const query = adb<WDBTable.ServerTable>('server')
+    .select('port', 'server', 'alias')
     .orderBy('id', 'asc');
+
+  if (alias) {
+    query.where('alias', 'like', `%${encodeToGb2312(alias)}%`);
+  }
+
+  const serverList = await query;
 
   return serverList.map((item) => {
     return {
       port: item.port,
       server: decodeGb2312(item.server),
+      alias: decodeGb2312(item.alias),
     };
   });
 };

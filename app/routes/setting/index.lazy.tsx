@@ -1,7 +1,6 @@
-import type { WdServerConfigNextSchema } from "@wdt/schema";
-import { CommingSoon, ErrorPlaceholder } from "@/components";
-import { trpc, trpcQueryUtils } from "@/trpc";
-import { Icon } from "@iconify/react";
+import type { WdServerConfigNextSchema } from '@wdt/schema';
+import { ErrorPlaceholder } from '@/components';
+import { trpc, trpcQueryUtils } from '@/trpc';
 import {
   Alert,
   Button,
@@ -12,11 +11,13 @@ import {
   Chip,
   Tab,
   Tabs,
-} from "@heroui/react";
-import { createLazyFileRoute } from "@tanstack/react-router";
-import { toast } from "react-toastify";
+} from '@heroui/react';
+import { Icon } from '@iconify/react';
+import { createLazyFileRoute } from '@tanstack/react-router';
+import { toast } from 'react-toastify';
 
-import { ServerConfigDrawer } from "./-components/server-config-drawer";
+import { DummyConfig } from './-components/dummy-config';
+import { ServerConfigDrawer } from './-components/server-config-drawer';
 
 const ServerItem = ({
   server,
@@ -39,7 +40,7 @@ const ServerItem = ({
       void trpcQueryUtils.config.serverConfig.invalidate();
     },
     onError: (error) => {
-      toast.error(error.message || "删除失败");
+      toast.error(error.message || '删除失败');
     },
   });
 
@@ -87,18 +88,18 @@ const ServerItem = ({
               }}
               className="cursor-pointer"
             >
-              {setCurrentServerIdMutation.isPending ? "修改中" : "应用我"}
+              {setCurrentServerIdMutation.isPending ? '修改中' : '应用我'}
             </Chip>
           )}
         </div>
       </CardHeader>
       <CardBody className="pt-0">
-        {renderCell("服务器地址", server.serverHost)}
-        {renderCell("数据库端口", server.dbPort)}
-        {renderCell("数据库用户名", server.dbUsername)}
-        {renderCell("数据库密码", "********")}
-        {renderCell("数据 SDK 库", server.dbSdk)}
-        {renderCell("数据 SDK 库", server.dbAdb)}
+        {renderCell('服务器地址', server.serverHost)}
+        {renderCell('数据库端口', server.dbPort)}
+        {renderCell('数据库用户名', server.dbUsername)}
+        {renderCell('数据库密码', '********')}
+        {renderCell('数据 SDK 库', server.dbSdk)}
+        {renderCell('数据 SDK 库', server.dbAdb)}
       </CardBody>
       <CardFooter className="grid grid-cols-2 gap-2">
         <Button
@@ -119,7 +120,7 @@ const ServerItem = ({
         <ServerConfigDrawer
           values={server}
           buttonProps={{
-            size: "sm",
+            size: 'sm',
             children: (
               <>
                 <Icon icon="mdi:pencil" width={16} />
@@ -133,7 +134,7 @@ const ServerItem = ({
   );
 };
 
-export const Route = createLazyFileRoute("/setting/")({
+export const Route = createLazyFileRoute('/setting/')({
   component: RouteComponent,
 });
 
@@ -167,7 +168,7 @@ function RouteComponent() {
               </>
             ),
             className:
-              "w-full h-full flex flex-col items-center justify-center min-h-[260px]",
+              'w-full h-full flex flex-col items-center justify-center min-h-[260px]',
           }}
         />
       </div>
@@ -191,7 +192,7 @@ function RouteComponent() {
           </div>
         </Tab>
         <Tab key="dummy" title="虚拟终端">
-          <CommingSoon />
+          <DummyConfig />
         </Tab>
       </Tabs>
     </div>

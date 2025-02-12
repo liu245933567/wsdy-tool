@@ -5,7 +5,9 @@ import type { CreateFastifyContextOptions } from '@trpc/server/adapters/fastify'
 import cookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
 import { fastifyTRPCPlugin } from '@trpc/server/adapters/fastify';
+import { eq } from '@wdt/db';
 import { createDb } from '@wdt/db/client';
+import { AppConfig } from '@wdt/db/schema';
 import { DummyCluster } from '@wdt/dummy';
 import { genRandomString } from '@wdt/wd-utils';
 import fastify from 'fastify';
@@ -137,6 +139,13 @@ export function createServer(opts: ServerOptions) {
   const start = async () => {
     try {
       await runMigrate();
+      const tar = await db.query.AppConfig.findFirst({
+        where: eq(AppConfig.name, 'DUMMY_CONFIG'),
+      });
+
+      if (tar?.value) {
+        dummyCluster.setDummyConfig(JSON.parse(tar.value));
+      }
       await server.listen({ port });
       console.log(`Server is listening on port ${port}`);
     } catch (err) {

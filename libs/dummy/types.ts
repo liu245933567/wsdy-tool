@@ -137,6 +137,14 @@ export interface DummyClusterOptions {
 }
 
 export interface DummyClusterConfig {
+  /** 账号前缀 */
+  defaultAccountPrefix: string;
+  /** 账号密码 */
+  defaultPassword: string;
+  /** 账号最大数量 */
+  accountMax: number;
+  /** 是否开启世界喊话 */
+  worldChatOn?: boolean;
   /** 是否开启调试模式 */
   debugOn?: boolean;
   /** 新手邮件名称 */
@@ -171,11 +179,16 @@ export interface DummyClientConfig {
   password: string;
   gid?: string;
   /** 线路列表 */
-  gsLines?: string[];
+  gsLines: string[];
   dist: string;
+  /** 角色名 */
   char?: string;
-  /** 默认线路 */
+  /** 默认登录线路 */
   defaultGs?: string;
+  /** 默认新建角色性别 */
+  defaultGender?: 1 | 2;
+  /** 默认新建角色门派 */
+  defaultPolar?: 1 | 2 | 3 | 4 | 5;
 }
 
 export interface RandomWalkRoute {

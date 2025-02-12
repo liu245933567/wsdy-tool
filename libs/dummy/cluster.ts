@@ -1,3 +1,5 @@
+import { pick } from 'lodash-es';
+
 import type {
   DummyAppContext,
   DummyClientConfig,
@@ -7,6 +9,9 @@ import type {
 import { DummyClient } from './client';
 
 const defaultClusterConfig: DummyClusterConfig = {
+  defaultAccountPrefix: 'fusu',
+  defaultPassword: 'ps123456',
+  accountMax: 200,
   mailName: '新手礼包',
   mailEquip: '新手装备',
   mailPet: '新手宠物',
@@ -177,5 +182,30 @@ export class DummyCluster {
    */
   queryClient(key: string) {
     return this.clientMap.get(key);
+  }
+
+  get dummyConfig(): DummyClusterConfig {
+    return pick(this.dummyAppContext, [
+      'debugOn',
+      'mailName',
+      'mailEquip',
+      'mailPet',
+      'warPet',
+      'ridePet',
+      'equipFly',
+      'vipType',
+      'worldTeam',
+      'defaultAccountPrefix',
+      'defaultPassword',
+      'accountMax',
+    ]);
+  }
+
+  setDummyConfig(config: DummyClusterConfig) {
+    for (const key in config) {
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-expect-error
+      this.dummyAppContext[key] = config[key];
+    }
   }
 }

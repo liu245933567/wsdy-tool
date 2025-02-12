@@ -1109,12 +1109,12 @@ export class Me extends ClientModule {
     }
   }
 
-  // 随机换线
+  /** 随机换线 */
   randomSwitchServer(num: number) {
     const { gsLines } = this.parent.clientConfig;
 
     if (!gsLines) {
-      console.log('[randomSwitchServer]Not found gs lines config');
+      this.logger.error('[randomSwitchServer]Not found gs lines config');
       return;
     }
 

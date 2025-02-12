@@ -1,7 +1,8 @@
 import type { TRPCRouterRecord } from '@trpc/server';
 import { and, eq } from '@wdt/db';
-import { WdDummy } from '@wdt/db/schema';
-import { queryOnlineInfoService } from '@wdt/wd-service';
+import { AppConfig, WdDummy } from '@wdt/db/schema';
+import { DummyConfigSchema, RegisterDummySchema } from '@wdt/schema';
+import { queryGsListService, queryOnlineInfoService } from '@wdt/wd-service';
 import { z } from 'zod';
 
 import { protectedDummyProcedure, protectedProcedure } from '../trpc';
@@ -99,10 +100,14 @@ export const dummyRouter = {
 
   /** 上线自动登录假人 */
   onlineAutoLogin: protectedDummyProcedure.mutation(async ({ ctx }) => {
-    const { dummyCluster, serverConfig, db } = ctx;
+    const { dummyCluster, serverConfig, db, wdKnex } = ctx;
 
     const tar = await db.query.WdDummy.findMany({
       where: eq(WdDummy.autoLogin, true),
+    });
+
+    const gsList = await queryGsListService(wdKnex, {
+      alias: '游戏线路',
     });
 
     for (const item of tar) {
@@ -113,6 +118,7 @@ export const dummyRouter = {
         aaaPort: serverConfig.dbConfig.aaaPort,
         account: item.account,
         password: '111111',
+        gsLines: gsList.map((i) => i.server),
         dist: serverConfig.dbConfig.dist,
       });
     }
@@ -147,8 +153,12 @@ export const dummyRouter = {
       }),
     )
 
-    .mutation(({ input, ctx }) => {
-      const { dummyCluster, serverConfig } = ctx;
+    .mutation(async ({ input, ctx }) => {
+      const { dummyCluster, serverConfig, wdKnex } = ctx;
+
+      const gsList = await queryGsListService(wdKnex, {
+        alias: '游戏线路',
+      });
 
       dummyCluster.addClient({
         id: input.dummyId,
@@ -158,16 +168,23 @@ export const dummyRouter = {
         account: input.account,
         password: '111111',
         dist: serverConfig.dbConfig.dist,
+        gsLines: gsList.map((i) => i.server),
       });
     }),
 
   /** 上线所有假人 */
   onlineAll: protectedDummyProcedure.mutation(async ({ ctx }) => {
-    const { dummyCluster, serverConfig, db } = ctx;
+    const { dummyCluster, serverConfig, db, wdKnex } = ctx;
 
     const list = await db.query.WdDummy.findMany({
       where: eq(WdDummy.serverId, serverConfig.serverId),
     });
+
+    const gsList = await queryGsListService(wdKnex, {
+      alias: '游戏线路',
+    });
+
+    const gsLines = gsList.map((i) => i.server);
 
     for (const item of list) {
       if (dummyCluster.hasClient(item.dummyId)) {
@@ -182,6 +199,7 @@ export const dummyRouter = {
         account: item.account,
         password: '111111',
         dist: serverConfig.dbConfig.dist,
+        gsLines,
       });
 
       await sleep(200);
@@ -203,17 +221,9 @@ export const dummyRouter = {
 
   /** 注册假人 */
   register: protectedDummyProcedure
-    .input(
-      z.object({
-        gid: z.string().optional(),
-        account: z.string(),
-        password: z.string(),
-        immediatelyRun: z.boolean().optional(),
-        autoLogin: z.boolean().optional(),
-      }),
-    )
+    .input(RegisterDummySchema)
     .mutation(async ({ input, ctx }) => {
-      const { dummyCluster, db, serverConfig } = ctx;
+      const { dummyCluster, db, serverConfig, wdKnex } = ctx;
       const { serverId, serverHost, dbConfig } = serverConfig;
 
       const account = input.account.startsWith('110001')
@@ -244,6 +254,12 @@ export const dummyRouter = {
       const val = newTar[0];
 
       if (input.immediatelyRun) {
+        const gsList = await queryGsListService(wdKnex, {
+          alias: '游戏线路',
+        });
+
+        const gsLines = gsList.map((i) => i.server);
+
         dummyCluster?.addClient({
           id: val.dummyId,
           serverId: serverId,
@@ -252,6 +268,7 @@ export const dummyRouter = {
           account: account.startsWith('110001') ? account : `110001${account}`,
           password: input.password,
           dist: dbConfig.dist,
+          gsLines,
         });
       }
 
@@ -301,5 +318,53 @@ export const dummyRouter = {
       }
 
       client.blockUser(input);
+    }),
+
+  config: protectedDummyProcedure.query(({ ctx }) => {
+    const { dummyCluster } = ctx;
+
+    const { worldTeam, ...rest } = dummyCluster.dummyConfig;
+
+    return {
+      ...rest,
+      worldTeam: worldTeam.join(','),
+    };
+  }),
+
+  updateConfig: protectedDummyProcedure
+    .input(DummyConfigSchema)
+    .mutation(async ({ input, ctx }) => {
+      const { dummyCluster, db } = ctx;
+
+      const { worldTeam, ...rest } = input;
+
+      const data = {
+        ...rest,
+        worldTeam: worldTeam.split(','),
+      };
+
+      const tar = await db.query.AppConfig.findFirst({
+        where: eq(AppConfig.name, 'DUMMY_CONFIG'),
+      });
+
+      if (tar) {
+        await db
+          .update(AppConfig)
+          .set({
+            value: JSON.stringify(data),
+          })
+          .where(eq(AppConfig.configId, tar.configId));
+      } else {
+        await db.insert(AppConfig).values({
+          name: 'DUMMY_CONFIG',
+          value: JSON.stringify(data),
+        });
+      }
+
+      dummyCluster.setDummyConfig(data);
+
+      return {
+        success: true,
+      };
     }),
 } satisfies TRPCRouterRecord;
