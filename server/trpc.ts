@@ -20,7 +20,7 @@ interface TRPCContext {
 const t = initTRPC.context<TRPCContext>().create({
   transformer: superjson,
   errorFormatter: ({ shape, error }) => {
-    console.log('error = ', error);
+    console.log(error);
     return {
       ...shape,
       data: {

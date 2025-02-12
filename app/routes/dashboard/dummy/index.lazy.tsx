@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
+import { BatchGenerationModal } from '@/biz-component/dummy-batch-generat';
 import { AVATAR_ENUM } from '@/config';
 import { trpc, trpcQueryUtils } from '@/trpc';
+import { cn } from '@/utils';
 import { Button, Card, CardBody, Pagination, User } from '@heroui/react';
 import { createLazyFileRoute } from '@tanstack/react-router';
 import {
@@ -9,79 +11,6 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import { toast } from 'react-toastify';
-
-const DeleteButton = ({ dummyId }: { dummyId: string }) => {
-  const deleteMutation = trpc.dummy.deleteDummy.useMutation({
-    onSuccess: () => {
-      toast.success('删除成功');
-      void trpcQueryUtils.dummy.dummyConfigList.invalidate();
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
-
-  return (
-    <Button
-      size="sm"
-      isLoading={deleteMutation.isPending}
-      color="danger"
-      onPress={() => {
-        deleteMutation.mutate({ dummyId });
-      }}
-    >
-      删除
-    </Button>
-  );
-};
-
-const DestroyButton = ({ dummyId }: { dummyId: string }) => {
-  const destroyMutation = trpc.dummy.destroyDummyClient.useMutation({
-    onSuccess: () => {
-      toast.success('终止成功');
-    },
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
-
-  return (
-    <Button
-      size="sm"
-      color="danger"
-      isLoading={destroyMutation.isPending}
-      onPress={() => destroyMutation.mutate({ dummyId })}
-    >
-      终止
-    </Button>
-  );
-};
-
-const OnlineButton = ({
-  dummyId,
-  account,
-}: {
-  dummyId: string;
-  account: string;
-}) => {
-  const onlineMutation = trpc.dummy.online.useMutation({
-    onError: (error) => {
-      toast.error(error.message);
-    },
-  });
-
-  return (
-    <Button
-      size="sm"
-      isLoading={onlineMutation.isPending}
-      onPress={() => {
-        onlineMutation.mutate({ dummyId, account });
-      }}
-    >
-      上线
-    </Button>
-  );
-};
 
 // const StatusChip = ({ status }: { status?: string }) => {
 //   const statusText =
@@ -126,6 +55,162 @@ interface DummyRuningInfo {
   };
   gsPort: number;
 }
+
+interface DummyItemProps {
+  info: {
+    dummyId: string;
+    account: string;
+    serverId: string;
+    autoLogin: boolean | null;
+    defaultGid: string | null;
+    defaultRoleName: string | null;
+  };
+  runingInfo?: DummyRuningInfo;
+  gsMap: Record<number, { port: number; server: string }>;
+}
+
+const DummyItem = ({ info, runingInfo, gsMap }: DummyItemProps) => {
+  const deleteMutation = trpc.dummy.deleteDummy.useMutation({
+    onSuccess: () => {
+      toast.success('删除成功');
+      void trpcQueryUtils.dummy.dummyConfigList.invalidate();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const destroyMutation = trpc.dummy.destroyDummyClient.useMutation({
+    onSuccess: () => {
+      toast.success('终止成功');
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const onlineMutation = trpc.dummy.online.useMutation({
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const renderUser = () => {
+    const at = info.account.replace('110001', '');
+
+    if (!runingInfo?.info?.gender) {
+      return (
+        <User
+          avatarProps={{
+            size: 'sm',
+          }}
+          name={at}
+          description="您还未运行该终端"
+        />
+      );
+    }
+
+    return (
+      <User
+        avatarProps={{
+          size: 'sm',
+          src: AVATAR_ENUM[
+            `${runingInfo.info.polar}_${runingInfo.info.gender}`
+          ],
+          classNames: {
+            img: 'opacity-100',
+          },
+        }}
+        name={runingInfo.info.name}
+        description={`Lv.${runingInfo.info.level} @${at}`}
+      />
+    );
+  };
+
+  const renderInfo = () => {
+    if (!runingInfo?.info?.gender) {
+      return null;
+    }
+
+    return (
+      <div className="flex flex-wrap gap-2 text-tiny">
+        <div>
+          <span className="mr-2 text-default-500">线路:</span>
+          <span>{gsMap[runingInfo.gsPort]?.server}</span>
+        </div>
+        <div>
+          <span className="mr-2 text-default-500">当前地图:</span>
+          <span>
+            {runingInfo.info.map_name} {'('}
+            {runingInfo.info.x}, {runingInfo.info.y}
+            {')'}
+          </span>
+        </div>
+        <div>
+          <span className="mr-2 text-default-500">称号:</span>
+          <span>{runingInfo.info.title ?? '无'}</span>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <Card key={info.dummyId}>
+      <CardBody className="flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <div>{renderUser()}</div>
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              className={cn(
+                runingInfo?.status !== 'GSING' ? 'block' : 'hidden',
+              )}
+              isLoading={onlineMutation.isPending}
+              onPress={() => {
+                onlineMutation.mutate(info);
+              }}
+            >
+              上线
+            </Button>
+            <Button
+              size="sm"
+              color="danger"
+              isLoading={destroyMutation.isPending}
+              className={cn(runingInfo?.status ? 'block' : 'hidden')}
+              onPress={() => destroyMutation.mutate(info)}
+            >
+              终止
+            </Button>
+            <Button
+              size="sm"
+              isLoading={deleteMutation.isPending}
+              color="danger"
+              onPress={() => {
+                deleteMutation.mutate(info);
+              }}
+            >
+              删除
+            </Button>
+          </div>
+        </div>
+        {/* <div className="flex gap-2">
+        {tar?.privilege ? (
+          <Chip size="sm" color="secondary">
+            {tar.privilege}权限
+          </Chip>
+        ) : null}
+        <Chip size="sm">
+          {item.autoLogin ? '自动登录' : '手动登录'}
+        </Chip>
+      </div> */}
+
+        {renderInfo()}
+
+        {/* <div>{JSON.stringify(tar)}</div> */}
+      </CardBody>
+    </Card>
+  );
+};
 
 export const Route = createLazyFileRoute('/dashboard/dummy/')({
   component: RouteComponent,
@@ -209,12 +294,16 @@ function RouteComponent() {
     getPaginationRowModel: getPaginationRowModel(),
   });
 
+  const list = table.getRowModel().rows.map((item) => item.original);
+
   return (
     <div className="flex h-full flex-col gap-4">
       <div className="flex gap-2">
-        <Button size="sm" isDisabled>
-          批量生成
-        </Button>
+        <BatchGenerationModal
+          onSuccess={() => {
+            void dummyConfigListQuery.refetch();
+          }}
+        />
         <Button
           size="sm"
           color="primary"
@@ -223,117 +312,32 @@ function RouteComponent() {
         >
           全部上线
         </Button>
+        <Button
+          size="sm"
+          color="danger"
+          isLoading={offlineAllMutation.isPending}
+          onPress={() => {
+            offlineAllMutation.mutate();
+          }}
+        >
+          全体下线
+        </Button>
       </div>
       <div className="flex-grow overflow-y-auto">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-          {dummyConfigListQuery.data?.map((item) => {
+          {list.map((item) => {
             const tar = dummyRunningMap[item.dummyId];
 
-            const renderUser = () => {
-              const at = item.account.replace('110001', '');
-
-              if (!tar?.info?.gender) {
-                return (
-                  <User
-                    avatarProps={{
-                      size: 'sm',
-                    }}
-                    name={at}
-                    description="您还未运行该终端"
-                  />
-                );
-              }
-
-              return (
-                <User
-                  avatarProps={{
-                    size: 'sm',
-                    src: AVATAR_ENUM[`${tar.info.polar}_${tar.info.gender}`],
-                  }}
-                  name={tar.info.name}
-                  description={`Lv.${tar.info.level} @${at}`}
-                />
-              );
-            };
-
-            const renderInfo = () => {
-              if (!tar?.info?.gender) {
-                return null;
-              }
-
-              return (
-                <div className="flex flex-wrap gap-2 text-tiny">
-                  <div>
-                    <span className="mr-2 text-default-500">线路:</span>
-                    <span>{gsMap[tar.gsPort]?.server}</span>
-                  </div>
-                  <div>
-                    <span className="mr-2 text-default-500">当前地图:</span>
-                    <span>
-                      {tar.info.map_name} {'('}
-                      {tar.info.x}, {tar.info.y}
-                      {')'}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="mr-2 text-default-500">称号:</span>
-                    <span>{tar.info.title ?? '无'}</span>
-                  </div>
-                </div>
-              );
-            };
-
-            return (
-              <Card key={item.dummyId}>
-                <CardBody className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <div>{renderUser()}</div>
-                    <div className="flex gap-2">
-                      {tar?.status !== 'GSING' && (
-                        <OnlineButton
-                          dummyId={item.dummyId}
-                          account={item.account}
-                        />
-                      )}
-                      {tar?.status && <DestroyButton dummyId={item.dummyId} />}
-                      <DeleteButton dummyId={item.dummyId} />
-                    </div>
-                  </div>
-                  {/* <div className="flex gap-2">
-                  {tar?.privilege ? (
-                    <Chip size="sm" color="secondary">
-                      {tar.privilege}权限
-                    </Chip>
-                  ) : null}
-                  <Chip size="sm">
-                    {item.autoLogin ? '自动登录' : '手动登录'}
-                  </Chip>
-                </div> */}
-
-                  {renderInfo()}
-
-                  {/* <div>{JSON.stringify(tar)}</div> */}
-                </CardBody>
-              </Card>
-            );
+            return <DummyItem info={item} runingInfo={tar} gsMap={gsMap} />;
           })}
         </div>
       </div>
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="text-xs">
-          虚拟终端数量 {dummyConfigListQuery.data?.length ?? 0}
+          虚拟终端数量 {dummyConfigListQuery.data?.length ?? 0}, 当前页码展示
+          {table.getState().pagination.pageSize}个
         </div>
         <div className="flex gap-2">
-          <Button
-            size="sm"
-            color="danger"
-            isLoading={offlineAllMutation.isPending}
-            onPress={() => {
-              offlineAllMutation.mutate();
-            }}
-          >
-            全体下线
-          </Button>
           <Pagination
             isCompact
             showControls

@@ -181,8 +181,8 @@ export interface DummyClientConfig {
   /** 线路列表 */
   gsLines: string[];
   dist: string;
-  /** 角色名 */
-  char?: string;
+  /** 默认进入的角色名 */
+  defaultRoleName?: string;
   /** 默认登录线路 */
   defaultGs?: string;
   /** 默认新建角色性别 */

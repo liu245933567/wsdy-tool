@@ -10,7 +10,7 @@ import { DummyClient } from './client';
 
 const defaultClusterConfig: DummyClusterConfig = {
   defaultAccountPrefix: 'fusu',
-  defaultPassword: 'ps123456',
+  defaultPassword: 'pw123456',
   accountMax: 200,
   mailName: '新手礼包',
   mailEquip: '新手装备',
@@ -76,8 +76,8 @@ export class DummyCluster {
     } as Required<DummyClusterOptions>;
 
     this.dummyAppContext = {
-      ...resultOptions,
       ...defaultClusterConfig,
+      ...resultOptions,
     };
   }
 

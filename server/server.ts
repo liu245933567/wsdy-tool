@@ -39,7 +39,6 @@ const { db, runMigrate } = createDb(
 
 const dummyCluster = new DummyCluster({
   tmxDir: path.join(__dirname, '../tmx'),
-  debugOn: true,
   logger,
   genCharName(_data) {
     return {

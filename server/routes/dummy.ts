@@ -1,13 +1,137 @@
 import type { TRPCRouterRecord } from '@trpc/server';
+import type { DBInstance } from '@wdt/db/client';
+import type { DummyCluster } from '@wdt/dummy';
+import type { WdKnex } from '@wdt/wd-service';
+import type { InferSelectModel } from 'drizzle-orm';
 import { and, eq } from '@wdt/db';
 import { AppConfig, WdDummy } from '@wdt/db/schema';
-import { DummyConfigSchema, RegisterDummySchema } from '@wdt/schema';
-import { queryGsListService, queryOnlineInfoService } from '@wdt/wd-service';
+import {
+  BatchGenerateDummySchema,
+  DummyConfigSchema,
+  RegisterDummySchema,
+} from '@wdt/schema';
+import {
+  genDummyAccountListService,
+  queryGsListService,
+  queryOnlineInfoService,
+  registerAccountService,
+} from '@wdt/wd-service';
 import { z } from 'zod';
 
 import { protectedDummyProcedure, protectedProcedure } from '../trpc';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+type WdDummySelectType = InferSelectModel<typeof WdDummy>;
+
+interface ServerConfig {
+  serverId: string;
+  serverHost: string;
+  dbConfig: {
+    aaaPort: number;
+    dist: string;
+  };
+}
+
+/** 插入假人至数据库 */
+const insertDummyToDbService = async ({
+  db,
+  input,
+  serverConfig,
+  catchRepetitive,
+}: {
+  db: DBInstance;
+  input: RegisterDummySchema;
+  serverConfig: ServerConfig;
+  /** 是否捕获重复账号 */
+  catchRepetitive?: boolean;
+}) => {
+  const { serverId } = serverConfig;
+
+  const account = input.account.startsWith('110001')
+    ? input.account
+    : `110001${input.account}`;
+
+  const tar = await db.query.WdDummy.findFirst({
+    where: and(eq(WdDummy.serverId, serverId), eq(WdDummy.account, account)),
+  });
+
+  if (tar) {
+    if (catchRepetitive) {
+      return tar;
+    }
+    throw new Error('该账号已添加至虚拟终端列表，无需重复添加');
+  }
+
+  const newTar = await db
+    .insert(WdDummy)
+    .values({
+      account,
+      serverId,
+      defaultGid: input.gid,
+      defaultRoleName: input.roleName,
+      autoLogin: input.autoLogin,
+    })
+    .returning();
+
+  return newTar[0];
+};
+
+const queryDummyConfigService = async ({ db }: { db: DBInstance }) => {
+  const tar = await db.query.AppConfig.findFirst({
+    where: eq(AppConfig.name, 'DUMMY_CONFIG'),
+  });
+
+  if (!tar?.value) {
+    throw new Error('未找到虚拟终端集群配置，请到设置页面配置相关信息');
+  }
+
+  const schema = DummyConfigSchema.omit({ worldTeam: true }).merge(
+    z.object({
+      worldTeam: z.array(z.string()),
+    }),
+  );
+
+  return schema.parse(JSON.parse(tar.value));
+};
+
+const registerDummyClientService = async ({
+  dummyCluster,
+  serverConfig,
+  wdKnex,
+  input,
+}: {
+  dummyCluster: DummyCluster;
+  serverConfig: ServerConfig;
+  wdKnex: WdKnex;
+  input: WdDummySelectType & {
+    defaultGender?: 1 | 2;
+    defaultPolar?: 1 | 2 | 3 | 4 | 5;
+  };
+}) => {
+  const { serverId, serverHost, dbConfig } = serverConfig;
+
+  const gsList = await queryGsListService(wdKnex, {
+    alias: '游戏线路',
+  });
+
+  const gsLines = gsList.map((i) => i.server);
+
+  dummyCluster.addClient({
+    id: input.dummyId,
+    serverId: serverId,
+    host: serverHost,
+    aaaPort: dbConfig.aaaPort,
+    account: input.account.startsWith('110001')
+      ? input.account
+      : `110001${input.account}`,
+    password: '111111',
+    dist: dbConfig.dist,
+    gsLines,
+    defaultGender: input.defaultGender,
+    defaultPolar: input.defaultPolar,
+  });
+};
 
 export const dummyRouter = {
   /** 踢下线 */
@@ -224,51 +348,19 @@ export const dummyRouter = {
     .input(RegisterDummySchema)
     .mutation(async ({ input, ctx }) => {
       const { dummyCluster, db, serverConfig, wdKnex } = ctx;
-      const { serverId, serverHost, dbConfig } = serverConfig;
 
-      const account = input.account.startsWith('110001')
-        ? input.account
-        : `110001${input.account}`;
-
-      const tar = await db.query.WdDummy.findFirst({
-        where: and(
-          eq(WdDummy.serverId, serverId),
-          eq(WdDummy.account, account),
-        ),
+      const val = await insertDummyToDbService({
+        db,
+        input,
+        serverConfig,
       });
 
-      if (tar) {
-        throw new Error('该账号已添加至虚拟终端列表，无需重复添加');
-      }
-
-      const newTar = await db
-        .insert(WdDummy)
-        .values({
-          account,
-          serverId,
-          defaultGid: input.gid,
-          autoLogin: input.autoLogin,
-        })
-        .returning();
-
-      const val = newTar[0];
-
       if (input.immediatelyRun) {
-        const gsList = await queryGsListService(wdKnex, {
-          alias: '游戏线路',
-        });
-
-        const gsLines = gsList.map((i) => i.server);
-
-        dummyCluster?.addClient({
-          id: val.dummyId,
-          serverId: serverId,
-          host: serverHost,
-          aaaPort: dbConfig.aaaPort,
-          account: account.startsWith('110001') ? account : `110001${account}`,
-          password: input.password,
-          dist: dbConfig.dist,
-          gsLines,
+        await registerDummyClientService({
+          dummyCluster,
+          serverConfig,
+          wdKnex,
+          input: val,
         });
       }
 
@@ -365,6 +457,67 @@ export const dummyRouter = {
 
       return {
         success: true,
+      };
+    }),
+
+  /** 批量生成假人 */
+  batchGenerate: protectedDummyProcedure
+    .input(BatchGenerateDummySchema)
+    .mutation(async ({ input, ctx }) => {
+      const { dummyCluster, db, wdKnex, serverConfig } = ctx;
+
+      const { defaultAccountPrefix, defaultPassword } =
+        await queryDummyConfigService({ db });
+
+      const newAccountList = await genDummyAccountListService(wdKnex, {
+        accountNum: input.accountNum,
+        accountPrefix: defaultAccountPrefix,
+      });
+
+      const totalLength = newAccountList.length;
+      let successCount = 0;
+      let errorCount = 0;
+
+      for (const account of newAccountList) {
+        try {
+          await registerAccountService(wdKnex, {
+            account: account.replaceAll('110001', ''),
+            password: defaultPassword,
+            catchRepetitive: true,
+          });
+          const val = await insertDummyToDbService({
+            db,
+            serverConfig,
+            input: {
+              account,
+              password: defaultPassword,
+              autoLogin: true,
+            },
+            catchRepetitive: true,
+          });
+
+          await registerDummyClientService({
+            dummyCluster,
+            serverConfig,
+            wdKnex,
+            input: {
+              ...val,
+              defaultGender: input.defaultGender,
+              defaultPolar: input.defaultPolar,
+            },
+          });
+
+          successCount++;
+        } catch (error) {
+          console.error(error);
+          errorCount++;
+        }
+      }
+
+      return {
+        totalLength,
+        successCount,
+        errorCount,
       };
     }),
 } satisfies TRPCRouterRecord;

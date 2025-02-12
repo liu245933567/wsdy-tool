@@ -1,0 +1,1 @@
+ALTER TABLE `wdb_dummy` ADD `default_role_name` text;

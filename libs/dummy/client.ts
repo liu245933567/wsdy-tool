@@ -90,19 +90,44 @@ export class DummyClient {
     };
   }
 
+  childLogger: DummyLogger;
+
   constructor(props: DummyClientProps) {
     this.clientConfig = props.clientConfig;
     this.clusterContext = props.clusterContext;
 
-    this.logger = props.clusterContext.logger.child({
+    this.childLogger = props.clusterContext.logger.child({
       name: this.clientConfig.account.replace('110001', ''),
     });
+
+    this.logger = {
+      trace: (...args) => {
+        if (this.clusterContext.debugOn) {
+          this.childLogger.trace(...args);
+        }
+      },
+      info: (...args) => {
+        if (this.clusterContext.debugOn) {
+          this.childLogger.info(...args);
+        }
+      },
+      warn: (...args) => {
+        if (this.clusterContext.debugOn) {
+          this.childLogger.warn(...args);
+        }
+      },
+      error: (...args) => {
+        if (this.clusterContext.debugOn) {
+          this.childLogger.error(...args);
+        }
+      },
+    } as DummyLogger;
 
     this.account = this.clientConfig.account;
 
     const connection = new Connection({
       logger: this.logger,
-      debugOn: this.clusterContext.debugOn,
+      clusterContext: this.clusterContext,
     });
     this.modules.connection = connection;
     this.modules.me = new Me(this);
@@ -510,7 +535,7 @@ export class DummyClient {
 
   private onCharList(data: MessageData<no.MSG_EXISTED_CHAR_LIST>) {
     const { connection, me } = this.modules;
-    const { genCharName } = this.clusterContext;
+    // const { genCharName } = this.clusterContext;
 
     // 标记为还没进入游戏世界
     if (me.loginTimer) {
@@ -523,29 +548,46 @@ export class DummyClient {
     );
 
     if (data.count === 0) {
-      this.polar = (Math.floor(Math.random() * 10) % 5) + 1;
-      this.gender =
-        parseInt(this.account[this.account.length - 1]) % 2 == 1 ? 1 : 2;
-      //let randomName = this.buildCharName(this.gender);
-      connection.sendCmd(no.CMD_RANDOM_NAME, { gender: this.gender - 1 }); // 服务端方法
-      this.onRandomName(
-        genCharName({
-          gender: this.gender,
-          account: this.account,
-        }),
-      ); //服务端方法
+      const { defaultPolar, defaultGender } = this.clientConfig;
 
-      // let randomName =  getRandomName()
-      // this.onRandomName(1, { new_name: randomName });
+      this.polar = defaultPolar ?? (Math.floor(Math.random() * 10) % 5) + 1;
+      this.gender = defaultGender ?? Math.floor(Math.random() * 2) + 1;
+
+      this.logger.info(
+        {
+          data: {
+            defaultPolar,
+            defaultGender,
+            polar: this.polar,
+            gender: this.gender,
+          },
+        },
+        '当前没有角色，准备生成角色',
+      );
+
+      connection.sendCmd(no.CMD_RANDOM_NAME, { gender: this.gender - 1 });
+      // TODO: 发现游戏自带随机名字不好使时候打开
+      // this.onRandomName(
+      //   genCharName({
+      //     gender: this.gender,
+      //     account: this.account,
+      //   }),
+      // );
       ++this.createCount;
     } else if (
       data[0].trading_state == 0 ||
       data[0].trading_state == CONSTANT.TRADING_STATE.SHOW
     ) {
-      // TODO: 研究当角色列表为空时 是否会走该方法
+      const { defaultRoleName } = this.clientConfig;
+
+      const tar = data.chars.find((item) => item.name === defaultRoleName);
+
       // 加载第一个角色
-      connection.sendCmd(no.CMD_LOAD_EXISTED_CHAR, { char_name: data[0].name });
-      this.logger.info(`加载角色: ${data[0].name}`);
+      connection.sendCmd(no.CMD_LOAD_EXISTED_CHAR, {
+        char_name: tar?.name ?? data[0].name,
+      });
+
+      this.logger.info(`加载角色: ${tar?.name ?? data[0].name}`);
     } else if (
       data[0].trading_state == CONSTANT.TRADING_STATE.TIMEOUT ||
       data[0].trading_state == CONSTANT.TRADING_STATE.CANCEL ||

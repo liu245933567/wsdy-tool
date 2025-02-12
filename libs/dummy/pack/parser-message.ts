@@ -252,6 +252,10 @@ export const messageParser = {
         name: string;
         gid: string;
       };
+      chars: {
+        name: string;
+        gid: string;
+      }[];
     },
     ds,
   ) {
@@ -261,6 +265,11 @@ export const messageParser = {
       const info: any = {};
       buildFields(info, ds);
       data[i] = info;
+      if (data.chars) {
+        data.chars.push(info);
+      } else {
+        data.chars = [info];
+      }
     }
     data.openServerTime = ds.getLong();
     data.account_online = ds.getChar();

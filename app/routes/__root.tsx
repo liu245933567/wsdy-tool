@@ -8,13 +8,14 @@ import { BasicNavigationHeader } from '@/components/basic-navigation-header';
 import { useHeroTheme } from '@/components/theme';
 import { trpcQueryUtils } from '@/trpc';
 import { cn } from '@/utils';
+import { Button } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import {
   CatchBoundary,
   createRootRouteWithContext,
+  Link,
   Outlet,
-  redirect,
   useLocation,
 } from '@tanstack/react-router';
 import { TanStackRouterDevtools } from '@tanstack/router-devtools';
@@ -41,44 +42,15 @@ interface RouterContext {
   };
 }
 
-const fetchUser = async () => {
-  try {
-    const res = await trpcQueryUtils.user.current.ensureData();
-
-    return res;
-  } catch (error) {
-    const { message } = error as Error;
-
-    if (message.includes('当前还未注册用户')) {
-      return 'NEED_REG';
-    } else if (message.includes('请先登录')) {
-      return 'NEED_LOG';
-    } else {
-      throw error;
-    }
-  }
-};
-
 export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootComponent,
   async beforeLoad({ context, location }) {
     if (noAuth(location)) {
       return;
     }
-    const userInfo = await fetchUser();
-
-    if (typeof userInfo === 'string' && userInfo === 'NEED_REG') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
-      throw redirect({ to: '/auth/reg' });
-    } else if (typeof userInfo === 'string' && userInfo === 'NEED_LOG') {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
-      throw redirect({ to: '/auth/login' });
-    }
+    const userInfo = await trpcQueryUtils.user.current.ensureData();
 
     context.userInfo = userInfo.info;
-  },
-  onCatch(error) {
-    console.log('error2 = ', error);
   },
 });
 
@@ -101,6 +73,34 @@ function RootComponent() {
         getResetKey={() => 'reset'}
         onCatch={(error) => console.error(error)}
         errorComponent={({ error }) => {
+          if (error.message?.includes('请先登录')) {
+            return (
+              <div className="flex min-h-80 flex-col items-center justify-center gap-4 p-4">
+                <div>
+                  <Icon icon="material-symbols:error-outline" width={64} />
+                </div>
+                <div>
+                  <Link to="/auth/login">
+                    <Button>立即登录</Button>
+                  </Link>
+                </div>
+              </div>
+            );
+          }
+          if (error.message?.includes('当前还未注册用户')) {
+            return (
+              <div className="flex min-h-80 flex-col items-center justify-center gap-4 p-4">
+                <div>
+                  <Icon icon="material-symbols:error-outline" width={64} />
+                </div>
+                <div>
+                  <Link to="/auth/reg">
+                    <Button>立即注册</Button>
+                  </Link>
+                </div>
+              </div>
+            );
+          }
           return (
             <div className="flex min-h-80 flex-col items-center justify-center gap-4 p-4">
               <div>

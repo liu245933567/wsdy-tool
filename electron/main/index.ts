@@ -60,7 +60,6 @@ let tray: Tray | null = null;
 
 const dummyCluster = new DummyCluster({
   tmxDir: path.join(__dirname, '../tmx'),
-  debugOn: true,
   logger: logger,
   genCharName(_data) {
     return {

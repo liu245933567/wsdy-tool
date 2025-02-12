@@ -84,9 +84,7 @@ export const getSerevrConfigService = async (wdKnex: WdKnex) => {
  */
 export const queryGsListService = async (
   wdKnex: WdKnex,
-  {
-    alias,
-  }: {
+  params?: {
     alias?: string;
   },
 ) => {
@@ -96,8 +94,8 @@ export const queryGsListService = async (
     .select('port', 'server', 'alias')
     .orderBy('id', 'asc');
 
-  if (alias) {
-    query.where('alias', 'like', `%${encodeToGb2312(alias)}%`);
+  if (params?.alias) {
+    query.where('alias', 'like', `%${encodeToGb2312(params.alias)}%`);
   }
 
   const serverList = await query;

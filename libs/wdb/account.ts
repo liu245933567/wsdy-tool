@@ -55,7 +55,6 @@ export const queryAllAccountService = async (
 
     const account = `110001${realAccount}`;
 
-     
     const adbAccount = adbAccountMap[account] || {
       gold_coin: 0,
       gift_gold_coin: 0,
@@ -106,6 +105,7 @@ export const registerAccountService = async (
   param: {
     account: string;
     password: string;
+    catchRepetitive?: boolean;
   },
 ) => {
   const { account, password } = param;
@@ -117,6 +117,9 @@ export const registerAccountService = async (
     .first();
 
   if (row) {
+    if (param.catchRepetitive) {
+      return row;
+    }
     throw new Error('账号已存在');
   }
 
@@ -134,9 +137,7 @@ export const registerAccountService = async (
     pass: password,
   });
 
-  return {
-    success: true,
-  };
+  return row;
 };
 
 /**
@@ -233,4 +234,50 @@ export const changeAccountPasswordService = async (
   return {
     success: true,
   };
+};
+
+/**
+ * 获取假人列表
+ * @param wdKnex
+ * @param params
+ * @returns 110001开头的账号
+ */
+export const genDummyAccountListService = async (
+  wdKnex: WdKnex,
+  params: {
+    accountNum: number;
+    accountPrefix: string;
+  },
+) => {
+  const adb = wdKnex.useKnex('adb');
+
+  const [rows] = await adb.raw<[WDBTable.AdbAccountTable[]]>(
+    `SELECT account FROM account WHERE account REGEXP '^110001${params.accountPrefix}[0-9]+$'`,
+  );
+
+  const list = rows.map((item) => {
+    const splitLength = params.accountPrefix.length + 6;
+    // 110001fusu0002 -> 0002
+    const account = item.account.slice(splitLength);
+    // 去掉数字前的0
+    const realAccount = account.replace(/^0+/, '');
+
+    return Number(realAccount);
+  });
+
+  // 提取list中最大的数字
+  const maxAccount = list.length > 0 ? Math.max(...list) : 0;
+
+  // 生成新的账号列表
+  const newAccountList = Array.from(
+    { length: params.accountNum },
+    (_, index) => {
+      const accountAfter = maxAccount + index + 1;
+      // 不足四位数前面补 0
+      const account = accountAfter.toString().padStart(4, '0');
+      return `110001${params.accountPrefix}${account}`;
+    },
+  );
+
+  return newAccountList;
 };

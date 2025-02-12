@@ -3,7 +3,7 @@ import net from 'node:net';
 import os from 'node:os';
 
 import type { MessageData, MessageEvent, SendData, SendParser } from './pack';
-import type { DummyLogger } from './types';
+import type { DummyAppContext, DummyLogger } from './types';
 import { CONFIG } from './constant';
 import { DataStream, genNoText, messageParser, no, sendParser } from './pack';
 
@@ -96,7 +96,7 @@ function decryptData(data: Buffer, key1: number) {
 }
 
 interface ConnectionProps {
-  debugOn: boolean;
+  clusterContext: DummyAppContext;
   logger: DummyLogger;
 }
 
@@ -105,8 +105,6 @@ export class Connection extends EventEmitter<MessageEvent> {
   readSize = 0; // 已读取的数据大小
   readHead = true;
   needReadSize = PACKET_HEADER_SIZE;
-
-  debugOn = false;
 
   writeBuf = Buffer.alloc(MAX_PACKET_SIZE * 2);
   writeIndex = 0;
@@ -125,10 +123,12 @@ export class Connection extends EventEmitter<MessageEvent> {
 
   fourthByte = 0;
 
+  clusterContext: DummyAppContext;
+
   constructor(props: ConnectionProps) {
     super();
     this.logger = props.logger;
-    this.debugOn = props.debugOn;
+    this.clusterContext = props.clusterContext;
     this.regCallback(no.CMD_ECHO, this.onEcho.bind(this));
     this.regCallback(no.MSG_REPLY_ECHO, this.onReplyEcho.bind(this));
   }
@@ -275,9 +275,7 @@ export class Connection extends EventEmitter<MessageEvent> {
 
     if (cmd !== no.CMD_ECHO && cmd !== no.MSG_REPLY_ECHO) {
       // 如果开启输出
-      if (this.debugOn) {
-        this.logger.trace({ data }, `[发送 ${genNoText(cmd)}]`);
-      }
+      this.logger.trace({ data }, `[发送 ${genNoText(cmd)}]`);
     }
 
     if (this.writeBuf.length - this.writeIndex < MAX_PACKET_SIZE) {
@@ -409,9 +407,7 @@ export class Connection extends EventEmitter<MessageEvent> {
 
       if (type !== no.CMD_ECHO && type !== no.MSG_REPLY_ECHO) {
         // 如果开启输出
-        if (this.debugOn) {
-          this.logger.info({ data }, `[接收 ${genNoText(type)}]`);
-        }
+        this.logger.info({ data }, `[接收 ${genNoText(type)}]`);
       }
 
       // 调用对应的回调函数
