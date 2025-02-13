@@ -98,7 +98,7 @@ export const getCryptoPassword = (account: string, password: string) => {
 };
 
 /**
- * 账号注册
+ * 账号注册 sdk
  */
 export const registerAccountService = async (
   wdKnex: WdKnex,
@@ -244,16 +244,25 @@ export const changeAccountPasswordService = async (
  */
 export const genDummyAccountListService = async (
   wdKnex: WdKnex,
-  params: {
-    accountNum: number;
-    accountPrefix: string;
-  },
+  params:
+    | {
+        accountNum: number;
+        accountPrefix: string;
+      }
+    | {
+        accountPrefix: string;
+        isExist: boolean;
+      },
 ) => {
   const adb = wdKnex.useKnex('adb');
 
   const [rows] = await adb.raw<[WDBTable.AdbAccountTable[]]>(
     `SELECT account FROM account WHERE account REGEXP '^110001${params.accountPrefix}[0-9]+$'`,
   );
+
+  if ('isExist' in params) {
+    return rows.map((item) => item.account);
+  }
 
   const list = rows.map((item) => {
     const splitLength = params.accountPrefix.length + 6;

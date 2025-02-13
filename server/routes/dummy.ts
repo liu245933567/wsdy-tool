@@ -520,4 +520,39 @@ export const dummyRouter = {
         errorCount,
       };
     }),
+
+  /** 将已有的假人账号添加至假人列表 */
+  reRegister: protectedDummyProcedure.mutation(async ({ ctx }) => {
+    const { db, wdKnex, serverConfig } = ctx;
+
+    const { defaultAccountPrefix, defaultPassword } =
+      await queryDummyConfigService({ db });
+
+    const newAccountList = await genDummyAccountListService(wdKnex, {
+      isExist: true,
+      accountPrefix: defaultAccountPrefix,
+    });
+
+    for (const account of newAccountList) {
+      try {
+        await registerAccountService(wdKnex, {
+          account: account.replaceAll('110001', ''),
+          password: defaultPassword,
+          catchRepetitive: true,
+        });
+        await insertDummyToDbService({
+          db,
+          serverConfig,
+          input: {
+            account,
+            password: defaultPassword,
+            autoLogin: true,
+          },
+          catchRepetitive: true,
+        });
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  }),
 } satisfies TRPCRouterRecord;

@@ -3,7 +3,14 @@ import { BatchGenerationModal } from '@/biz-component/dummy-batch-generat';
 import { AVATAR_ENUM } from '@/config';
 import { trpc, trpcQueryUtils } from '@/trpc';
 import { cn } from '@/utils';
-import { Button, Card, CardBody, Pagination, User } from '@heroui/react';
+import {
+  Button,
+  Card,
+  CardBody,
+  Pagination,
+  Tooltip,
+  User,
+} from '@heroui/react';
 import { createLazyFileRoute } from '@tanstack/react-router';
 import {
   getCoreRowModel,
@@ -159,7 +166,12 @@ const DummyItem = ({ info, runingInfo, gsMap }: DummyItemProps) => {
       <CardBody className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <div>{renderUser()}</div>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
+            {/* {runingInfo?.privilege ? (
+              <Chip size="sm" color="secondary">
+                {runingInfo.privilege}权限
+              </Chip>
+            ) : null} */}
             <Button
               size="sm"
               className={cn(
@@ -193,12 +205,7 @@ const DummyItem = ({ info, runingInfo, gsMap }: DummyItemProps) => {
             </Button>
           </div>
         </div>
-        {/* <div className="flex gap-2">
-        {tar?.privilege ? (
-          <Chip size="sm" color="secondary">
-            {tar.privilege}权限
-          </Chip>
-        ) : null}
+        {/* <div className="flex gap-2"> 
         <Chip size="sm">
           {item.autoLogin ? '自动登录' : '手动登录'}
         </Chip>
@@ -272,6 +279,16 @@ function RouteComponent() {
     },
   });
 
+  const matchImportMutation = trpc.dummy.reRegister.useMutation({
+    onSuccess: () => {
+      toast.success('操作结束');
+      void trpcQueryUtils.dummy.dummyConfigList.invalidate();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
   const columns = useMemo(() => {
     return [
       {
@@ -304,6 +321,15 @@ function RouteComponent() {
             void dummyConfigListQuery.refetch();
           }}
         />
+        <Tooltip content="会自动匹配虚拟终端格式的账号导入进虚拟终端列表">
+          <Button
+            size="sm"
+            isLoading={matchImportMutation.isPending}
+            onPress={() => matchImportMutation.mutate()}
+          >
+            匹配导入
+          </Button>
+        </Tooltip>
         <Button
           size="sm"
           color="primary"
