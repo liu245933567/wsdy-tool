@@ -1,17 +1,17 @@
 'use client';
 
+import type { SubmitHandler } from 'react-hook-form';
 import { WUHUN_ATTRS } from '@/config';
 import { Button, Input, SelectItem } from '@heroui/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SendWuhunItem } from '@wdt/schema';
 import { cloneDeep } from 'lodash-es';
-import type { SubmitHandler} from 'react-hook-form';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import { z } from 'zod';
 
-import { ControllerInput, ControllerSelect } from '../form';
 import type { SendCustomCommonProps } from '../send-common';
+import { ControllerInput, ControllerSelect } from '../form';
 
 type SendWuhunFormValues = SendWuhunItem & {
   templateName?: string;
@@ -29,6 +29,7 @@ export const SendWuhunCustom = ({
   onSaveTemplate,
   onSendSuccess,
   mutationFn,
+  hiddenTemplate,
 }: SendCustomCommonProps<SendWuhunItem>) => {
   const {
     register,
@@ -100,6 +101,7 @@ export const SendWuhunCustom = ({
         placeholder="该名称作为唯一值，不可与之前添加的名称重复"
         isInvalid={!!errors.templateName}
         errorMessage={errors.templateName?.message}
+        className={hiddenTemplate ? 'hidden' : ''}
         {...register('templateName')}
       />
       <Button type="submit" color="primary" isLoading={isSubmitting}>

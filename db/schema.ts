@@ -142,6 +142,8 @@ export const WdDummy = sqliteTable('wdb_dummy', {
   account: text('account').notNull(),
   /** 是否启动时自动登录 */
   autoLogin: int('auto_login', { mode: 'boolean' }).default(false),
+  /** 默认登录的 gid */
   defaultGid: text('default_gid', { length: 36 }),
+  /** 默认登录的角色名 */
   defaultRoleName: text('default_role_name'),
 });

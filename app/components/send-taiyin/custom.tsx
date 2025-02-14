@@ -48,6 +48,7 @@ export const SendTaiyinCustom = ({
   onSaveTemplate,
   onSendSuccess,
   mutationFn,
+  hiddenTemplate,
 }: SendCustomCommonProps<SendTaiyinItem>) => {
   const {
     register,
@@ -133,6 +134,7 @@ export const SendTaiyinCustom = ({
         placeholder="该名称作为唯一值，不可与之前添加的名称重复"
         isInvalid={!!errors.templateName}
         errorMessage={errors.templateName?.message}
+        className={hiddenTemplate ? 'hidden' : ''}
         {...register('templateName')}
       />
       <Button type="submit" color="primary" isLoading={isSubmitting}>

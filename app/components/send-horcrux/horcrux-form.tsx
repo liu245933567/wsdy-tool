@@ -38,6 +38,7 @@ export const SendHorcruxCustom = ({
   onSaveTemplate,
   mutationFn,
   onSendSuccess,
+  hiddenTemplate,
 }: SendCustomCommonProps<SendHorcruxItem>) => {
   const {
     register,
@@ -243,6 +244,7 @@ export const SendHorcruxCustom = ({
         label="保存为模板"
         placeholder="当填写该字段时，将保存为模板"
         size="sm"
+        className={hiddenTemplate ? 'hidden' : ''}
         {...register('templateName')}
       />
 

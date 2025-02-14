@@ -44,6 +44,7 @@ export const SendEquipmentCustom = ({
   onSaveTemplate,
   onSendSuccess,
   mutationFn,
+  hiddenTemplate,
 }: SendCustomCommonProps<SendEquipmentItem>) => {
   const {
     register,
@@ -443,6 +444,7 @@ export const SendEquipmentCustom = ({
         label="保存为模板"
         placeholder="当填写该字段时，将保存为模板"
         size="sm"
+        className={hiddenTemplate ? 'hidden' : ''}
         {...register('templateName')}
       />
 
