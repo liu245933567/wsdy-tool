@@ -249,6 +249,119 @@ export declare namespace WDBTable {
     content: string;
   }
 
+  interface MdbServerStatusTable {
+    server: string;
+    dist: string;
+    available: number;
+    online: number;
+    max_user: number;
+    cpu_cost: number;
+    cpu_satisfy: number;
+    report_time: string;
+    gs_status: number | null;
+  }
+
+  interface MdbCharInfoTable {
+    update_time: string; // varchar(16) NOT NULL DEFAULT ''
+    dist: string; // varchar(32) NOT NULL DEFAULT ''
+    gid: string; // varchar(32) NOT NULL DEFAULT ''
+    name: string; // varchar(32) NOT NULL DEFAULT ''
+    account: string; // varchar(64) NOT NULL DEFAULT ''
+    silver_coin: number; // int(11) NOT NULL DEFAULT '0'
+    charge_items_value: number; // int(11) NOT NULL DEFAULT '0'
+    glory: number; // int(11) NOT NULL DEFAULT '0'
+    create_time: string; // varchar(16) NOT NULL DEFAULT ''
+    first_login_time: string; // varchar(16) NOT NULL DEFAULT ''
+    last_login_time: string; // varchar(16) NOT NULL DEFAULT ''
+    last_logout_time: string; // varchar(16) NOT NULL DEFAULT ''
+    first_login_ip: string; // varchar(128) NOT NULL DEFAULT ''
+    last_login_ip: string; // varchar(128) NOT NULL DEFAULT ''
+    service_member_end_time: string; // varchar(16) NOT NULL DEFAULT ''
+    family: string; // varchar(32) NOT NULL DEFAULT ''
+    family_title: string; // varchar(32) NOT NULL DEFAULT ''
+    polar: number; // int(16) NOT NULL DEFAULT '0'
+    upgrade_type: number; // tinyint(1) NOT NULL DEFAULT '0'
+    activity_info: string; // text NOT NULL
+    insider: number; // tinyint(4) unsigned NOT NULL DEFAULT '0'
+    insider_end_time: number | null; // int(11) unsigned DEFAULT NULL
+    level: number; // int(11) NOT NULL DEFAULT '0'
+    level_up_time: number; // int(32) NOT NULL DEFAULT '0'
+    upgrade_level: number; // int(11) NOT NULL DEFAULT '0'
+    upgrade_level_up_time: number; // int(32) NOT NULL DEFAULT '0'
+    exp: number; // int(11) NOT NULL DEFAULT '0'
+    tao: number; // int(11) NOT NULL DEFAULT '0'
+    tao_ex: number; // int(11) NOT NULL DEFAULT '0'
+    total_score: number; // int(11) NOT NULL DEFAULT '0'
+    char_status: string; // varchar(32) NOT NULL DEFAULT ''
+    party_name: string; // varchar(32) NOT NULL DEFAULT ''
+    party_job: string; // varchar(32) NOT NULL DEFAULT ''
+    party_contrib: number | null; // int(11) DEFAULT NULL
+    portrait: number; // int(11) NOT NULL DEFAULT '0'
+    deny_login: number; // int(11) NOT NULL DEFAULT '0'
+    last_privilege: number; // int(11) NOT NULL DEFAULT '0'
+    icon: number; // int(11) NOT NULL DEFAULT '0'
+    cash: number; // int(11) NOT NULL DEFAULT '0'
+    balance: number; // int(11) NOT NULL DEFAULT '0'
+    auto_stall: number; // int(11) NOT NULL DEFAULT '0'
+    regal: number; // int(11) NOT NULL DEFAULT '0'
+    gender: number; // int(11) NOT NULL DEFAULT '0'
+    nice: number; // int(11) NOT NULL DEFAULT '0'
+    title: string; // varchar(32) NOT NULL DEFAULT ''
+    str: number; // int(11) NOT NULL DEFAULT '0'
+    con: number; // int(11) NOT NULL DEFAULT '0'
+    dex: number; // int(11) NOT NULL DEFAULT '0'
+    wiz: number; // int(11) NOT NULL DEFAULT '0'
+    phy_power: number; // int(11) NOT NULL DEFAULT '0'
+    mag_power: number; // int(11) NOT NULL DEFAULT '0'
+    speed: number; // int(11) NOT NULL DEFAULT '0'
+    def: number; // int(11) NOT NULL DEFAULT '0'
+    tortoise: number; // int(11) NOT NULL DEFAULT '0'
+    reputation: number; // int(11) NOT NULL DEFAULT '0'
+    wrestle_score: number | null; // int(11) DEFAULT NULL
+    newbie_survey_answer: number; // int(11) NOT NULL DEFAULT '0'
+    tower_num: number; // int(11) NOT NULL DEFAULT '0'
+    tower_time: number; // int(11) NOT NULL DEFAULT '0'
+    tongtt_num: number; // int(11) NOT NULL DEFAULT '0'
+    vip_score: number; // int(11) NOT NULL DEFAULT '0'
+    tongtt_time: number; // int(11) NOT NULL DEFAULT '0'
+    question_score: number; // int(11) NOT NULL DEFAULT '0'
+    question_cost: number; // int(11) NOT NULL DEFAULT '0'
+    last_question_time: number; // int(11) NOT NULL DEFAULT '0'
+    arena_level: number; // int(11) NOT NULL DEFAULT '0'
+    arena_exp: number; // int(11) NOT NULL DEFAULT '0'
+    arena_score: number; // int(11) NOT NULL DEFAULT '0'
+    kill_pkers: number; // int(11) NOT NULL DEFAULT '0'
+    kill_officers: number; // int(11) NOT NULL DEFAULT '0'
+    achieve: number; // int(11) NOT NULL DEFAULT '0'
+    qixjh_round: number; // int(11) NOT NULL DEFAULT '0'
+    qixjh_type: number; // int(11) NOT NULL DEFAULT '0'
+    qixjh_time: number; // int(11) NOT NULL DEFAULT '0'
+    tunt_name: string; // varchar(32) NOT NULL DEFAULT ''
+    tunt_time: number; // int(11) NOT NULL DEFAULT '0'
+    arena_rank: number; // int(11) NOT NULL DEFAULT '0'
+    acc_blocked_time: number; // int(11) NOT NULL DEFAULT '0'
+    memo?: string | null; // text
+    shid_name: string; // varchar(32) NOT NULL DEFAULT ''
+    shid_time: number; // int(11) NOT NULL DEFAULT '0'
+    first_login_mac: string; // varchar(256) NOT NULL DEFAULT ''
+    last_login_mac: string; // varchar(256) NOT NULL DEFAULT ''
+    time_to_be_deleted: number; // int(32) NOT NULL DEFAULT '0'
+    phone: string; // varchar(32) NOT NULL DEFAULT ''
+    be_deleted: number; // int(1) NOT NULL DEFAULT '0'
+    last_login_channel: string; // varchar(32) NOT NULL DEFAULT ''
+    house_id: string; // varchar(32) NOT NULL DEFAULT ''
+    house_class: number; // int(8) NOT NULL DEFAULT '0'
+    backup_house_id: string; // varchar(32) NOT NULL DEFAULT ''
+    month_update_time: number; // int(11) NOT NULL DEFAULT '0'
+    mon_tao: number; // int(11) NOT NULL DEFAULT '0'
+    mon_tao_ex: number; // int(11) NOT NULL DEFAULT '0'
+    last_mon_tao: number; // int(11) NOT NULL DEFAULT '0'
+    last_mon_tao_ex: number; // int(11) NOT NULL DEFAULT '0'
+    before_last_mon_tao: number; // int(11) NOT NULL DEFAULT '0'
+    before_last_mon_tao_ex: number; // int(11) NOT NULL DEFAULT '0'
+    encode_ver: number; // int(11) NOT NULL DEFAULT '0'
+  }
+
   interface ServerTable {
     server: string; // varchar(32) NOT NULL DEFAULT ''
     alias: string; // varchar(32) NOT NULL

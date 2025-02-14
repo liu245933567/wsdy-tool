@@ -54,3 +54,37 @@ export const queryAccountByGidService = async (
 
   return rows?.[0]?.name || '';
 };
+
+/**
+ * 查询服务器大屏数据
+ */
+export const queryGsStatusService = async (wdKnex: WdKnex) => {
+  const mdb = wdKnex.useKnex('mdb');
+  const sdk = wdKnex.useKnex('sdk');
+  const adb = wdKnex.useKnex('adb');
+  const ddb = wdKnex.useKnex('ddb');
+
+  const gsStatusList = await mdb<WDBTable.MdbServerStatusTable>(
+    'server_status',
+  ).select(
+    'server',
+    'gs_status',
+    'available',
+    'online',
+    'max_user',
+    'cpu_cost',
+  );
+
+  const sdkAccount = await sdk('account').count('id as total').first();
+
+  const adbAccount = await adb('account').count('id as total').first();
+
+  const gidAccount = await ddb('gid_info').count('id as total').first();
+
+  return {
+    gsStatusList,
+    sdkAccountNumber: sdkAccount?.total ?? 0,
+    adbAccountNumber: adbAccount?.total ?? 0,
+    gidAccountNumber: gidAccount?.total ?? 0,
+  };
+};
