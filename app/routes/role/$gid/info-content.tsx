@@ -1,14 +1,14 @@
-import type { CodeEditorAction } from "@/components/code-editor";
-import { useEffect, useRef } from "react";
-import { CodeEditor, CodeEditorActionButton } from "@/components/code-editor";
-import { trpc } from "@/trpc";
-import { Icon } from "@iconify/react";
-import { Button, Skeleton } from "@heroui/react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { BaseContent } from "@wdt/wd-content";
-import { toast } from "react-toastify";
+import type { CodeEditorAction } from '@/components/code-editor';
+import { useEffect, useRef } from 'react';
+import { CodeEditor, CodeEditorActionButton } from '@/components/code-editor';
+import { trpc } from '@/trpc';
+import { Button } from '@heroui/react';
+import { Icon } from '@iconify/react';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { BaseContent } from '@wdt/wd-content';
+import { toast } from 'react-toastify';
 
-export const Route = createFileRoute("/role/$gid/info-content")({
+export const Route = createFileRoute('/role/$gid/info-content')({
   component: RouteComponent,
 });
 
@@ -22,11 +22,11 @@ function RouteComponent() {
   const { mutate, isPending: isSubmiting } = trpc.role.infoCover.useMutation({
     onSuccess: () => {
       void roleInfoQuery.refetch();
-      toast.success("保存成功");
+      toast.success('保存成功');
       contentActionRef.current?.exitFullscreen();
     },
     onError: (error) => {
-      toast.error(error.message || "保存失败");
+      toast.error(error.message || '保存失败');
     },
   });
 
@@ -38,9 +38,9 @@ function RouteComponent() {
     }
   }, [roleInfoQuery.data?.userDataContent]);
 
-  if (roleInfoQuery.isFetching || !roleInfoQuery.data) {
-    return <Skeleton className="h-96 w-full rounded-lg" />;
-  }
+  // if (roleInfoQuery.isFetching || !roleInfoQuery.data) {
+  //   return <Skeleton className="h-96 w-full rounded-lg" />;
+  // }
 
   return (
     <div className="h-full w-full">
@@ -94,10 +94,10 @@ function RouteComponent() {
                 window.navigator.clipboard
                   .writeText(zipedContent)
                   .then(() => {
-                    toast.success("复制成功");
+                    toast.success('复制成功');
                   })
                   .catch(() => {
-                    toast.error("复制成功");
+                    toast.error('复制成功');
                   });
               }}
             />,
