@@ -5,6 +5,7 @@ import {
   createRouter as createTanStackRouter,
 } from '@tanstack/react-router';
 
+import { ErrorPlaceholder } from './components';
 import { HeroThemeProvider } from './components/theme';
 import { routeTree } from './routeTree.gen';
 import { TRPCReactProvider } from './trpc';
@@ -14,6 +15,9 @@ export function createRouter() {
   const router = createTanStackRouter({
     routeTree,
     defaultPreload: 'intent',
+    defaultErrorComponent: ({ error }) => {
+      return <ErrorPlaceholder error={error} />;
+    },
     history: isElectron ? createHashHistory() : createBrowserHistory(),
     defaultPendingComponent: () => (
       <div className="flex h-full min-h-screen items-center justify-center text-2xl">
