@@ -1,6 +1,5 @@
 import React from 'react';
-import { cn } from '@/utils';
-import { Button, Input } from '@heroui/react';
+import { Button, cn, Input } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'react-toastify';

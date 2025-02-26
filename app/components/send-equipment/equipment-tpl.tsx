@@ -2,8 +2,7 @@
 
 import type { SendEquipmentItem } from '@wdt/schema';
 import { ATTRIBUTE_ENUM, ATTRIBUTE_NAME_ENUM, EQUI_TPLS } from '@/config';
-import { cn } from '@/utils';
-import { Card, CardBody, Divider } from '@heroui/react';
+import { Card, CardBody, cn, Divider } from '@heroui/react';
 import { Icon } from '@iconify/react';
 
 import type { SendTemplateCommonProps } from '../send-common';
@@ -37,7 +36,7 @@ export const SendEquipmentTemplate = ({
             return (
               <div
                 key={`${item.attribute}${index}`}
-                className={cn('flex text-tiny', className)}
+                className={cn('text-tiny flex', className)}
               >
                 <div>
                   {
@@ -94,7 +93,7 @@ export const SendEquipmentTemplate = ({
                   }}
                 >
                   <Divider className="my-2" />
-                  <div className="flex items-center text-tiny text-inherit">
+                  <div className="text-tiny flex items-center text-inherit">
                     <Icon
                       icon="material-symbols:delete"
                       width={16}

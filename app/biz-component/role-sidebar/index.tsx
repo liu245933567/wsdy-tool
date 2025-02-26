@@ -3,10 +3,11 @@ import type { Href } from '@react-types/shared';
 import { useMemo } from 'react';
 import { CLAZZ_S, GENDER } from '@/config';
 import { trpc } from '@/trpc';
-import { cn, pointsToYearsDaysPoints } from '@/utils';
+import { pointsToYearsDaysPoints } from '@/utils';
 import {
   Button,
   Chip,
+  cn,
   Divider,
   Drawer,
   DrawerBody,
@@ -78,7 +79,7 @@ const BannerInfo = ({ gid }: { gid: string }) => {
       toast.success('操作成功');
 
       setTimeout(() => {
-       void roleInfoQuery.refetch();
+        void roleInfoQuery.refetch();
       }, 2500);
     },
     onError(error) {
@@ -104,7 +105,7 @@ const BannerInfo = ({ gid }: { gid: string }) => {
           name={
             <div>
               <span>{roleName}</span>
-              <span className={cn('ml-1 text-tiny text-default-500')}>
+              <span className={cn('text-tiny text-default-500 ml-1')}>
                 {pointsToYearsDaysPoints(ability)}
               </span>
             </div>
@@ -114,7 +115,7 @@ const BannerInfo = ({ gid }: { gid: string }) => {
           color={status === 1 ? 'primary' : 'danger'}
           size="sm"
           variant="dot"
-          className="absolute right-0 top-[24px] h-4 border-none p-0"
+          className="absolute top-[24px] right-0 h-4 border-none p-0"
         >
           {status === 1 ? '在线' : '离线'}
         </Chip>
@@ -167,10 +168,10 @@ export function RoleSidebar({
         as="nav"
         itemClasses={{
           base: cn(
-            'h-[36px] min-h-9 rounded-large px-3 data-[selected=true]:bg-default-100',
+            'rounded-large data-[selected=true]:bg-default-100 h-[36px] min-h-9 px-3',
           ),
           title: cn(
-            'text-small font-medium text-default-500 group-data-[selected=true]:text-foreground',
+            'text-small text-default-500 group-data-[selected=true]:text-foreground font-medium',
           ),
         }}
         aria-label="Listbox menu with icons"

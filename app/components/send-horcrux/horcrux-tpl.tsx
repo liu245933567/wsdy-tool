@@ -6,8 +6,7 @@ import {
   HORCRUX_ATTR_LIGHT,
   HORCRUX_PRE_TPL,
 } from '@/config';
-import { cn } from '@/utils';
-import { Card, CardBody, Divider } from '@heroui/react';
+import { Card, CardBody, cn, Divider } from '@heroui/react';
 import { Icon } from '@iconify/react';
 
 import type { SendTemplateCommonProps } from '../send-common';
@@ -85,7 +84,7 @@ export const SendHorcruxTemplate = ({
                   }}
                 >
                   <Divider className="my-2" />
-                  <div className="flex items-center text-tiny text-inherit">
+                  <div className="text-tiny flex items-center text-inherit">
                     <Icon
                       icon="material-symbols:delete"
                       width={16}

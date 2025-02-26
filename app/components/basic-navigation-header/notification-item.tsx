@@ -1,11 +1,10 @@
-"use client";
+'use client';
 
-import React from "react";
-import { cn } from "@/utils";
-import { Icon } from "@iconify/react";
-import { Avatar, Badge, Button } from "@heroui/react";
+import React from 'react';
+import { Avatar, Badge, Button, cn } from '@heroui/react';
+import { Icon } from '@iconify/react';
 
-export type NotificationType = "default" | "request" | "file";
+export type NotificationType = 'default' | 'request' | 'file';
 
 export interface NotificationItem {
   id: string;
@@ -74,9 +73,9 @@ const NotificationItem = React.forwardRef<
       <div
         ref={ref}
         className={cn(
-          "flex gap-3 border-b border-divider px-6 py-4",
+          'border-divider flex gap-3 border-b px-6 py-4',
           {
-            "bg-primary-50/50": !isRead,
+            'bg-primary-50/50': !isRead,
           },
           className,
         )}
@@ -95,7 +94,7 @@ const NotificationItem = React.forwardRef<
         </div>
         <div className="flex flex-col gap-1">
           <p className="text-small text-foreground">
-            <strong className="font-medium">{name}</strong>{" "}
+            <strong className="font-medium">{name}</strong>{' '}
             {description || children}
           </p>
           <time className="text-tiny text-default-400">{time}</time>
@@ -106,6 +105,6 @@ const NotificationItem = React.forwardRef<
   },
 );
 
-NotificationItem.displayName = "NotificationItem";
+NotificationItem.displayName = 'NotificationItem';
 
 export default NotificationItem;

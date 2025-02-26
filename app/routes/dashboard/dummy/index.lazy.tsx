@@ -2,11 +2,11 @@ import { useMemo } from 'react';
 import { BatchGenerationModal } from '@/biz-component/dummy-batch-generat';
 import { AVATAR_ENUM } from '@/config';
 import { trpc, trpcQueryUtils } from '@/trpc';
-import { cn } from '@/utils';
 import {
   Button,
   Card,
   CardBody,
+  cn,
   Pagination,
   Tooltip,
   User,
@@ -140,13 +140,13 @@ const DummyItem = ({ info, runingInfo, gsMap }: DummyItemProps) => {
     }
 
     return (
-      <div className="flex flex-wrap gap-2 text-tiny">
+      <div className="text-tiny flex flex-wrap gap-2">
         <div>
-          <span className="mr-2 text-default-500">线路:</span>
+          <span className="text-default-500 mr-2">线路:</span>
           <span>{gsMap[runingInfo.gsPort]?.server}</span>
         </div>
         <div>
-          <span className="mr-2 text-default-500">当前地图:</span>
+          <span className="text-default-500 mr-2">当前地图:</span>
           <span>
             {runingInfo.info.map_name} {'('}
             {runingInfo.info.x}, {runingInfo.info.y}
@@ -154,7 +154,7 @@ const DummyItem = ({ info, runingInfo, gsMap }: DummyItemProps) => {
           </span>
         </div>
         <div>
-          <span className="mr-2 text-default-500">称号:</span>
+          <span className="text-default-500 mr-2">称号:</span>
           <span>{runingInfo.info.title ?? '无'}</span>
         </div>
       </div>

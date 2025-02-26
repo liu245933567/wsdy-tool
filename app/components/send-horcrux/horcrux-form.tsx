@@ -8,11 +8,11 @@ import {
   HORCRUX_PRE_TPL,
   HORCRUX_TYPE,
 } from '@/config';
-import { cn } from '@/utils';
 import {
   Button,
   Card,
   CardBody,
+  cn,
   Input,
   Select,
   SelectItem,
@@ -98,9 +98,7 @@ export const SendHorcruxCustom = ({
               }}
             >
               {HORCRUX_TYPE.map((n) => (
-                <SelectItem key={n} value={n}>
-                  {n}
-                </SelectItem>
+                <SelectItem key={n}>{n}</SelectItem>
               ))}
             </Select>
           )}
@@ -173,7 +171,7 @@ export const SendHorcruxCustom = ({
                           }}
                         >
                           {HORCRUX_ATTR_LIGHT.map((item) => (
-                            <SelectItem key={item.value} value={item.value}>
+                            <SelectItem key={item.value}>
                               {item.label}
                             </SelectItem>
                           ))}
@@ -213,7 +211,7 @@ export const SendHorcruxCustom = ({
                           }}
                         >
                           {HORCRUX_ATTR_DARK.map((item) => (
-                            <SelectItem key={item.value} value={item.value}>
+                            <SelectItem key={item.value}>
                               {item.label}
                             </SelectItem>
                           ))}

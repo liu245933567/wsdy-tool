@@ -4,8 +4,7 @@ import type { InData } from '@/components/template-picker';
 import type { SendJewelryItem } from '@wdt/schema';
 import type { SubmitHandler } from 'react-hook-form';
 import { ATTRIBUTE_CONFIG, JEWELRY_ENUM } from '@/config';
-import { cn } from '@/utils';
-import { Button, Input, Select, SelectItem } from '@heroui/react';
+import { Button, cn, Input, Select, SelectItem } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
@@ -105,9 +104,7 @@ export const SendJewelryCustom = ({
         })}
       >
         {jewelrySelectOptions.map(({ label, value }) => (
-          <SelectItem key={value} value={value}>
-            {label}
-          </SelectItem>
+          <SelectItem key={value}>{label}</SelectItem>
         ))}
       </Select>
       <ul className="flex flex-col gap-4">
@@ -132,9 +129,7 @@ export const SendJewelryCustom = ({
                     }}
                   >
                     {ATTRIBUTE_CONFIG.map(({ key, description }) => (
-                      <SelectItem key={key} value={key}>
-                        {description}
-                      </SelectItem>
+                      <SelectItem key={key}>{description}</SelectItem>
                     ))}
                   </Select>
                 )}

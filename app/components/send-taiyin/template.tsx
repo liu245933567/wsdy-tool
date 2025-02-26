@@ -1,8 +1,7 @@
 import type { SendTaiyinItem } from '@wdt/schema';
 import { useRef } from 'react';
 import { ATTRIBUTE_ENUM, StoreKey, TAIYIN_ATTRIBUTE_ENUM } from '@/config';
-import { cn } from '@/utils';
-import { Button, Card, CardBody } from '@heroui/react';
+import { Button, Card, CardBody, cn } from '@heroui/react';
 import { Icon } from '@iconify/react';
 
 import type { SendTemplateCommonProps } from '../send-common';

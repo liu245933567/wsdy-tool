@@ -1,9 +1,9 @@
 import type { ButtonProps, ListboxItemProps } from '@heroui/react';
 import { useMemo } from 'react';
 import { trpc, trpcQueryUtils } from '@/trpc';
-import { cn } from '@/utils';
 import {
   Button,
+  cn,
   Drawer,
   DrawerBody,
   DrawerContent,
@@ -137,9 +137,7 @@ export const DashboardSidebar = ({
         >
           {configs.map((config) => {
             return (
-              <SelectItem key={config.serverId} value={config.serverId}>
-                {config.serverName}
-              </SelectItem>
+              <SelectItem key={config.serverId}>{config.serverName}</SelectItem>
             );
           })}
         </Select>
@@ -154,10 +152,10 @@ export const DashboardSidebar = ({
           as="nav"
           itemClasses={{
             base: cn(
-              'h-[36px] min-h-9 rounded-large px-3 data-[selected=true]:bg-default-100',
+              'rounded-large data-[selected=true]:bg-default-100 h-[36px] min-h-9 px-3',
             ),
             title: cn(
-              'text-small font-medium text-default-500 group-data-[selected=true]:text-foreground',
+              'text-small text-default-500 group-data-[selected=true]:text-foreground font-medium',
             ),
           }}
           aria-label="Listbox menu with icons"

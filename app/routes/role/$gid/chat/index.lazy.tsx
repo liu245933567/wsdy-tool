@@ -1,10 +1,11 @@
+import type { ChatInfoSchema, RoleInfoSimpleSchema } from '@wdt/schema';
 import { useCallback, useMemo, useState } from 'react';
 import { AVATAR_ENUM, CHAT_CHANNEL } from '@/config';
 import { allRolesQueryOptions } from '@/config/query';
 import { trpc } from '@/trpc';
-import { cn } from '@/utils';
 import {
   Avatar,
+  cn,
   Input,
   Pagination,
   Select,
@@ -13,7 +14,6 @@ import {
 } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { createLazyFileRoute } from '@tanstack/react-router';
-import type { ChatInfoSchema, RoleInfoSimpleSchema } from '@wdt/schema';
 import dayjs from 'dayjs';
 import { produce } from 'immer';
 import { debounce } from 'lodash-es';
@@ -42,21 +42,21 @@ const MessagingChatMessage = ({
       <div className="relative flex-none">
         <Avatar src={avatar} />
       </div>
-      <div className="flex min-w-48 max-w-[70%] flex-col gap-4">
+      <div className="flex max-w-[70%] min-w-48 flex-col gap-4">
         <div
           className={cn(
-            'relative w-full rounded-medium bg-content2 px-4 py-3 text-default-600',
+            'rounded-medium bg-content2 text-default-600 relative w-full px-4 py-3',
           )}
         >
           <div className="flex items-center justify-between">
-            <div className="text-small font-semibold text-default-foreground">
+            <div className="text-small text-default-foreground font-semibold">
               {roleInfo?.roleName ?? info.gid}
             </div>
             <div className="text-tiny text-default-400">
               {dayjs(info.updateTime).format('MM-DD HH:mm:ss')}
             </div>
           </div>
-          <div className="mt-2 text-small text-default-900">
+          <div className="text-small text-default-900 mt-2">
             <div className="overflow-hidden whitespace-normal">
               {info.message}
             </div>

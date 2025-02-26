@@ -5,12 +5,12 @@ import { useMemo, useState } from 'react';
 import { RoleInfo } from '@/components/role-info';
 import { allRolesQueryOptions } from '@/config/query';
 import { trpc } from '@/trpc';
-import { cn } from '@/utils';
 import {
   Button,
   Card,
   CardBody,
   CardHeader,
+  cn,
   Drawer,
   DrawerBody,
   DrawerContent,
@@ -85,7 +85,7 @@ export const RolesListPicker = ({
         emptyContent={<div>没有角色</div>}
       >
         {(item) => (
-          <ListboxItem key={item.gid} value={item.gid}>
+          <ListboxItem key={item.gid}>
             <RoleInfo data={item} />
           </ListboxItem>
         )}

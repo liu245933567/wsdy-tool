@@ -1,16 +1,15 @@
 'use client';
 
 import type { InData } from '@/components/template-picker';
+import type { SendJewelryItem } from '@wdt/schema';
 import React from 'react';
 import { ATTRIBUTE_CONFIG, INITIAL_JEWELRY } from '@/config';
-import { cn } from '@/utils';
-import { Card, CardBody, Divider } from '@heroui/react';
+import { Card, CardBody, cn, Divider } from '@heroui/react';
 import { Icon } from '@iconify/react';
-import type { SendJewelryItem } from '@wdt/schema';
 
 import type { TemplatePiakerActionRef } from '../template-picker';
-import { TemplatePiaker } from '../template-picker';
 import type { SendJewelryCommonProps } from './common';
+import { TemplatePiaker } from '../template-picker';
 
 export interface JewelryTplActionRef {
   saveToHistory: (data: InData<SendJewelryItem>) => void;
@@ -110,7 +109,7 @@ export const SendJewelryTemplate = ({
                   }}
                 >
                   <Divider className="my-2" />
-                  <div className="flex items-center text-tiny text-inherit">
+                  <div className="text-tiny flex items-center text-inherit">
                     <Icon
                       icon="material-symbols:delete"
                       width={16}

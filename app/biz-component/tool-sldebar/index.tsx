@@ -1,16 +1,16 @@
-import type { ButtonProps, ListboxItemProps } from "@heroui/react";
+import type { ButtonProps, ListboxItemProps } from '@heroui/react';
 import { useMemo } from 'react';
-import { cn } from '@/utils';
-import { Icon } from '@iconify/react';
 import {
   Button,
+  cn,
   Drawer,
   DrawerBody,
   DrawerContent,
   Listbox,
   ListboxItem,
   useDisclosure,
-} from "@heroui/react";
+} from '@heroui/react';
+import { Icon } from '@iconify/react';
 import { useLocation } from '@tanstack/react-router';
 
 export const useToolLinks = () => {
@@ -67,10 +67,10 @@ export const ToolSidebar = ({ listboxItemProps }: DashboardSidebarProps) => {
       as="nav"
       itemClasses={{
         base: cn(
-          'h-[36px] min-h-9 rounded-large px-3 data-[selected=true]:bg-default-100',
+          'rounded-large data-[selected=true]:bg-default-100 h-[36px] min-h-9 px-3',
         ),
         title: cn(
-          'text-small font-medium text-default-500 group-data-[selected=true]:text-foreground',
+          'text-small text-default-500 group-data-[selected=true]:text-foreground font-medium',
         ),
       }}
       aria-label="Listbox menu with icons"

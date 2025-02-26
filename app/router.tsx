@@ -1,4 +1,4 @@
-import { HeroUIProvider, Spinner } from '@heroui/react';
+import { HeroUIProvider, Spinner, ToastProvider } from '@heroui/react';
 import {
   createBrowserHistory,
   createHashHistory,
@@ -31,7 +31,10 @@ export function createRouter() {
             navigate={(to, options) => router.navigate({ to, ...options })}
             useHref={(to) => router.buildLocation({ to }).href}
           >
-            <HeroThemeProvider>{children}</HeroThemeProvider>
+            <HeroThemeProvider>
+              <ToastProvider />
+              {children}
+            </HeroThemeProvider>
           </HeroUIProvider>
         </TRPCReactProvider>
       );

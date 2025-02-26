@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import { useMemo } from "react";
-import { MISSION_JUMP } from "@/config";
-import { trpc } from "@/trpc";
-import { cn } from "@/utils";
+import { useMemo } from 'react';
+import { MISSION_JUMP } from '@/config';
+import { trpc } from '@/trpc';
 import {
   Button,
   Card,
   CardBody,
   CardHeader,
+  cn,
   Divider,
   Skeleton,
-} from "@heroui/react";
-import { toast } from "react-toastify";
+} from '@heroui/react';
+import { toast } from 'react-toastify';
 
 interface MissionItem {
   titleId: string;
@@ -49,7 +49,7 @@ const MissionButton = ({
         mutate({ gid, titleId: mission.titleId, state: mission.nextState });
       }}
     >
-      {mission.needConfirm ? "需要在在游戏中确认完成" : "跳过"}
+      {mission.needConfirm ? '需要在在游戏中确认完成' : '跳过'}
     </Button>
   );
 };
@@ -78,7 +78,7 @@ export const CharMissionCrad = ({ gid }: { gid: string }) => {
         if (!tar) {
           return;
         }
-        if (typeof tar === "string") {
+        if (typeof tar === 'string') {
           missionArr.push({
             titleId,
             needConfirm: state === tar,
@@ -90,7 +90,7 @@ export const CharMissionCrad = ({ gid }: { gid: string }) => {
         const currentIyem = {
           titleId,
           needConfirm: false,
-          nextState: "",
+          nextState: '',
         };
 
         const arr = Object.entries(tar)
@@ -115,8 +115,8 @@ export const CharMissionCrad = ({ gid }: { gid: string }) => {
 
         if (
           currentIyem.needConfirm ||
-          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-          (!currentIyem.needConfirm && currentIyem.nextState !== "")
+           
+          (!currentIyem.needConfirm && currentIyem.nextState !== '')
         ) {
           missionArr.push(currentIyem);
         }
@@ -150,7 +150,7 @@ export const CharMissionCrad = ({ gid }: { gid: string }) => {
                 />
               </div>
               <Divider
-                className={cn("my-2", {
+                className={cn('my-2', {
                   hidden: index === missions.length - 1,
                 })}
               />

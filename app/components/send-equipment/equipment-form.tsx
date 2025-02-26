@@ -10,8 +10,7 @@ import {
   EQUI_TPLS,
   EQUIPMENT_LIST,
 } from '@/config';
-import { cn } from '@/utils';
-import { Button, Input, Select, SelectItem } from '@heroui/react';
+import { Button, cn, Input, Select, SelectItem } from '@heroui/react';
 import { useUpdateEffect } from 'ahooks';
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'react-toastify';
@@ -168,11 +167,7 @@ export const SendEquipmentCustom = ({
               }}
               {...selectProps}
             >
-              {(i) => (
-                <SelectItem key={i.value} value={i.value}>
-                  {i.label}
-                </SelectItem>
-              )}
+              {(i) => <SelectItem key={i.value}>{i.label}</SelectItem>}
             </Select>
           )}
         />
@@ -238,11 +233,7 @@ export const SendEquipmentCustom = ({
               }}
             >
               {(item) => {
-                return (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                );
+                return <SelectItem key={item.value}>{item.label}</SelectItem>;
               }}
             </Select>
           )}
@@ -262,9 +253,7 @@ export const SendEquipmentCustom = ({
               }}
             >
               {Object.entries(TYPE_LIST).map(([k, v]) => (
-                <SelectItem key={k} value={k}>
-                  {v}
-                </SelectItem>
+                <SelectItem key={k}>{v}</SelectItem>
               ))}
             </Select>
           )}
@@ -284,9 +273,7 @@ export const SendEquipmentCustom = ({
               }}
             >
               {nameEnum.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
+                <SelectItem key={item.value}>{item.label}</SelectItem>
               ))}
             </Select>
           )}
@@ -339,11 +326,7 @@ export const SendEquipmentCustom = ({
               }}
             >
               {(item) => {
-                return (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                );
+                return <SelectItem key={item.value}>{item.label}</SelectItem>;
               }}
             </Select>
           )}

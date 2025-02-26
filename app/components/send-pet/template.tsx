@@ -1,7 +1,6 @@
 import type { PetInfoPayloadSchema } from '@wdt/schema';
 import { StoreKey } from '@/config';
-import { cn } from '@/utils';
-import { Button, Card, CardBody } from '@heroui/react';
+import { Button, Card, CardBody, cn } from '@heroui/react';
 import { Icon } from '@iconify/react';
 
 import type { SendTemplateCommonProps } from '../send-common';

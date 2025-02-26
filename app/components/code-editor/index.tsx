@@ -3,13 +3,13 @@
 import type { ButtonProps } from '@heroui/react';
 import type { EditorProps } from '@monaco-editor/react';
 import { useImperativeHandle, useRef } from 'react';
-import { cn } from '@/utils';
 import {
   Button,
   Card,
   CardBody,
   CardFooter,
   CardHeader,
+  cn,
   Skeleton,
   Tooltip,
 } from '@heroui/react';

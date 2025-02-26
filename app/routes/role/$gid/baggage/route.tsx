@@ -1,8 +1,7 @@
 import type { ListboxItemProps } from '@heroui/react';
 import { useMemo, useState } from 'react';
 import { EditBaggage } from '@/biz-component/edit-baggage';
-import { cn } from '@/utils';
-import { Divider, Listbox, ListboxItem } from '@heroui/react';
+import { cn, Divider, Listbox, ListboxItem } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router';
 import { useMediaQuery } from 'usehooks-ts';
@@ -55,7 +54,7 @@ function RouteComponent() {
           hidden: isMobile && activePageIndex !== ActivePageIndex.Nav,
         })}
       >
-        <div className="mb-4 rounded-small border-small border-default-200 px-1 py-2 dark:border-default-100">
+        <div className="rounded-small border-small border-default-200 dark:border-default-100 mb-4 px-1 py-2">
           <Listbox
             aria-label="Actions"
             selectionMode="single"
@@ -65,7 +64,7 @@ function RouteComponent() {
               base: cn({
                 'data-[selected=true]:bg-default-100': !isMobile,
               }),
-              title: cn('text-small font-medium text-default-500', {
+              title: cn('text-small text-default-500 font-medium', {
                 'group-data-[selected=true]:text-foreground': !isMobile,
               }),
             }}
@@ -107,7 +106,7 @@ function RouteComponent() {
           <div className="flex items-center">
             <Icon icon="akar-icons:arrow-left" width={18} />
           </div>
-          <div className="flex items-center justify-center text-medium">
+          <div className="text-medium flex items-center justify-center">
             {tabs.find((item) => item.href === pathname)?.title ?? '操作'}
           </div>
         </nav>

@@ -1,9 +1,10 @@
 import type { ProgressInfo } from 'electron-updater';
 import { useCallback, useEffect, useState } from 'react';
 import { useIsElectron } from '@/hooks';
-import { cn, formatBytes } from '@/utils';
+import { formatBytes } from '@/utils';
 import {
   Button,
+  cn,
   Code,
   Modal,
   ModalBody,
@@ -176,11 +177,11 @@ export const UpdateButton = () => {
                         progressInfo.percent === 100,
                     })}
                   >
-                    <span className="ml-2 text-tiny">
+                    <span className="text-tiny ml-2">
                       ({formatBytes(progressInfo.transferred)}/
                       {formatBytes(progressInfo.total)})
                     </span>
-                    <span className="ml-2 text-tiny text-default-500">
+                    <span className="text-tiny text-default-500 ml-2">
                       {formatBytes(progressInfo.bytesPerSecond)}/s
                     </span>
                   </span>
@@ -211,7 +212,7 @@ export const UpdateButton = () => {
   if (!isElectron) {
     return (
       <Button
-        className="h-10 w-[163px] border-1 border-default-100 px-[16px] py-[10px] text-small font-medium leading-5"
+        className="border-default-100 text-small h-10 w-[163px] border-1 px-[16px] py-[10px] leading-5 font-medium"
         radius="full"
         color="primary"
         variant="bordered"
@@ -256,7 +257,7 @@ export const UpdateButton = () => {
       </Modal>
       <Button
         isDisabled={checking}
-        className="h-10 w-[163px] border-1 border-default-100 px-[16px] py-[10px] text-small font-medium leading-5"
+        className="border-default-100 text-small h-10 w-[163px] border-1 px-[16px] py-[10px] leading-5 font-medium"
         radius="full"
         color="primary"
         onPress={() => {

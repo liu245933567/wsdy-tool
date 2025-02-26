@@ -7,8 +7,7 @@ import { BannerNotice } from '@/biz-component/notice';
 import { BasicNavigationHeader } from '@/components/basic-navigation-header';
 import { useHeroTheme } from '@/components/theme';
 import { trpcQueryUtils } from '@/trpc';
-import { cn } from '@/utils';
-import { Button } from '@heroui/react';
+import { Button, cn } from '@heroui/react';
 import { Icon } from '@iconify/react';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import {

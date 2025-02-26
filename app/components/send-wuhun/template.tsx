@@ -1,9 +1,8 @@
+import type { SendWuhunItem } from '@wdt/schema';
 import { useRef } from 'react';
 import { StoreKey, WUHUN_ATTRS } from '@/config';
-import { cn } from '@/utils';
-import { Button, Card, CardBody } from '@heroui/react';
+import { Button, Card, CardBody, cn } from '@heroui/react';
 import { Icon } from '@iconify/react';
-import type { SendWuhunItem } from '@wdt/schema';
 
 import type { SendTemplateCommonProps } from '../send-common';
 import { TemplatePiaker } from '../template-picker';

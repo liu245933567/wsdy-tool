@@ -1,28 +1,29 @@
-"use client";
+'use client';
 
-import type { SubmitHandler } from "react-hook-form";
-import React, { useEffect } from "react";
-import { ControllerInput, ControllerSelect } from "@/components";
-import { CLAZZ, GENDER, RISE_TYPE } from "@/config";
-import { trpc } from "@/trpc";
-import { cn, pointsToYearsDaysPoints } from "@/utils";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Icon } from "@iconify/react";
+import type { SubmitHandler } from 'react-hook-form';
+import React, { useEffect } from 'react';
+import { ControllerInput, ControllerSelect } from '@/components';
+import { CLAZZ, GENDER, RISE_TYPE } from '@/config';
+import { trpc } from '@/trpc';
+import { pointsToYearsDaysPoints } from '@/utils';
 import {
   Button,
   Card,
   CardBody,
   CardFooter,
   CardHeader,
+  cn,
   Divider,
   SelectItem,
   Skeleton,
-} from "@heroui/react";
-import { EditRoleInfoPayload } from "@wdt/schema";
-import { pick } from "lodash-es";
-import numeral from "numeral";
-import { useForm } from "react-hook-form";
-import { toast } from "react-toastify";
+} from '@heroui/react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Icon } from '@iconify/react';
+import { EditRoleInfoPayload } from '@wdt/schema';
+import { pick } from 'lodash-es';
+import numeral from 'numeral';
+import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
 
 interface CellValueProps {
   label: string;
@@ -46,15 +47,15 @@ export const CellValue = ({
       {isEditing && editorRender ? (
         <div>{editorRender()}</div>
       ) : (
-        <div className="flex h-8 items-center text-small font-medium">
-          {value ?? children ?? "无"}
+        <div className="text-small flex h-8 items-center font-medium">
+          {value ?? children ?? '无'}
         </div>
       )}
     </div>
   );
 };
 
-CellValue.displayName = "CellValue";
+CellValue.displayName = 'CellValue';
 
 export const InfoCrad = ({ gid }: { gid: string }) => {
   const roleInfoQuery = trpc.role.info.useQuery({ gid });
@@ -70,11 +71,11 @@ export const InfoCrad = ({ gid }: { gid: string }) => {
 
   const editRoleInfoMutation = trpc.role.infoEdit.useMutation({
     onSuccess: () => {
-      toast.success("修改成功");
+      toast.success('修改成功');
       void roleInfoQuery.refetch();
     },
     onError: (error) => {
-      toast.error(error.message || "修改失败");
+      toast.error(error.message || '修改失败');
     },
   });
 
@@ -82,16 +83,16 @@ export const InfoCrad = ({ gid }: { gid: string }) => {
     if (roleInfoQuery.data) {
       reset(
         pick(roleInfoQuery.data, [
-          "level",
-          "ability",
-          "gender",
-          "clazz",
-          "riseType",
-          "yuanBabyLevel",
-          "consumptions",
-          "silverCoin",
-          "cash",
-          "coupon",
+          'level',
+          'ability',
+          'gender',
+          'clazz',
+          'riseType',
+          'yuanBabyLevel',
+          'consumptions',
+          'silverCoin',
+          'cash',
+          'coupon',
         ]),
       );
     }
@@ -245,7 +246,7 @@ export const InfoCrad = ({ gid }: { gid: string }) => {
           />
           <CellValue
             label="消费积分"
-            value={info.consumptions ? info.consumptions : undefined}
+            value={info.consumptions ?? undefined}
             isEditing={isEditing}
             editorRender={
               info.consumptions === undefined
@@ -266,13 +267,13 @@ export const InfoCrad = ({ gid }: { gid: string }) => {
             label="银元宝"
             value={
               info.silverCoin
-                ? // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-                  numeral(info.silverCoin).format("0,0")
+                ?  
+                  numeral(info.silverCoin).format('0,0')
                 : undefined
             }
             isEditing={isEditing}
             editorRender={
-              // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+               
               info.silverCoin === undefined
                 ? undefined
                 : () => (
@@ -289,11 +290,11 @@ export const InfoCrad = ({ gid }: { gid: string }) => {
           />
           <CellValue
             label="现金"
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-            value={info.cash ? numeral(info.cash).format("0,0") : undefined}
+             
+            value={info.cash ? numeral(info.cash).format('0,0') : undefined}
             isEditing={isEditing}
             editorRender={
-              // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+               
               info.cash === undefined
                 ? undefined
                 : () => (
@@ -310,11 +311,11 @@ export const InfoCrad = ({ gid }: { gid: string }) => {
           />
           <CellValue
             label="代金券"
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
-            value={info.coupon ? numeral(info.coupon).format("0,0") : undefined}
+             
+            value={info.coupon ? numeral(info.coupon).format('0,0') : undefined}
             isEditing={isEditing}
             editorRender={
-              // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+               
               info.coupon === undefined
                 ? undefined
                 : () => (
@@ -338,24 +339,24 @@ export const InfoCrad = ({ gid }: { gid: string }) => {
             }}
             isDisabled={isSubmitting}
             className={cn({
-              "w-full": !isEditing,
+              'w-full': !isEditing,
             })}
             {...(isEditing
               ? {
-                  color: "danger",
-                  variant: "bordered",
+                  color: 'danger',
+                  variant: 'bordered',
                 }
               : {
-                  color: "primary",
+                  color: 'primary',
                 })}
           >
-            {isEditing ? "取消" : "进入编辑"}
+            {isEditing ? '取消' : '进入编辑'}
           </Button>
           <Button
             type="submit"
             size="sm"
             color="primary"
-            className={cn("w-full", {
+            className={cn('w-full', {
               hidden: !isEditing,
             })}
             isLoading={isSubmitting}

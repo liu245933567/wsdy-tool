@@ -1,6 +1,6 @@
 import type { ButtonProps, CardProps } from '@heroui/react';
 import React from 'react';
-import { Card, Chip, cn } from '@heroui/react';
+import { Button, Card, Chip, cn } from '@heroui/react';
 import { Icon } from '@iconify/react/dist/iconify.js';
 import { createLazyFileRoute } from '@tanstack/react-router';
 import {
@@ -32,11 +32,11 @@ const TrendCard = ({
   trendChipVariant = 'light',
 }: TrendCardProps) => {
   return (
-    <Card className="border border-transparent dark:border-default-100">
+    <Card className="dark:border-default-100 border border-transparent">
       <div className="flex p-4">
         <div className="flex flex-col gap-y-2">
-          <dt className="text-small font-medium text-default-500">{title}</dt>
-          <dd className="text-2xl font-semibold text-default-700">{value}</dd>
+          <dt className="text-small text-default-500 font-medium">{title}</dt>
+          <dd className="text-default-700 text-2xl font-semibold">{value}</dd>
         </div>
         <Chip
           className={cn('absolute right-4', {
@@ -111,7 +111,7 @@ const CircleChartCard = React.forwardRef<
       <Card
         ref={ref}
         className={cn(
-          'min-h-[280px] border border-transparent dark:border-default-100',
+          'dark:border-default-100 min-h-[280px] border border-transparent',
           className,
         )}
         {...props}
@@ -119,7 +119,7 @@ const CircleChartCard = React.forwardRef<
         <div className="flex flex-col gap-y-2 p-4 pb-0">
           <div className="flex items-center justify-between gap-x-2">
             <dt>
-              <h3 className="text-small font-medium text-default-500">
+              <h3 className="text-small text-default-500 font-medium">
                 {title}
               </h3>
             </dt>
@@ -182,8 +182,8 @@ const CircleChartCard = React.forwardRef<
             >
               <Tooltip
                 content={({ label, payload }) => (
-                  <div className="flex h-8 min-w-[120px] items-center gap-x-2 rounded-medium bg-background px-1 text-tiny shadow-small">
-                    <span className="font-medium text-foreground">{label}</span>
+                  <div className="rounded-medium bg-background text-tiny shadow-small flex h-8 min-w-[120px] items-center gap-x-2 px-1">
+                    <span className="text-foreground font-medium">{label}</span>
                     {payload?.map((p, index) => {
                       const name = p.name;
                       const value = p.value;
@@ -202,9 +202,9 @@ const CircleChartCard = React.forwardRef<
                               backgroundColor: `hsl(var(--heroui-${color}-${(index + 1) * 200}))`,
                             }}
                           />
-                          <div className="flex w-full items-center justify-between gap-x-2 pr-1 text-xs text-default-700">
+                          <div className="text-default-700 flex w-full items-center justify-between gap-x-2 pr-1 text-xs">
                             <span className="text-default-500">{category}</span>
-                            <span className="font-mono font-medium text-default-700">
+                            <span className="text-default-700 font-mono font-medium">
                               {formatTotal(value as number)}
                             </span>
                           </div>
@@ -272,7 +272,7 @@ const CircleChartCard = React.forwardRef<
             </PieChart>
           </ResponsiveContainer>
 
-          <div className="flex w-full flex-col justify-center gap-4 p-4 text-tiny text-default-500 lg:p-0">
+          <div className="text-tiny text-default-500 flex w-full flex-col justify-center gap-4 p-4 lg:p-0">
             {categories.map((category, index) => (
               <div key={index} className="flex items-center gap-2">
                 <span
@@ -316,6 +316,11 @@ function RouteComponent() {
           chartData={[{ name: '山有扶苏1线', value: 1 }]}
         />
       </dl>
+      <div className="flex flex-col gap-y-4">
+        <div>
+          <Button>1212</Button>
+        </div>
+      </div>
     </div>
   );
 }

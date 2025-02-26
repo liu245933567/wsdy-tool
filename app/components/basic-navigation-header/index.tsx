@@ -3,6 +3,7 @@
 import React from 'react';
 import {
   Button,
+  cn,
   Navbar,
   NavbarBrand,
   NavbarContent,
@@ -19,7 +20,6 @@ import { WdIcon } from './social';
 import '@/routeTree.gen';
 
 import { useIsElectron } from '@/hooks';
-import { cn } from '@/utils';
 import { Link, useLocation, useRouter } from '@tanstack/react-router';
 
 import { ElectronCloseButton, ElectronMinimizeButton } from './close-button';
@@ -32,7 +32,7 @@ const NavButtons = () => {
   if (!isElectron) return null;
 
   return (
-    <div className="fixed left-4 top-3 flex items-center gap-2">
+    <div className="fixed top-3 left-4 flex items-center gap-2">
       <Button
         isIconOnly
         isDisabled={!history.canGoBack()}
@@ -112,7 +112,7 @@ export const BasicNavigationHeader = ({
         <div id="out-nav-sub"></div>
       </NavbarBrand>
       <NavbarContent
-        className="ml-4 hidden h-12 w-full max-w-fit gap-4 rounded-full bg-content2 px-4 sm:flex dark:bg-content1"
+        className="bg-content2 dark:bg-content1 ml-4 hidden h-12 w-full max-w-fit gap-4 rounded-full px-4 sm:flex"
         justify="start"
       >
         {navList.map(({ href, label }) => {
@@ -126,7 +126,7 @@ export const BasicNavigationHeader = ({
         })}
       </NavbarContent>
       <NavbarContent
-        className="ml-auto flex h-12 max-w-fit items-center gap-0 rounded-full p-0 lg:bg-content2 lg:px-1 lg:dark:bg-content1"
+        className="lg:bg-content2 lg:dark:bg-content1 ml-auto flex h-12 max-w-fit items-center gap-0 rounded-full p-0 lg:px-1"
         justify="end"
       >
         <NavbarItem className="hidden sm:flex">

@@ -4,11 +4,11 @@ import type { MailInfoReqSchema, MailInfoResItemSchema } from '@wdt/schema';
 import { useMemo, useState } from 'react';
 import { EmptyIcon } from '@/components';
 import { trpc } from '@/trpc';
-import { cn } from '@/utils';
 import {
   Autocomplete,
   AutocompleteItem,
   Button,
+  cn,
   Input,
   Pagination,
   Spinner,
@@ -268,7 +268,7 @@ export const MailTable = () => {
 
     return (
       <div className="flex items-center justify-between px-2 py-2">
-        <div className="w-[30%] text-small text-default-400">
+        <div className="text-small text-default-400 w-[30%]">
           共 {rowsLength} 个账号
         </div>
         <Pagination
@@ -287,11 +287,11 @@ export const MailTable = () => {
           }}
         />
         <div className="hidden w-[30%] justify-end gap-2 sm:flex">
-          <label className="flex items-center text-small text-default-400">
+          <label className="text-small text-default-400 flex items-center">
             每页条目:
             <select
               value={queryParams.pageSize}
-              className="bg-transparent text-small text-default-400 outline-none"
+              className="text-small text-default-400 bg-transparent outline-none"
               onChange={(e) => {
                 setQueryParams(
                   produce((draft) => {
@@ -346,7 +346,7 @@ export const MailTable = () => {
         isLoading={isLoading && isClient}
         loadingContent={<Spinner label="加载中..." />}
         emptyContent={
-          <div className="flex justify-center text-foreground-500">
+          <div className="text-foreground-500 flex justify-center">
             <EmptyIcon size={48} />
           </div>
         }

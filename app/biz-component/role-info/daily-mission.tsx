@@ -1,19 +1,19 @@
-import type { ButtonProps } from "@heroui/react";
-import { useMemo } from "react";
-import { EmptyIcon } from "@/components";
-import { DAILY_MISSION_TITLE_ID } from "@/config";
-import { trpc } from "@/trpc";
-import { cn } from "@/utils";
+import type { ButtonProps } from '@heroui/react';
+import { useMemo } from 'react';
+import { EmptyIcon } from '@/components';
+import { DAILY_MISSION_TITLE_ID } from '@/config';
+import { trpc } from '@/trpc';
 import {
   Alert,
   Button,
   Card,
   CardBody,
   CardHeader,
+  cn,
   Divider,
   Skeleton,
-} from "@heroui/react";
-import { toast } from "react-toastify";
+} from '@heroui/react';
+import { toast } from 'react-toastify';
 
 interface MissionItem {
   titleId: string;
@@ -32,7 +32,7 @@ const MissionButton = (
     mission,
     className,
     onSuccess,
-    children = "重置",
+    children = '重置',
     ...rest
   } = props;
 
@@ -97,7 +97,7 @@ export const DailyMissionCard = ({ gid }: { gid: string }) => {
       return (
         <div className="mx-auto flex flex-col items-center gap-2 py-8">
           <EmptyIcon size={48} />
-          <div className="text-sm text-default-600">暂无可重置日常</div>
+          <div className="text-default-600 text-sm">暂无可重置日常</div>
         </div>
       );
     }
@@ -127,7 +127,7 @@ export const DailyMissionCard = ({ gid }: { gid: string }) => {
                 />
               </div>
               <Divider
-                className={cn("my-2", {
+                className={cn('my-2', {
                   hidden: index === missions.length - 1,
                 })}
               />
@@ -136,7 +136,7 @@ export const DailyMissionCard = ({ gid }: { gid: string }) => {
         })}
         <MissionButton
           gid={gid}
-          mission={{ titleId: "*", value: 1 }}
+          mission={{ titleId: '*', value: 1 }}
           onSuccess={() => {
             void roleInfoQuery.refetch();
           }}
