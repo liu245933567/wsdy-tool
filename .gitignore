@@ -47,6 +47,7 @@ yarn-error.log*
 # typescript
 dist
 dist-server
+dist-docs
 dist-electron
 .cache
 

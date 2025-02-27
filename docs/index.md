@@ -11,7 +11,7 @@ hero:
   actions:
     - theme: brand
       text: 下载 Windows 端
-      link: /zh/guide/what-is-vitepress
+      link: https://wdt.oneddd.com/app/releases/download/latest/wdsy-tool_2.0.0-rc.20.exe
     - theme: alt
       text: 查看文档
       link: /guide/setting

@@ -1,7 +1,12 @@
-import type { DefaultTheme, HeadConfig } from 'vitepress';
+import path from 'path';
+import type { DefaultTheme, HeadConfig, PageData } from 'vitepress';
+import fs from 'fs-extra';
+import { glob } from 'glob';
 // @ts-expect-error no types available for markdown-it-custom-attrs
 import mdItCustomAttrs from 'markdown-it-custom-attrs';
 import { defineConfig } from 'vitepress';
+
+import { version } from '../../package.json';
 
 const head: HeadConfig[] = [
   ['link', { rel: 'icon', href: '/favicon.ico' }],
@@ -37,6 +42,32 @@ export default defineConfig({
   lang: 'zh-Hans',
   title: '山有扶苏 WDT',
   head,
+  outDir: path.resolve(__dirname, '../../dist-docs'),
+  buildEnd: async (_siteConfig) => {
+    const sourceDir = path.resolve(__dirname, `../../release/${version}`);
+    const targetDir = path.resolve(
+      __dirname,
+      '../../dist-docs/app/releases/download/latest',
+    );
+
+    // 确保目标目录存在
+    await fs.ensureDir(targetDir);
+
+    // 获取源目录下的所有文件（不包含文件夹）
+    const files = glob.sync('*', {
+      cwd: sourceDir,
+      nodir: true,
+    });
+
+    // 复制所有文件到目标目录
+    for (const file of files) {
+      const sourcePath = path.join(sourceDir, file);
+      const targetPath = path.join(targetDir, file);
+      await fs.copy(sourcePath, targetPath);
+    }
+
+    console.log('Files copied successfully to latest release directory');
+  },
   markdown: {
     config: (md) => {
       // use more markdown-it plugins!
