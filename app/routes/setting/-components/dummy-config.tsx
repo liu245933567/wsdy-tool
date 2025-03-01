@@ -147,15 +147,9 @@ export const DummyConfig = () => {
                 label="购买会员类型"
                 {...registerSelectSingleNumebrProps(rendProps)}
               >
-                <SelectItem key="3" value="3">
-                  年卡
-                </SelectItem>
-                <SelectItem key="2" value="2">
-                  季卡
-                </SelectItem>
-                <SelectItem key="1" value="1">
-                  月卡
-                </SelectItem>
+                <SelectItem key="3">年卡</SelectItem>
+                <SelectItem key="2">季卡</SelectItem>
+                <SelectItem key="1">月卡</SelectItem>
               </Select>
             );
           }}
@@ -178,7 +172,7 @@ export const DummyConfig = () => {
           control={control}
           render={(rendProps) => {
             return (
-              <Switch isDisabled {...registerSwitchProps(rendProps)}>
+              <Switch {...registerSwitchProps(rendProps)}>
                 是否开启世界喊话
               </Switch>
             );
