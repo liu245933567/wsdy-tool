@@ -103,10 +103,10 @@ export class Instruction extends ClientModule {
   }
   onInterval3() {
     const { me } = this.parent.modules;
-    const { genWorldChat } = this.parent.clusterContext;
+    const { genWorldChat, worldChatOn } = this.parent.clusterContext;
 
     // 获取随机数
-    if (me.data.level >= 70 && genWorldChat) {
+    if (me.data.level >= 70 && worldChatOn && genWorldChat) {
       const msg = genWorldChat();
       // 发起喊话
       me.sendTellEx(2, msg.content);

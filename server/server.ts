@@ -145,7 +145,7 @@ export function createServer(opts: ServerOptions) {
       if (tar?.value) {
         dummyCluster.setDummyConfig(JSON.parse(tar.value));
       }
-      await server.listen({ port, host: '0.0.0.0' });
+      await server.listen({ port, host: !dev ? '0.0.0.0' : undefined });
       console.log(`Server is listening on port ${port}`);
     } catch (err) {
       server.log.error(err);

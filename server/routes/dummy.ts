@@ -423,6 +423,9 @@ export const dummyRouter = {
     };
   }),
 
+  /**
+   * 更新假人集群运行配置
+   */
   updateConfig: protectedDummyProcedure
     .input(DummyConfigSchema)
     .mutation(async ({ input, ctx }) => {

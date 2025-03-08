@@ -1,5 +1,5 @@
 import path from 'path';
-import type { DefaultTheme, HeadConfig, PageData } from 'vitepress';
+import type { DefaultTheme, HeadConfig } from 'vitepress';
 import fs from 'fs-extra';
 import { glob } from 'glob';
 // @ts-expect-error no types available for markdown-it-custom-attrs
@@ -68,13 +68,17 @@ export default defineConfig({
 
     console.log('Files copied successfully to latest release directory');
   },
+  transformPageData(pageData) {
+    pageData.frontmatter.version = version;
+    return pageData;
+  },
   markdown: {
     config: (md) => {
       // use more markdown-it plugins!
       md.use(mdItCustomAttrs, 'image', {
         'data-fancybox': 'gallery',
       });
-    },
+    }, 
   },
   description: '一款专注于维护游戏数据的工具',
   themeConfig: {
@@ -140,7 +144,10 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
     {
       text: '应用使用',
       collapsed: false,
-      items: [{ text: '应用设置', link: 'setting' }],
+      items: [
+        { text: '开始使用', link: 'use' },
+        { text: '应用设置', link: 'setting' },
+      ],
     },
     {
       text: '管理面板',
