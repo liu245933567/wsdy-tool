@@ -1,5 +1,5 @@
 import { UpdateButton } from "@/components/update";
-import { Icon } from "@iconify-icon/react";
+import { Icon } from "@iconify/react";
 import { Button } from "@heroui/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 

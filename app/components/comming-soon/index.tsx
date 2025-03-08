@@ -1,7 +1,7 @@
 /**
  * 敬请期待
  */
-import { Icon } from "@iconify-icon/react";
+import { Icon } from "@iconify/react";
 import { Card, CardBody, CardHeader, Divider } from "@heroui/react";
 
 export const CommingSoon = () => {
