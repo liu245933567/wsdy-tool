@@ -1,3 +1,5 @@
+import type { DrawerProps } from '@heroui/react';
+import { useRef } from 'react';
 import { SendEquipmentCustom } from '@/components/send-equipment/equipment-form';
 import { SendHorcruxCustom } from '@/components/send-horcrux/horcrux-form';
 import { SendJewelryCustom } from '@/components/send-jewelry';
@@ -9,15 +11,147 @@ import {
   DrawerBody,
   DrawerContent,
   DrawerHeader,
+  Tab,
+  Tabs,
   useDisclosure,
 } from '@heroui/react';
+import { UserCarryDataContent } from '@wdt/wd-content';
 
 interface QuickImportEquipmentProps {
-  onSuccess?: (data: unknown) => void;
+  onSuccess?: (data: { content: string }) => void;
 }
+
+type QuickImportDrawerProps = Pick<DrawerProps, 'isOpen' | 'onOpenChange'> & {
+  onSuccess?: (data: { content: string }) => void;
+};
+
+export const QuickImportDrawer = (props: QuickImportDrawerProps) => {
+  const { isOpen, onOpenChange } = props;
+
+  const contentString = useRef<string>('');
+
+  return (
+    <Drawer
+      aria-label="dashboard-sidebar"
+      isOpen={isOpen}
+      placement="right"
+      onOpenChange={onOpenChange}
+    >
+      <DrawerContent>
+        {(onClose) => (
+          <DrawerBody>
+            <Tabs>
+              <Tab key="equipment" title="装备">
+                <SendEquipmentCustom
+                  submitButtonText="确认添加"
+                  hiddenTemplate
+                  hiddenSuccessToast
+                  mutationFn={async ({ records }) => {
+                    if (!records?.[0]) {
+                      throw new Error('请选择装备');
+                    }
+
+                    const obj =
+                      UserCarryDataContent.transformEquipItemToContentObject(
+                        records[0],
+                      );
+
+                    contentString.current = UserCarryDataContent.stringify(obj);
+
+                    return Promise.resolve({
+                      success: true,
+                    });
+                  }}
+                  onSendSuccess={() => {
+                    if (contentString.current) {
+                      props.onSuccess?.({
+                        content: contentString.current,
+                      });
+                    }
+                    onClose();
+                  }}
+                />
+              </Tab>
+              <Tab key="horcrux" title="魂器" isDisabled>
+                <SendHorcruxCustom
+                  submitButtonText="确认添加"
+                  hiddenSuccessToast
+                  hiddenTemplate
+                  mutationFn={() => {
+                    return Promise.resolve({
+                      success: true,
+                    });
+                  }}
+                  onSendSuccess={() => {
+                    onClose();
+                    props.onSuccess?.({
+                      content: '',
+                    });
+                  }}
+                />
+              </Tab>
+              <Tab key="jewelry" title="首饰" isDisabled>
+                <SendJewelryCustom
+                  submitText="确认添加"
+                  hiddenTemplate={true}
+                  mutationFn={() => {
+                    return Promise.resolve({
+                      success: true,
+                    });
+                  }}
+                  onSendSuccess={() => {
+                    onClose();
+                    props.onSuccess?.({
+                      content: '',
+                    });
+                  }}
+                />
+              </Tab>
+              <Tab key="wuhun" title="武魂" isDisabled>
+                <SendWuhunCustom
+                  submitButtonText="确认添加"
+                  hiddenTemplate
+                  mutationFn={() => {
+                    return Promise.resolve({
+                      success: true,
+                    });
+                  }}
+                  onSendSuccess={() => {
+                    onClose();
+                    props.onSuccess?.({
+                      content: '',
+                    });
+                  }}
+                />
+              </Tab>
+              <Tab key="taiyin" title="神魂" isDisabled>
+                <SendTaiyinCustom
+                  submitButtonText="确认添加"
+                  hiddenTemplate
+                  mutationFn={() => {
+                    return Promise.resolve({
+                      success: true,
+                    });
+                  }}
+                  onSendSuccess={() => {
+                    onClose();
+                    props.onSuccess?.({
+                      content: '',
+                    });
+                  }}
+                />
+              </Tab>
+            </Tabs>
+          </DrawerBody>
+        )}
+      </DrawerContent>
+    </Drawer>
+  );
+};
 
 export const QuickImportEquipment = (props: QuickImportEquipmentProps) => {
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const contentString = useRef<string>('');
 
   return (
     <>
@@ -42,16 +176,30 @@ export const QuickImportEquipment = (props: QuickImportEquipmentProps) => {
               <SendEquipmentCustom
                 submitButtonText="确认添加"
                 hiddenTemplate
-                mutationFn={async () => {
+                hiddenSuccessToast
+                mutationFn={async ({ records }) => {
+                  if (!records?.[0]) {
+                    throw new Error('请选择装备');
+                  }
+
+                  const obj =
+                    UserCarryDataContent.transformEquipItemToContentObject(
+                      records[0],
+                    );
+
+                  contentString.current = UserCarryDataContent.stringify(obj);
+
                   return Promise.resolve({
                     success: true,
                   });
                 }}
                 onSendSuccess={() => {
+                  if (contentString.current) {
+                    props.onSuccess?.({
+                      content: contentString.current,
+                    });
+                  }
                   onClose();
-                  props.onSuccess?.({
-                    success: true,
-                  });
                 }}
               />
             </DrawerBody>
@@ -96,7 +244,7 @@ export const QuickImportHorcrux = (props: QuickImportEquipmentProps) => {
                 onSendSuccess={() => {
                   onClose();
                   props.onSuccess?.({
-                    success: true,
+                    content: '',
                   });
                 }}
               />
@@ -142,7 +290,7 @@ export const QuickImportJewelry = (props: QuickImportEquipmentProps) => {
                 onSendSuccess={() => {
                   onClose();
                   props.onSuccess?.({
-                    success: true,
+                    content: '',
                   });
                 }}
               />
@@ -188,7 +336,7 @@ export const QuickImportWuhun = (props: QuickImportEquipmentProps) => {
                 onSendSuccess={() => {
                   onClose();
                   props.onSuccess?.({
-                    success: true,
+                    content: '',
                   });
                 }}
               />
@@ -234,7 +382,7 @@ export const QuickImportTaiyin = (props: QuickImportEquipmentProps) => {
                 onSendSuccess={() => {
                   onClose();
                   props.onSuccess?.({
-                    success: true,
+                    content: '',
                   });
                 }}
               />

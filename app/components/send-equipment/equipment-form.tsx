@@ -44,6 +44,8 @@ export const SendEquipmentCustom = ({
   onSendSuccess,
   mutationFn,
   hiddenTemplate,
+  submitButtonText = '确认发送',
+  hiddenSuccessToast,
 }: SendCustomCommonProps<SendEquipmentItem>) => {
   const {
     register,
@@ -202,7 +204,9 @@ export const SendEquipmentCustom = ({
           deleteble: true,
         });
       }
-      toast.success('发送成功');
+      if (!hiddenSuccessToast) {
+        toast.success('发送成功');
+      }
       onSendSuccess?.();
     } catch (error) {
       toast.error((error as Error).message);
@@ -432,7 +436,7 @@ export const SendEquipmentCustom = ({
       />
 
       <Button type="submit" color="primary" isLoading={isSubmitting}>
-        确认发送
+        {submitButtonText}
       </Button>
     </form>
   );

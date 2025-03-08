@@ -68,7 +68,6 @@ const SendMailDrawer = ({
         <DrawerContent>
           <DrawerBody>
             <SendMail
-              inDrawer
               onSendSuccess={() => {
                 onClose();
               }}
@@ -122,7 +121,6 @@ const SendJewelryDrawer = ({
             <>
               <DrawerBody>
                 <SendJewelry
-                  inDrawer
                   onSendSuccess={() => {
                     onClose();
                   }}

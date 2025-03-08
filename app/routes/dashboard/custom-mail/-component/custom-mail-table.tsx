@@ -138,6 +138,7 @@ export const CustomMailTable = (props: CustomMailTableProps) => {
           <Input
             size="sm"
             placeholder="输入查询内容"
+            isClearable
             onValueChange={(val) => {
               setQueryParams(
                 produce((draft) => {

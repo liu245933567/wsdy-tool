@@ -64,27 +64,48 @@ export const queryGsStatusService = async (wdKnex: WdKnex) => {
   const adb = wdKnex.useKnex('adb');
   const ddb = wdKnex.useKnex('ddb');
 
-  const gsStatusList = await mdb<WDBTable.MdbServerStatusTable>(
-    'server_status',
-  ).select(
-    'server',
-    'gs_status',
-    'available',
-    'online',
-    'max_user',
-    'cpu_cost',
+  const gsStatusList = await mdb<WDBTable.MdbServerStatusTable>('server_status')
+    .select(
+      'server',
+      'gs_status',
+      'available',
+      'online',
+      'max_user',
+      'cpu_cost',
+    )
+    .orderBy('server', 'asc');
+
+  const sdkAccount = await sdk('account').count('account as total').first();
+
+  const adbAccount = await adb('account').count('account as total').first();
+
+  const gidAccount = await ddb('gid_info').count('gid as total').first();
+
+  const chargeOrder = await adb<WDBTable.ChargeOrderTable>('charge_order')
+    .sum<{ total: number | null }>('price as total')
+    .first();
+
+  const totalOnlineNumber = gsStatusList.reduce(
+    (acc, cur) => acc + (cur.online ?? 0),
+    0,
   );
 
-  const sdkAccount = await sdk('account').count('id as total').first();
-
-  const adbAccount = await adb('account').count('id as total').first();
-
-  const gidAccount = await ddb('gid_info').count('id as total').first();
-
   return {
-    gsStatusList,
+    /** 服务器状态 */
+    gsStatusList: gsStatusList
+      .filter((i) => i.online)
+      .map((item) => ({
+        server: decodeGb2312(item.server),
+        online: item.online,
+      })),
+    totalOnlineNumber,
+    /** SDK 账号数量 */
     sdkAccountNumber: sdkAccount?.total ?? 0,
+    /** 实际账号数量 */
     adbAccountNumber: adbAccount?.total ?? 0,
+    /** 角色数量 */
     gidAccountNumber: gidAccount?.total ?? 0,
+    /** 充值总额 */
+    chargeTotal: chargeOrder?.total ?? 0,
   };
 };

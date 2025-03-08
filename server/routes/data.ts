@@ -14,6 +14,7 @@ import {
   readAdbConfigService,
   writeAdbConfigService,
 } from '@wdt/wd-service';
+import { queryGsStatusService } from 'libs/wdb/data';
 import { z } from 'zod';
 
 import { protectedProcedure } from '../trpc';
@@ -75,5 +76,14 @@ export const dataRouter = {
 
   gsList: protectedProcedure.query(async ({ ctx }) => {
     return queryGsListService(ctx.wdKnex);
+  }),
+
+  /** 数据大屏数据 */
+  dataView: protectedProcedure.query(async ({ ctx }) => {
+    const res = await queryGsStatusService(ctx.wdKnex);
+
+    return {
+      ...res,
+    };
   }),
 } satisfies TRPCRouterRecord;

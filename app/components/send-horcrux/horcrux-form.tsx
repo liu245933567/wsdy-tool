@@ -39,6 +39,8 @@ export const SendHorcruxCustom = ({
   mutationFn,
   onSendSuccess,
   hiddenTemplate,
+  submitButtonText = '确认添加',
+  hiddenSuccessToast,
 }: SendCustomCommonProps<SendHorcruxItem>) => {
   const {
     register,
@@ -68,7 +70,9 @@ export const SendHorcruxCustom = ({
           deleteble: true,
         });
       }
-      toast.success('发送成功');
+      if (!hiddenSuccessToast) {
+        toast.success('发送成功');
+      }
       onSendSuccess?.();
     } catch (error) {
       toast.error((error as Error).message);
@@ -247,7 +251,7 @@ export const SendHorcruxCustom = ({
       />
 
       <Button type="submit" color="primary" isLoading={isSubmitting}>
-        确认发送
+        {submitButtonText}
       </Button>
     </form>
   );

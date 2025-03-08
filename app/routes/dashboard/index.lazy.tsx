@@ -1,6 +1,7 @@
 import type { ButtonProps, CardProps } from '@heroui/react';
 import React from 'react';
-import { Button, Card, Chip, cn } from '@heroui/react';
+import { trpc } from '@/trpc';
+import { Card, Chip, cn } from '@heroui/react';
 import { Icon } from '@iconify/react/dist/iconify.js';
 import { createLazyFileRoute } from '@tanstack/react-router';
 import {
@@ -32,11 +33,11 @@ const TrendCard = ({
   trendChipVariant = 'light',
 }: TrendCardProps) => {
   return (
-    <Card className="dark:border-default-100 border border-transparent">
+    <Card className="border border-transparent dark:border-default-100">
       <div className="flex p-4">
         <div className="flex flex-col gap-y-2">
-          <dt className="text-small text-default-500 font-medium">{title}</dt>
-          <dd className="text-default-700 text-2xl font-semibold">{value}</dd>
+          <dt className="text-small font-medium text-default-500">{title}</dt>
+          <dd className="text-2xl font-semibold text-default-700">{value}</dd>
         </div>
         <Chip
           className={cn('absolute right-4', {
@@ -107,11 +108,14 @@ const CircleChartCard = React.forwardRef<
     { className, title, total, unit, categories, color, chartData, ...props },
     ref,
   ) => {
+    if (categories.length === 0) {
+      return null;
+    }
     return (
       <Card
         ref={ref}
         className={cn(
-          'dark:border-default-100 min-h-[280px] border border-transparent',
+          'min-h-[280px] border border-transparent dark:border-default-100',
           className,
         )}
         {...props}
@@ -119,55 +123,11 @@ const CircleChartCard = React.forwardRef<
         <div className="flex flex-col gap-y-2 p-4 pb-0">
           <div className="flex items-center justify-between gap-x-2">
             <dt>
-              <h3 className="text-small text-default-500 font-medium">
+              <h3 className="text-small font-medium text-default-500">
                 {title}
               </h3>
             </dt>
-            <div className="flex items-center justify-end gap-x-2">
-              {/* <Select
-              aria-label="Time Range"
-              classNames={{
-                trigger: "min-w-[100px] min-h-7 h-7",
-                value: "text-tiny !text-default-500",
-                selectorIcon: "text-default-500",
-                popoverContent: "min-w-[120px]",
-              }}
-              defaultSelectedKeys={["per-day"]}
-              listboxProps={{
-                itemClasses: {
-                  title: "text-tiny",
-                },
-              }}
-              placeholder="Per Day"
-              size="sm"
-            >
-              <SelectItem key="per-day">Per Day</SelectItem>
-              <SelectItem key="per-week">Per Week</SelectItem>
-              <SelectItem key="per-month">Per Month</SelectItem>
-            </Select>
-            <Dropdown
-              classNames={{
-                content: "min-w-[120px]",
-              }}
-              placement="bottom-end"
-            >
-              <DropdownTrigger>
-                <Button isIconOnly radius="full" size="sm" variant="light">
-                  <Icon height={16} icon="solar:menu-dots-bold" width={16} />
-                </Button>
-              </DropdownTrigger>
-              <DropdownMenu
-                itemClasses={{
-                  title: "text-tiny",
-                }}
-                variant="flat"
-              >
-                <DropdownItem key="view-details">View Details</DropdownItem>
-                <DropdownItem key="export-data">Export Data</DropdownItem>
-                <DropdownItem key="set-alert">Set Alert</DropdownItem>
-              </DropdownMenu>
-            </Dropdown> */}
-            </div>
+            <div className="flex items-center justify-end gap-x-2"></div>
           </div>
         </div>
         <div className="flex h-full flex-wrap items-center justify-center gap-x-2 lg:flex-nowrap">
@@ -182,8 +142,8 @@ const CircleChartCard = React.forwardRef<
             >
               <Tooltip
                 content={({ label, payload }) => (
-                  <div className="rounded-medium bg-background text-tiny shadow-small flex h-8 min-w-[120px] items-center gap-x-2 px-1">
-                    <span className="text-foreground font-medium">{label}</span>
+                  <div className="flex h-8 min-w-[120px] items-center gap-x-2 rounded-medium bg-background px-1 text-tiny shadow-small">
+                    <span className="font-medium text-foreground">{label}</span>
                     {payload?.map((p, index) => {
                       const name = p.name;
                       const value = p.value;
@@ -202,9 +162,9 @@ const CircleChartCard = React.forwardRef<
                               backgroundColor: `hsl(var(--heroui-${color}-${(index + 1) * 200}))`,
                             }}
                           />
-                          <div className="text-default-700 flex w-full items-center justify-between gap-x-2 pr-1 text-xs">
+                          <div className="flex w-full items-center justify-between gap-x-2 pr-1 text-xs text-default-700">
                             <span className="text-default-500">{category}</span>
-                            <span className="text-default-700 font-mono font-medium">
+                            <span className="font-mono font-medium text-default-700">
                               {formatTotal(value as number)}
                             </span>
                           </div>
@@ -272,7 +232,7 @@ const CircleChartCard = React.forwardRef<
             </PieChart>
           </ResponsiveContainer>
 
-          <div className="text-tiny text-default-500 flex w-full flex-col justify-center gap-4 p-4 lg:p-0">
+          <div className="flex w-full flex-col justify-center gap-4 p-4 text-tiny text-default-500 lg:p-0">
             {categories.map((category, index) => (
               <div key={index} className="flex items-center gap-2">
                 <span
@@ -296,14 +256,18 @@ export const Route = createLazyFileRoute('/dashboard/')({
 });
 
 function RouteComponent() {
+  const { data } = trpc.data.dataView.useQuery(undefined, {
+    refetchInterval: 3000,
+  });
+
   return (
     <div className="flex flex-col gap-y-4">
       <dl className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-        <TrendCard title="角色数量" value="0" />
-        <TrendCard title="账号数量" value="0" />
-        <TrendCard title="注册数量" value="0" />
-        <TrendCard title="虚拟终端数量" value="0" />
-        <TrendCard title="充值总额" value="￥0" />
+        <TrendCard title="角色数量" value={data?.gidAccountNumber ?? 0} />
+        <TrendCard title="账号数量" value={data?.adbAccountNumber ?? 0} />
+        <TrendCard title="注册数量" value={data?.sdkAccountNumber ?? 0} />
+        <TrendCard title="充值总额" value={`￥${data?.chargeTotal ?? 0}`} />
+        <TrendCard title="在线人数" value={data?.totalOnlineNumber ?? 0} />
       </dl>
 
       <dl className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3">
@@ -311,16 +275,16 @@ function RouteComponent() {
           title="服务器在线人数"
           total={1}
           unit="People"
-          categories={['山有扶苏1线']}
+          categories={data?.gsStatusList.map((item) => item.server) ?? []}
           color="default"
-          chartData={[{ name: '山有扶苏1线', value: 1 }]}
+          chartData={
+            data?.gsStatusList.map((item) => ({
+              name: item.server,
+              value: item.online || 1,
+            })) ?? []
+          }
         />
       </dl>
-      <div className="flex flex-col gap-y-4">
-        <div>
-          <Button>1212</Button>
-        </div>
-      </div>
     </div>
   );
 }

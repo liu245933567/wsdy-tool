@@ -15,11 +15,9 @@ export interface SendThingCommonProps<T = object> {
    */
   onSendSuccess?: () => void;
   /**
-   * 是否在 Drawer 中使用
-   * // FIXME: Tabs 组件在 Drawer 中使用时，有 bug
-   * https://github.com/heroui-inc/heroui/issues/4561
+   * 隐藏成功提示
    */
-  inDrawer?: boolean;
+  hiddenSuccessToast?: boolean;
   renderSubmitButton?: (props: {
     isDisabled: boolean;
     isLoading: boolean;

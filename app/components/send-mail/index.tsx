@@ -1,11 +1,9 @@
 'use client';
 
 import type { SendMailItem } from '@wdt/schema';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { trpc } from '@/trpc';
 import {
-  Button,
-  ButtonGroup,
   Card,
   CardBody,
   CardHeader,
@@ -27,35 +25,7 @@ import { SendMailCustom } from './custom';
 import { SendMailTemplate } from './template';
 
 export function SendMail(props: SendThingCommonProps<SendMailItem>) {
-  const actionRef =
-    React.useRef<SendTemplateActionRef<SendMailItem>>(undefined);
-
-  // FIXME: 该组件在 Drawer 中使用时，有 bug
-  // https://github.com/heroui-inc/heroui/issues/4561
-  const [activeTab, setActiveTab] = useState<'custom' | 'templates'>('custom');
-
-  if (props.inDrawer) {
-    return (
-      <div>
-        <div className="mb-4">
-          <ButtonGroup size="sm">
-            <Button onPress={() => setActiveTab('custom')}>自定义发放</Button>
-            <Button onPress={() => setActiveTab('templates')}>模板发放</Button>
-          </ButtonGroup>
-        </div>
-        {activeTab === 'custom' ? (
-          <SendMailCustom
-            onSaveTemplate={(data) => {
-              actionRef.current?.saveToHistory(data);
-            }}
-            {...props}
-          />
-        ) : (
-          <SendMailTemplate actionRef={actionRef} {...props} />
-        )}
-      </div>
-    );
-  }
+  const actionRef = useRef<SendTemplateActionRef<SendMailItem>>(undefined);
 
   return (
     <Tabs size="sm" destroyInactiveTabPanel={false}>

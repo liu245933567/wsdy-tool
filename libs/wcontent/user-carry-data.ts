@@ -1,16 +1,15 @@
-import {
+import type {
   SendEquipmentItem,
   SendHorcruxItem,
   SendJewelryItem,
 } from '@wdt/schema';
 import { genRandomId } from '@wdt/wd-utils';
 import { produce } from 'immer';
+
 import { BaseContent } from './base';
 
 interface UserCarryDataContentParse {
-  carry: {
-    [k: string]: [string, object];
-  };
+  carry: Record<string, [string, object]>;
 }
 
 /**
@@ -37,11 +36,11 @@ export class UserCarryDataContent extends BaseContent<UserCarryDataContentParse>
     // 生成 41 到 165 的所有整数
     const allBaggagePositions = Array.from(
       { length: max - min + 1 },
-      (_, i) => i + min
+      (_, i) => i + min,
     );
 
     const missingPositions = allBaggagePositions.filter(
-      (num) => !keys.includes(num)
+      (num) => !keys.includes(num),
     );
 
     return missingPositions;
@@ -86,7 +85,7 @@ export class UserCarryDataContent extends BaseContent<UserCarryDataContentParse>
             '274': 1,
           },
         ];
-      })
+      }),
     );
   }
 
@@ -102,7 +101,7 @@ export class UserCarryDataContent extends BaseContent<UserCarryDataContentParse>
     }
 
     jewelries.forEach((item, index) => {
-      this.addJewelry(item, emptyPositions[index]!);
+      this.addJewelry(item, emptyPositions[index]);
     });
   }
 
@@ -150,7 +149,7 @@ export class UserCarryDataContent extends BaseContent<UserCarryDataContentParse>
             '345': 3,
           },
         ];
-      })
+      }),
     );
   }
 
@@ -165,20 +164,24 @@ export class UserCarryDataContent extends BaseContent<UserCarryDataContentParse>
       throw new Error('包裹位置不足, 请清理后再操作');
     }
     horcruxs.forEach((item, index) => {
-      this.addHorcruxItem(item, emptyPositions[index]!);
+      this.addHorcruxItem(item, emptyPositions[index]);
     });
   }
 
   /**
-   * 添加装备
-   * @param horcrux
-   * @param position
+   * 转换装备至 content 对象
+   * @param equipment
+   * @param options
+   * @returns
    */
-  private addEquipItem(equipment: SendEquipmentItem, position: number) {
-    const data = this.currentData;
-
+  static transformEquipItemToContentObject(
+    equipment: SendEquipmentItem,
+    options?: {
+      position?: number;
+      id?: string;
+    },
+  ) {
     const {
-      name,
       level,
       type,
       transLevel,
@@ -198,67 +201,83 @@ export class UserCarryDataContent extends BaseContent<UserCarryDataContentParse>
           acc[cur.attribute] = cur.value;
           return acc;
         },
-        {} as Record<string, number>
+        {} as Record<string, number>,
       );
       return obj;
     };
 
     const transAttrObj = getAttrObj(transAttrs);
 
-    if (transAttrObj && transAttrObj[3]) {
+    if (transAttrObj?.[3]) {
       transAttrObj[11] = Math.ceil(transAttrObj[3] / 1.334);
     }
+
+    return {
+      // 固定为 1
+      47: 1,
+      // 固定为 3800000
+      49: 3800000,
+      // 改造等级
+      54: transLevel,
+      // 装备品阶
+      55: '绿色',
+      // 相性
+      224: anis,
+      // ？？？？？？
+      226: 0,
+      // 蓝属性
+      229: getAttrObj(blueAttrs),
+      // 粉属性
+      231: getAttrObj(pinkAttrs),
+      // 物品存储位置
+      232: options?.position,
+      // id
+      233: options?.id ? `:${options?.id}:` : undefined,
+      // 黄属性
+      234: getAttrObj(yellowAttrs),
+      // 暗属性
+      235: getAttrObj(greenDarkAttrs),
+      // 绿属性
+      236: getAttrObj(greenAttrs),
+      // 写死8
+      240: 8,
+      // 物品等级
+      243: level,
+      // 装备类型
+      244: type,
+      // 改造属性
+      246: transAttrObj,
+      // ？？？？？？
+      250: 0,
+      // ？？？？？？？
+      262: 10000,
+      // 固定为 1
+      274: 1,
+      // 共鸣属性
+      282: resonanceAttr,
+    };
+  }
+
+  /**
+   * 添加装备
+   * @param horcrux
+   * @param position
+   */
+  private addEquipItem(equipment: SendEquipmentItem, position: number) {
+    const data = this.currentData;
+
+    const { name } = equipment;
 
     this.setData(
       produce(data, (draft) => {
         draft.carry[position] = [
           name,
-          {
-            // 固定为 1
-            47: 1,
-            // 固定为 3800000
-            49: 3800000,
-            // 改造等级
-            54: transLevel,
-            // 装备品阶
-            55: '绿色',
-            // 相性
-            224: anis,
-            // ？？？？？？
-            226: 0,
-            // 蓝属性
-            229: getAttrObj(blueAttrs),
-            // 粉属性
-            231: getAttrObj(pinkAttrs),
-            // 物品存储位置
-            232: position,
-            // id
-            233: `:${genRandomId()}:`,
-            // 黄属性
-            234: getAttrObj(yellowAttrs),
-            // 暗属性
-            235: getAttrObj(greenDarkAttrs),
-            // 绿属性
-            236: getAttrObj(greenAttrs),
-            // 写死8
-            240: 8,
-            // 物品等级
-            243: level,
-            // 装备类型
-            244: type,
-            // 改造属性
-            246: transAttrObj,
-            // ？？？？？？
-            250: 0,
-            // ？？？？？？？
-            262: 10000,
-            // 固定为 1
-            274: 1,
-            // 共鸣属性
-            282: resonanceAttr,
-          },
+          UserCarryDataContent.transformEquipItemToContentObject(equipment, {
+            position,
+            id: genRandomId(),
+          }),
         ];
-      })
+      }),
     );
   }
 
@@ -273,7 +292,7 @@ export class UserCarryDataContent extends BaseContent<UserCarryDataContentParse>
       throw new Error('包裹位置不足, 请清理后再操作');
     }
     equip.forEach((item, index) => {
-      this.addEquipItem(item, emptyPositions[index]!);
+      this.addEquipItem(item, emptyPositions[index]);
     });
   }
 
