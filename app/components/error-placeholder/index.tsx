@@ -18,9 +18,9 @@ export const ErrorPlaceholder = ({ error }: ErrorPlaceholderProps) => {
           <Icon icon="material-symbols:error-outline" width={64} />
         </div>
         <div>
-          <Link to="/auth/login">
-            <Button>立即登录</Button>
-          </Link>
+          <Button as={Link} to="/auth/login">
+            立即登录
+          </Button>
         </div>
       </div>
     );
@@ -32,9 +32,9 @@ export const ErrorPlaceholder = ({ error }: ErrorPlaceholderProps) => {
           <Icon icon="material-symbols:error-outline" width={64} />
         </div>
         <div>
-          <Link to="/auth/reg">
-            <Button>立即注册</Button>
-          </Link>
+          <Button as={Link} to="/auth/reg">
+            立即注册
+          </Button>
         </div>
       </div>
     );

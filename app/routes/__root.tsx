@@ -4,16 +4,15 @@ import type {
   ToOptions,
 } from '@tanstack/react-router';
 import { BannerNotice } from '@/biz-component/notice';
+import { ErrorPlaceholder } from '@/components';
 import { BasicNavigationHeader } from '@/components/basic-navigation-header';
 import { useHeroTheme } from '@/components/theme';
 import { trpcQueryUtils } from '@/trpc';
-import { Button, cn } from '@heroui/react';
-import { Icon } from '@iconify/react';
+import { cn } from '@heroui/react';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import {
   CatchBoundary,
   createRootRouteWithContext,
-  Link,
   Outlet,
   useLocation,
 } from '@tanstack/react-router';
@@ -72,42 +71,7 @@ function RootComponent() {
         getResetKey={() => 'reset'}
         onCatch={(error) => console.error(error)}
         errorComponent={({ error }) => {
-          if (error.message?.includes('请先登录')) {
-            return (
-              <div className="flex min-h-80 flex-col items-center justify-center gap-4 p-4">
-                <div>
-                  <Icon icon="material-symbols:error-outline" width={64} />
-                </div>
-                <div>
-                  <Link to="/auth/login">
-                    <Button>立即登录</Button>
-                  </Link>
-                </div>
-              </div>
-            );
-          }
-          if (error.message?.includes('当前还未注册用户')) {
-            return (
-              <div className="flex min-h-80 flex-col items-center justify-center gap-4 p-4">
-                <div>
-                  <Icon icon="material-symbols:error-outline" width={64} />
-                </div>
-                <div>
-                  <Link to="/auth/reg">
-                    <Button>立即注册</Button>
-                  </Link>
-                </div>
-              </div>
-            );
-          }
-          return (
-            <div className="flex min-h-80 flex-col items-center justify-center gap-4 p-4">
-              <div>
-                <Icon icon="material-symbols:error-outline" width={64} />
-              </div>
-              <div>Error: {error.message}</div>
-            </div>
-          );
+          return <ErrorPlaceholder error={error} />;
         }}
       >
         <Outlet />
