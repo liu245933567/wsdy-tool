@@ -7,6 +7,7 @@ import { defineConfig, Plugin } from 'vite';
 import viteCompression from 'vite-plugin-compression';
 import electron from 'vite-plugin-electron/simple';
 import { nodePolyfills } from 'vite-plugin-node-polyfills';
+import tailwindcss from "@tailwindcss/vite"
 
 import pkg from './package.json';
 
@@ -84,6 +85,7 @@ export default defineConfig(({ command }) => {
         generatedRouteTree: 'app/routeTree.gen.ts',
       }),
       react(),
+      tailwindcss(),
       process.env.ONLY_WEB
         ? viteCompression({
             algorithm: 'brotliCompress',

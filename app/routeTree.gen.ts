@@ -10,805 +10,334 @@
 
 import { createFileRoute } from '@tanstack/react-router'
 
-// Import Routes
+import { Route as rootRouteImport } from './routes/__root'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as ToolRouteRouteImport } from './routes/tool/route'
+import { Route as DashboardRouteRouteImport } from './routes/dashboard/route'
+import { Route as AuthRouteRouteImport } from './routes/auth/route'
+import { Route as IndexRouteImport } from './routes/index'
+import { Route as RoleGidRouteRouteImport } from './routes/role/$gid/route'
+import { Route as RoleGidInfoContentRouteImport } from './routes/role/$gid/info-content'
+import { Route as RoleGidBaggageRouteRouteImport } from './routes/role/$gid/baggage/route'
+import { Route as RoleGidWuhunIndexRouteImport } from './routes/role/$gid/wuhun/index'
+import { Route as RoleGidTaiyinIndexRouteImport } from './routes/role/$gid/taiyin/index'
+import { Route as RoleGidChildIndexRouteImport } from './routes/role/$gid/child/index'
+import { Route as RoleGidBaggageIndexRouteImport } from './routes/role/$gid/baggage/index'
+import { Route as RoleGidBaggageSendEquipmentRouteImport } from './routes/role/$gid/baggage/send-equipment'
+import { Route as RoleGidBaggageSendJewelryIndexRouteImport } from './routes/role/$gid/baggage/send-jewelry/index'
+import { Route as RoleGidBaggageSendHorcruxIndexRouteImport } from './routes/role/$gid/baggage/send-horcrux/index'
+import { Route as RoleGidBaggageContentEditorIndexRouteImport } from './routes/role/$gid/baggage/content-editor/index'
 
-import { Route as rootRoute } from './routes/__root'
-import { Route as AboutImport } from './routes/about'
-import { Route as ToolRouteImport } from './routes/tool/route'
-import { Route as DashboardRouteImport } from './routes/dashboard/route'
-import { Route as AuthRouteImport } from './routes/auth/route'
-import { Route as IndexImport } from './routes/index'
-import { Route as RoleGidRouteImport } from './routes/role/$gid/route'
-import { Route as RoleGidInfoContentImport } from './routes/role/$gid/info-content'
-import { Route as RoleGidBaggageRouteImport } from './routes/role/$gid/baggage/route'
-import { Route as RoleGidWuhunIndexImport } from './routes/role/$gid/wuhun/index'
-import { Route as RoleGidTaiyinIndexImport } from './routes/role/$gid/taiyin/index'
-import { Route as RoleGidChildIndexImport } from './routes/role/$gid/child/index'
-import { Route as RoleGidBaggageIndexImport } from './routes/role/$gid/baggage/index'
-import { Route as RoleGidBaggageSendEquipmentImport } from './routes/role/$gid/baggage/send-equipment'
-import { Route as RoleGidBaggageSendJewelryIndexImport } from './routes/role/$gid/baggage/send-jewelry/index'
-import { Route as RoleGidBaggageSendHorcruxIndexImport } from './routes/role/$gid/baggage/send-horcrux/index'
-import { Route as RoleGidBaggageContentEditorIndexImport } from './routes/role/$gid/baggage/content-editor/index'
-
-// Create Virtual Routes
-
-const ToolIndexLazyImport = createFileRoute('/tool/')()
-const SettingIndexLazyImport = createFileRoute('/setting/')()
-const EtcIndexLazyImport = createFileRoute('/etc/')()
-const DocIndexLazyImport = createFileRoute('/doc/')()
-const DashboardIndexLazyImport = createFileRoute('/dashboard/')()
-const CommentIndexLazyImport = createFileRoute('/comment/')()
-const ToolSdkLazyImport = createFileRoute('/tool/sdk')()
-const ToolLpcLazyImport = createFileRoute('/tool/lpc')()
-const ToolEtcPakLazyImport = createFileRoute('/tool/etc-pak')()
-const DashboardTellLazyImport = createFileRoute('/dashboard/tell')()
-const DashboardGiftMailLazyImport = createFileRoute('/dashboard/gift-mail')()
-const AuthRegLazyImport = createFileRoute('/auth/reg')()
-const AuthLoginLazyImport = createFileRoute('/auth/login')()
-const RoleGidIndexLazyImport = createFileRoute('/role/$gid/')()
-const DashboardRolesIndexLazyImport = createFileRoute('/dashboard/roles/')()
-const DashboardOtherIndexLazyImport = createFileRoute('/dashboard/other/')()
-const DashboardMailIndexLazyImport = createFileRoute('/dashboard/mail/')()
-const DashboardDummyIndexLazyImport = createFileRoute('/dashboard/dummy/')()
-const DashboardDaohengIndexLazyImport = createFileRoute('/dashboard/daoheng/')()
-const DashboardCustomMailIndexLazyImport = createFileRoute(
+const ToolIndexLazyRouteImport = createFileRoute('/tool/')()
+const SettingIndexLazyRouteImport = createFileRoute('/setting/')()
+const EtcIndexLazyRouteImport = createFileRoute('/etc/')()
+const DocIndexLazyRouteImport = createFileRoute('/doc/')()
+const DashboardIndexLazyRouteImport = createFileRoute('/dashboard/')()
+const CommentIndexLazyRouteImport = createFileRoute('/comment/')()
+const ToolSdkLazyRouteImport = createFileRoute('/tool/sdk')()
+const ToolLpcLazyRouteImport = createFileRoute('/tool/lpc')()
+const ToolEtcPakLazyRouteImport = createFileRoute('/tool/etc-pak')()
+const DashboardTellLazyRouteImport = createFileRoute('/dashboard/tell')()
+const DashboardGiftMailLazyRouteImport = createFileRoute(
+  '/dashboard/gift-mail',
+)()
+const AuthRegLazyRouteImport = createFileRoute('/auth/reg')()
+const AuthLoginLazyRouteImport = createFileRoute('/auth/login')()
+const RoleGidIndexLazyRouteImport = createFileRoute('/role/$gid/')()
+const DashboardRolesIndexLazyRouteImport =
+  createFileRoute('/dashboard/roles/')()
+const DashboardOtherIndexLazyRouteImport =
+  createFileRoute('/dashboard/other/')()
+const DashboardMailIndexLazyRouteImport = createFileRoute('/dashboard/mail/')()
+const DashboardDummyIndexLazyRouteImport =
+  createFileRoute('/dashboard/dummy/')()
+const DashboardDaohengIndexLazyRouteImport = createFileRoute(
+  '/dashboard/daoheng/',
+)()
+const DashboardCustomMailIndexLazyRouteImport = createFileRoute(
   '/dashboard/custom-mail/',
 )()
-const DashboardCleanIndexLazyImport = createFileRoute('/dashboard/clean/')()
-const DashboardChatIndexLazyImport = createFileRoute('/dashboard/chat/')()
-const DashboardBatchSendIndexLazyImport = createFileRoute(
+const DashboardCleanIndexLazyRouteImport =
+  createFileRoute('/dashboard/clean/')()
+const DashboardChatIndexLazyRouteImport = createFileRoute('/dashboard/chat/')()
+const DashboardBatchSendIndexLazyRouteImport = createFileRoute(
   '/dashboard/batch-send/',
 )()
-const DashboardActionRecordIndexLazyImport = createFileRoute(
+const DashboardActionRecordIndexLazyRouteImport = createFileRoute(
   '/dashboard/action-record/',
 )()
-const DashboardAccountIndexLazyImport = createFileRoute('/dashboard/account/')()
-const RoleGidPetIndexLazyImport = createFileRoute('/role/$gid/pet/')()
-const RoleGidMailIndexLazyImport = createFileRoute('/role/$gid/mail/')()
-const RoleGidChatIndexLazyImport = createFileRoute('/role/$gid/chat/')()
+const DashboardAccountIndexLazyRouteImport = createFileRoute(
+  '/dashboard/account/',
+)()
+const RoleGidPetIndexLazyRouteImport = createFileRoute('/role/$gid/pet/')()
+const RoleGidMailIndexLazyRouteImport = createFileRoute('/role/$gid/mail/')()
+const RoleGidChatIndexLazyRouteImport = createFileRoute('/role/$gid/chat/')()
 
-// Create/Update Routes
-
-const AboutRoute = AboutImport.update({
+const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => rootRouteImport,
 } as any)
-
-const ToolRouteRoute = ToolRouteImport.update({
+const ToolRouteRoute = ToolRouteRouteImport.update({
   id: '/tool',
   path: '/tool',
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => rootRouteImport,
 } as any)
-
-const DashboardRouteRoute = DashboardRouteImport.update({
+const DashboardRouteRoute = DashboardRouteRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => rootRouteImport,
 } as any)
-
-const AuthRouteRoute = AuthRouteImport.update({
+const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/auth',
   path: '/auth',
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => rootRouteImport,
 } as any)
-
-const IndexRoute = IndexImport.update({
+const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => rootRouteImport,
 } as any)
-
-const ToolIndexLazyRoute = ToolIndexLazyImport.update({
+const ToolIndexLazyRoute = ToolIndexLazyRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => ToolRouteRoute,
 } as any).lazy(() => import('./routes/tool/index.lazy').then((d) => d.Route))
-
-const SettingIndexLazyRoute = SettingIndexLazyImport.update({
+const SettingIndexLazyRoute = SettingIndexLazyRouteImport.update({
   id: '/setting/',
   path: '/setting/',
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/setting/index.lazy').then((d) => d.Route))
-
-const EtcIndexLazyRoute = EtcIndexLazyImport.update({
+const EtcIndexLazyRoute = EtcIndexLazyRouteImport.update({
   id: '/etc/',
   path: '/etc/',
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/etc/index.lazy').then((d) => d.Route))
-
-const DocIndexLazyRoute = DocIndexLazyImport.update({
+const DocIndexLazyRoute = DocIndexLazyRouteImport.update({
   id: '/doc/',
   path: '/doc/',
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/doc/index.lazy').then((d) => d.Route))
-
-const DashboardIndexLazyRoute = DashboardIndexLazyImport.update({
+const DashboardIndexLazyRoute = DashboardIndexLazyRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => DashboardRouteRoute,
 } as any).lazy(() =>
   import('./routes/dashboard/index.lazy').then((d) => d.Route),
 )
-
-const CommentIndexLazyRoute = CommentIndexLazyImport.update({
+const CommentIndexLazyRoute = CommentIndexLazyRouteImport.update({
   id: '/comment/',
   path: '/comment/',
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/comment/index.lazy').then((d) => d.Route))
-
-const ToolSdkLazyRoute = ToolSdkLazyImport.update({
+const ToolSdkLazyRoute = ToolSdkLazyRouteImport.update({
   id: '/sdk',
   path: '/sdk',
   getParentRoute: () => ToolRouteRoute,
 } as any).lazy(() => import('./routes/tool/sdk.lazy').then((d) => d.Route))
-
-const ToolLpcLazyRoute = ToolLpcLazyImport.update({
+const ToolLpcLazyRoute = ToolLpcLazyRouteImport.update({
   id: '/lpc',
   path: '/lpc',
   getParentRoute: () => ToolRouteRoute,
 } as any).lazy(() => import('./routes/tool/lpc.lazy').then((d) => d.Route))
-
-const ToolEtcPakLazyRoute = ToolEtcPakLazyImport.update({
+const ToolEtcPakLazyRoute = ToolEtcPakLazyRouteImport.update({
   id: '/etc-pak',
   path: '/etc-pak',
   getParentRoute: () => ToolRouteRoute,
 } as any).lazy(() => import('./routes/tool/etc-pak.lazy').then((d) => d.Route))
-
-const DashboardTellLazyRoute = DashboardTellLazyImport.update({
+const DashboardTellLazyRoute = DashboardTellLazyRouteImport.update({
   id: '/tell',
   path: '/tell',
   getParentRoute: () => DashboardRouteRoute,
 } as any).lazy(() =>
   import('./routes/dashboard/tell.lazy').then((d) => d.Route),
 )
-
-const DashboardGiftMailLazyRoute = DashboardGiftMailLazyImport.update({
+const DashboardGiftMailLazyRoute = DashboardGiftMailLazyRouteImport.update({
   id: '/gift-mail',
   path: '/gift-mail',
   getParentRoute: () => DashboardRouteRoute,
 } as any).lazy(() =>
   import('./routes/dashboard/gift-mail.lazy').then((d) => d.Route),
 )
-
-const AuthRegLazyRoute = AuthRegLazyImport.update({
+const AuthRegLazyRoute = AuthRegLazyRouteImport.update({
   id: '/reg',
   path: '/reg',
   getParentRoute: () => AuthRouteRoute,
 } as any).lazy(() => import('./routes/auth/reg.lazy').then((d) => d.Route))
-
-const AuthLoginLazyRoute = AuthLoginLazyImport.update({
+const AuthLoginLazyRoute = AuthLoginLazyRouteImport.update({
   id: '/login',
   path: '/login',
   getParentRoute: () => AuthRouteRoute,
 } as any).lazy(() => import('./routes/auth/login.lazy').then((d) => d.Route))
-
-const RoleGidRouteRoute = RoleGidRouteImport.update({
+const RoleGidRouteRoute = RoleGidRouteRouteImport.update({
   id: '/role/$gid',
   path: '/role/$gid',
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => rootRouteImport,
 } as any)
-
-const RoleGidIndexLazyRoute = RoleGidIndexLazyImport.update({
+const RoleGidIndexLazyRoute = RoleGidIndexLazyRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => RoleGidRouteRoute,
 } as any).lazy(() =>
   import('./routes/role/$gid/index.lazy').then((d) => d.Route),
 )
-
-const DashboardRolesIndexLazyRoute = DashboardRolesIndexLazyImport.update({
+const DashboardRolesIndexLazyRoute = DashboardRolesIndexLazyRouteImport.update({
   id: '/roles/',
   path: '/roles/',
   getParentRoute: () => DashboardRouteRoute,
 } as any).lazy(() =>
   import('./routes/dashboard/roles/index.lazy').then((d) => d.Route),
 )
-
-const DashboardOtherIndexLazyRoute = DashboardOtherIndexLazyImport.update({
+const DashboardOtherIndexLazyRoute = DashboardOtherIndexLazyRouteImport.update({
   id: '/other/',
   path: '/other/',
   getParentRoute: () => DashboardRouteRoute,
 } as any).lazy(() =>
   import('./routes/dashboard/other/index.lazy').then((d) => d.Route),
 )
-
-const DashboardMailIndexLazyRoute = DashboardMailIndexLazyImport.update({
+const DashboardMailIndexLazyRoute = DashboardMailIndexLazyRouteImport.update({
   id: '/mail/',
   path: '/mail/',
   getParentRoute: () => DashboardRouteRoute,
 } as any).lazy(() =>
   import('./routes/dashboard/mail/index.lazy').then((d) => d.Route),
 )
-
-const DashboardDummyIndexLazyRoute = DashboardDummyIndexLazyImport.update({
+const DashboardDummyIndexLazyRoute = DashboardDummyIndexLazyRouteImport.update({
   id: '/dummy/',
   path: '/dummy/',
   getParentRoute: () => DashboardRouteRoute,
 } as any).lazy(() =>
   import('./routes/dashboard/dummy/index.lazy').then((d) => d.Route),
 )
-
-const DashboardDaohengIndexLazyRoute = DashboardDaohengIndexLazyImport.update({
-  id: '/daoheng/',
-  path: '/daoheng/',
-  getParentRoute: () => DashboardRouteRoute,
-} as any).lazy(() =>
-  import('./routes/dashboard/daoheng/index.lazy').then((d) => d.Route),
-)
-
+const DashboardDaohengIndexLazyRoute =
+  DashboardDaohengIndexLazyRouteImport.update({
+    id: '/daoheng/',
+    path: '/daoheng/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/dashboard/daoheng/index.lazy').then((d) => d.Route),
+  )
 const DashboardCustomMailIndexLazyRoute =
-  DashboardCustomMailIndexLazyImport.update({
+  DashboardCustomMailIndexLazyRouteImport.update({
     id: '/custom-mail/',
     path: '/custom-mail/',
     getParentRoute: () => DashboardRouteRoute,
   } as any).lazy(() =>
     import('./routes/dashboard/custom-mail/index.lazy').then((d) => d.Route),
   )
-
-const DashboardCleanIndexLazyRoute = DashboardCleanIndexLazyImport.update({
+const DashboardCleanIndexLazyRoute = DashboardCleanIndexLazyRouteImport.update({
   id: '/clean/',
   path: '/clean/',
   getParentRoute: () => DashboardRouteRoute,
 } as any).lazy(() =>
   import('./routes/dashboard/clean/index.lazy').then((d) => d.Route),
 )
-
-const DashboardChatIndexLazyRoute = DashboardChatIndexLazyImport.update({
+const DashboardChatIndexLazyRoute = DashboardChatIndexLazyRouteImport.update({
   id: '/chat/',
   path: '/chat/',
   getParentRoute: () => DashboardRouteRoute,
 } as any).lazy(() =>
   import('./routes/dashboard/chat/index.lazy').then((d) => d.Route),
 )
-
 const DashboardBatchSendIndexLazyRoute =
-  DashboardBatchSendIndexLazyImport.update({
+  DashboardBatchSendIndexLazyRouteImport.update({
     id: '/batch-send/',
     path: '/batch-send/',
     getParentRoute: () => DashboardRouteRoute,
   } as any).lazy(() =>
     import('./routes/dashboard/batch-send/index.lazy').then((d) => d.Route),
   )
-
 const DashboardActionRecordIndexLazyRoute =
-  DashboardActionRecordIndexLazyImport.update({
+  DashboardActionRecordIndexLazyRouteImport.update({
     id: '/action-record/',
     path: '/action-record/',
     getParentRoute: () => DashboardRouteRoute,
   } as any).lazy(() =>
     import('./routes/dashboard/action-record/index.lazy').then((d) => d.Route),
   )
-
-const DashboardAccountIndexLazyRoute = DashboardAccountIndexLazyImport.update({
-  id: '/account/',
-  path: '/account/',
-  getParentRoute: () => DashboardRouteRoute,
-} as any).lazy(() =>
-  import('./routes/dashboard/account/index.lazy').then((d) => d.Route),
-)
-
-const RoleGidInfoContentRoute = RoleGidInfoContentImport.update({
+const DashboardAccountIndexLazyRoute =
+  DashboardAccountIndexLazyRouteImport.update({
+    id: '/account/',
+    path: '/account/',
+    getParentRoute: () => DashboardRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/dashboard/account/index.lazy').then((d) => d.Route),
+  )
+const RoleGidInfoContentRoute = RoleGidInfoContentRouteImport.update({
   id: '/info-content',
   path: '/info-content',
   getParentRoute: () => RoleGidRouteRoute,
 } as any)
-
-const RoleGidBaggageRouteRoute = RoleGidBaggageRouteImport.update({
+const RoleGidBaggageRouteRoute = RoleGidBaggageRouteRouteImport.update({
   id: '/baggage',
   path: '/baggage',
   getParentRoute: () => RoleGidRouteRoute,
 } as any)
-
-const RoleGidPetIndexLazyRoute = RoleGidPetIndexLazyImport.update({
+const RoleGidPetIndexLazyRoute = RoleGidPetIndexLazyRouteImport.update({
   id: '/pet/',
   path: '/pet/',
   getParentRoute: () => RoleGidRouteRoute,
 } as any).lazy(() =>
   import('./routes/role/$gid/pet/index.lazy').then((d) => d.Route),
 )
-
-const RoleGidMailIndexLazyRoute = RoleGidMailIndexLazyImport.update({
+const RoleGidMailIndexLazyRoute = RoleGidMailIndexLazyRouteImport.update({
   id: '/mail/',
   path: '/mail/',
   getParentRoute: () => RoleGidRouteRoute,
 } as any).lazy(() =>
   import('./routes/role/$gid/mail/index.lazy').then((d) => d.Route),
 )
-
-const RoleGidChatIndexLazyRoute = RoleGidChatIndexLazyImport.update({
+const RoleGidChatIndexLazyRoute = RoleGidChatIndexLazyRouteImport.update({
   id: '/chat/',
   path: '/chat/',
   getParentRoute: () => RoleGidRouteRoute,
 } as any).lazy(() =>
   import('./routes/role/$gid/chat/index.lazy').then((d) => d.Route),
 )
-
-const RoleGidWuhunIndexRoute = RoleGidWuhunIndexImport.update({
+const RoleGidWuhunIndexRoute = RoleGidWuhunIndexRouteImport.update({
   id: '/wuhun/',
   path: '/wuhun/',
   getParentRoute: () => RoleGidRouteRoute,
 } as any)
-
-const RoleGidTaiyinIndexRoute = RoleGidTaiyinIndexImport.update({
+const RoleGidTaiyinIndexRoute = RoleGidTaiyinIndexRouteImport.update({
   id: '/taiyin/',
   path: '/taiyin/',
   getParentRoute: () => RoleGidRouteRoute,
 } as any)
-
-const RoleGidChildIndexRoute = RoleGidChildIndexImport.update({
+const RoleGidChildIndexRoute = RoleGidChildIndexRouteImport.update({
   id: '/child/',
   path: '/child/',
   getParentRoute: () => RoleGidRouteRoute,
 } as any)
-
-const RoleGidBaggageIndexRoute = RoleGidBaggageIndexImport.update({
+const RoleGidBaggageIndexRoute = RoleGidBaggageIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => RoleGidBaggageRouteRoute,
 } as any)
-
 const RoleGidBaggageSendEquipmentRoute =
-  RoleGidBaggageSendEquipmentImport.update({
+  RoleGidBaggageSendEquipmentRouteImport.update({
     id: '/send-equipment',
     path: '/send-equipment',
     getParentRoute: () => RoleGidBaggageRouteRoute,
   } as any)
-
 const RoleGidBaggageSendJewelryIndexRoute =
-  RoleGidBaggageSendJewelryIndexImport.update({
+  RoleGidBaggageSendJewelryIndexRouteImport.update({
     id: '/send-jewelry/',
     path: '/send-jewelry/',
     getParentRoute: () => RoleGidBaggageRouteRoute,
   } as any)
-
 const RoleGidBaggageSendHorcruxIndexRoute =
-  RoleGidBaggageSendHorcruxIndexImport.update({
+  RoleGidBaggageSendHorcruxIndexRouteImport.update({
     id: '/send-horcrux/',
     path: '/send-horcrux/',
     getParentRoute: () => RoleGidBaggageRouteRoute,
   } as any)
-
 const RoleGidBaggageContentEditorIndexRoute =
-  RoleGidBaggageContentEditorIndexImport.update({
+  RoleGidBaggageContentEditorIndexRouteImport.update({
     id: '/content-editor/',
     path: '/content-editor/',
     getParentRoute: () => RoleGidBaggageRouteRoute,
   } as any)
-
-// Populate the FileRoutesByPath interface
-
-declare module '@tanstack/react-router' {
-  interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexImport
-      parentRoute: typeof rootRoute
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRoute
-    }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
-      parentRoute: typeof rootRoute
-    }
-    '/tool': {
-      id: '/tool'
-      path: '/tool'
-      fullPath: '/tool'
-      preLoaderRoute: typeof ToolRouteImport
-      parentRoute: typeof rootRoute
-    }
-    '/about': {
-      id: '/about'
-      path: '/about'
-      fullPath: '/about'
-      preLoaderRoute: typeof AboutImport
-      parentRoute: typeof rootRoute
-    }
-    '/role/$gid': {
-      id: '/role/$gid'
-      path: '/role/$gid'
-      fullPath: '/role/$gid'
-      preLoaderRoute: typeof RoleGidRouteImport
-      parentRoute: typeof rootRoute
-    }
-    '/auth/login': {
-      id: '/auth/login'
-      path: '/login'
-      fullPath: '/auth/login'
-      preLoaderRoute: typeof AuthLoginLazyImport
-      parentRoute: typeof AuthRouteImport
-    }
-    '/auth/reg': {
-      id: '/auth/reg'
-      path: '/reg'
-      fullPath: '/auth/reg'
-      preLoaderRoute: typeof AuthRegLazyImport
-      parentRoute: typeof AuthRouteImport
-    }
-    '/dashboard/gift-mail': {
-      id: '/dashboard/gift-mail'
-      path: '/gift-mail'
-      fullPath: '/dashboard/gift-mail'
-      preLoaderRoute: typeof DashboardGiftMailLazyImport
-      parentRoute: typeof DashboardRouteImport
-    }
-    '/dashboard/tell': {
-      id: '/dashboard/tell'
-      path: '/tell'
-      fullPath: '/dashboard/tell'
-      preLoaderRoute: typeof DashboardTellLazyImport
-      parentRoute: typeof DashboardRouteImport
-    }
-    '/tool/etc-pak': {
-      id: '/tool/etc-pak'
-      path: '/etc-pak'
-      fullPath: '/tool/etc-pak'
-      preLoaderRoute: typeof ToolEtcPakLazyImport
-      parentRoute: typeof ToolRouteImport
-    }
-    '/tool/lpc': {
-      id: '/tool/lpc'
-      path: '/lpc'
-      fullPath: '/tool/lpc'
-      preLoaderRoute: typeof ToolLpcLazyImport
-      parentRoute: typeof ToolRouteImport
-    }
-    '/tool/sdk': {
-      id: '/tool/sdk'
-      path: '/sdk'
-      fullPath: '/tool/sdk'
-      preLoaderRoute: typeof ToolSdkLazyImport
-      parentRoute: typeof ToolRouteImport
-    }
-    '/comment/': {
-      id: '/comment/'
-      path: '/comment'
-      fullPath: '/comment'
-      preLoaderRoute: typeof CommentIndexLazyImport
-      parentRoute: typeof rootRoute
-    }
-    '/dashboard/': {
-      id: '/dashboard/'
-      path: '/'
-      fullPath: '/dashboard/'
-      preLoaderRoute: typeof DashboardIndexLazyImport
-      parentRoute: typeof DashboardRouteImport
-    }
-    '/doc/': {
-      id: '/doc/'
-      path: '/doc'
-      fullPath: '/doc'
-      preLoaderRoute: typeof DocIndexLazyImport
-      parentRoute: typeof rootRoute
-    }
-    '/etc/': {
-      id: '/etc/'
-      path: '/etc'
-      fullPath: '/etc'
-      preLoaderRoute: typeof EtcIndexLazyImport
-      parentRoute: typeof rootRoute
-    }
-    '/setting/': {
-      id: '/setting/'
-      path: '/setting'
-      fullPath: '/setting'
-      preLoaderRoute: typeof SettingIndexLazyImport
-      parentRoute: typeof rootRoute
-    }
-    '/tool/': {
-      id: '/tool/'
-      path: '/'
-      fullPath: '/tool/'
-      preLoaderRoute: typeof ToolIndexLazyImport
-      parentRoute: typeof ToolRouteImport
-    }
-    '/role/$gid/baggage': {
-      id: '/role/$gid/baggage'
-      path: '/baggage'
-      fullPath: '/role/$gid/baggage'
-      preLoaderRoute: typeof RoleGidBaggageRouteImport
-      parentRoute: typeof RoleGidRouteImport
-    }
-    '/role/$gid/info-content': {
-      id: '/role/$gid/info-content'
-      path: '/info-content'
-      fullPath: '/role/$gid/info-content'
-      preLoaderRoute: typeof RoleGidInfoContentImport
-      parentRoute: typeof RoleGidRouteImport
-    }
-    '/dashboard/account/': {
-      id: '/dashboard/account/'
-      path: '/account'
-      fullPath: '/dashboard/account'
-      preLoaderRoute: typeof DashboardAccountIndexLazyImport
-      parentRoute: typeof DashboardRouteImport
-    }
-    '/dashboard/action-record/': {
-      id: '/dashboard/action-record/'
-      path: '/action-record'
-      fullPath: '/dashboard/action-record'
-      preLoaderRoute: typeof DashboardActionRecordIndexLazyImport
-      parentRoute: typeof DashboardRouteImport
-    }
-    '/dashboard/batch-send/': {
-      id: '/dashboard/batch-send/'
-      path: '/batch-send'
-      fullPath: '/dashboard/batch-send'
-      preLoaderRoute: typeof DashboardBatchSendIndexLazyImport
-      parentRoute: typeof DashboardRouteImport
-    }
-    '/dashboard/chat/': {
-      id: '/dashboard/chat/'
-      path: '/chat'
-      fullPath: '/dashboard/chat'
-      preLoaderRoute: typeof DashboardChatIndexLazyImport
-      parentRoute: typeof DashboardRouteImport
-    }
-    '/dashboard/clean/': {
-      id: '/dashboard/clean/'
-      path: '/clean'
-      fullPath: '/dashboard/clean'
-      preLoaderRoute: typeof DashboardCleanIndexLazyImport
-      parentRoute: typeof DashboardRouteImport
-    }
-    '/dashboard/custom-mail/': {
-      id: '/dashboard/custom-mail/'
-      path: '/custom-mail'
-      fullPath: '/dashboard/custom-mail'
-      preLoaderRoute: typeof DashboardCustomMailIndexLazyImport
-      parentRoute: typeof DashboardRouteImport
-    }
-    '/dashboard/daoheng/': {
-      id: '/dashboard/daoheng/'
-      path: '/daoheng'
-      fullPath: '/dashboard/daoheng'
-      preLoaderRoute: typeof DashboardDaohengIndexLazyImport
-      parentRoute: typeof DashboardRouteImport
-    }
-    '/dashboard/dummy/': {
-      id: '/dashboard/dummy/'
-      path: '/dummy'
-      fullPath: '/dashboard/dummy'
-      preLoaderRoute: typeof DashboardDummyIndexLazyImport
-      parentRoute: typeof DashboardRouteImport
-    }
-    '/dashboard/mail/': {
-      id: '/dashboard/mail/'
-      path: '/mail'
-      fullPath: '/dashboard/mail'
-      preLoaderRoute: typeof DashboardMailIndexLazyImport
-      parentRoute: typeof DashboardRouteImport
-    }
-    '/dashboard/other/': {
-      id: '/dashboard/other/'
-      path: '/other'
-      fullPath: '/dashboard/other'
-      preLoaderRoute: typeof DashboardOtherIndexLazyImport
-      parentRoute: typeof DashboardRouteImport
-    }
-    '/dashboard/roles/': {
-      id: '/dashboard/roles/'
-      path: '/roles'
-      fullPath: '/dashboard/roles'
-      preLoaderRoute: typeof DashboardRolesIndexLazyImport
-      parentRoute: typeof DashboardRouteImport
-    }
-    '/role/$gid/': {
-      id: '/role/$gid/'
-      path: '/'
-      fullPath: '/role/$gid/'
-      preLoaderRoute: typeof RoleGidIndexLazyImport
-      parentRoute: typeof RoleGidRouteImport
-    }
-    '/role/$gid/baggage/send-equipment': {
-      id: '/role/$gid/baggage/send-equipment'
-      path: '/send-equipment'
-      fullPath: '/role/$gid/baggage/send-equipment'
-      preLoaderRoute: typeof RoleGidBaggageSendEquipmentImport
-      parentRoute: typeof RoleGidBaggageRouteImport
-    }
-    '/role/$gid/baggage/': {
-      id: '/role/$gid/baggage/'
-      path: '/'
-      fullPath: '/role/$gid/baggage/'
-      preLoaderRoute: typeof RoleGidBaggageIndexImport
-      parentRoute: typeof RoleGidBaggageRouteImport
-    }
-    '/role/$gid/child/': {
-      id: '/role/$gid/child/'
-      path: '/child'
-      fullPath: '/role/$gid/child'
-      preLoaderRoute: typeof RoleGidChildIndexImport
-      parentRoute: typeof RoleGidRouteImport
-    }
-    '/role/$gid/taiyin/': {
-      id: '/role/$gid/taiyin/'
-      path: '/taiyin'
-      fullPath: '/role/$gid/taiyin'
-      preLoaderRoute: typeof RoleGidTaiyinIndexImport
-      parentRoute: typeof RoleGidRouteImport
-    }
-    '/role/$gid/wuhun/': {
-      id: '/role/$gid/wuhun/'
-      path: '/wuhun'
-      fullPath: '/role/$gid/wuhun'
-      preLoaderRoute: typeof RoleGidWuhunIndexImport
-      parentRoute: typeof RoleGidRouteImport
-    }
-    '/role/$gid/chat/': {
-      id: '/role/$gid/chat/'
-      path: '/chat'
-      fullPath: '/role/$gid/chat'
-      preLoaderRoute: typeof RoleGidChatIndexLazyImport
-      parentRoute: typeof RoleGidRouteImport
-    }
-    '/role/$gid/mail/': {
-      id: '/role/$gid/mail/'
-      path: '/mail'
-      fullPath: '/role/$gid/mail'
-      preLoaderRoute: typeof RoleGidMailIndexLazyImport
-      parentRoute: typeof RoleGidRouteImport
-    }
-    '/role/$gid/pet/': {
-      id: '/role/$gid/pet/'
-      path: '/pet'
-      fullPath: '/role/$gid/pet'
-      preLoaderRoute: typeof RoleGidPetIndexLazyImport
-      parentRoute: typeof RoleGidRouteImport
-    }
-    '/role/$gid/baggage/content-editor/': {
-      id: '/role/$gid/baggage/content-editor/'
-      path: '/content-editor'
-      fullPath: '/role/$gid/baggage/content-editor'
-      preLoaderRoute: typeof RoleGidBaggageContentEditorIndexImport
-      parentRoute: typeof RoleGidBaggageRouteImport
-    }
-    '/role/$gid/baggage/send-horcrux/': {
-      id: '/role/$gid/baggage/send-horcrux/'
-      path: '/send-horcrux'
-      fullPath: '/role/$gid/baggage/send-horcrux'
-      preLoaderRoute: typeof RoleGidBaggageSendHorcruxIndexImport
-      parentRoute: typeof RoleGidBaggageRouteImport
-    }
-    '/role/$gid/baggage/send-jewelry/': {
-      id: '/role/$gid/baggage/send-jewelry/'
-      path: '/send-jewelry'
-      fullPath: '/role/$gid/baggage/send-jewelry'
-      preLoaderRoute: typeof RoleGidBaggageSendJewelryIndexImport
-      parentRoute: typeof RoleGidBaggageRouteImport
-    }
-  }
-}
-
-// Create and export the route tree
-
-interface AuthRouteRouteChildren {
-  AuthLoginLazyRoute: typeof AuthLoginLazyRoute
-  AuthRegLazyRoute: typeof AuthRegLazyRoute
-}
-
-const AuthRouteRouteChildren: AuthRouteRouteChildren = {
-  AuthLoginLazyRoute: AuthLoginLazyRoute,
-  AuthRegLazyRoute: AuthRegLazyRoute,
-}
-
-const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
-  AuthRouteRouteChildren,
-)
-
-interface DashboardRouteRouteChildren {
-  DashboardGiftMailLazyRoute: typeof DashboardGiftMailLazyRoute
-  DashboardTellLazyRoute: typeof DashboardTellLazyRoute
-  DashboardIndexLazyRoute: typeof DashboardIndexLazyRoute
-  DashboardAccountIndexLazyRoute: typeof DashboardAccountIndexLazyRoute
-  DashboardActionRecordIndexLazyRoute: typeof DashboardActionRecordIndexLazyRoute
-  DashboardBatchSendIndexLazyRoute: typeof DashboardBatchSendIndexLazyRoute
-  DashboardChatIndexLazyRoute: typeof DashboardChatIndexLazyRoute
-  DashboardCleanIndexLazyRoute: typeof DashboardCleanIndexLazyRoute
-  DashboardCustomMailIndexLazyRoute: typeof DashboardCustomMailIndexLazyRoute
-  DashboardDaohengIndexLazyRoute: typeof DashboardDaohengIndexLazyRoute
-  DashboardDummyIndexLazyRoute: typeof DashboardDummyIndexLazyRoute
-  DashboardMailIndexLazyRoute: typeof DashboardMailIndexLazyRoute
-  DashboardOtherIndexLazyRoute: typeof DashboardOtherIndexLazyRoute
-  DashboardRolesIndexLazyRoute: typeof DashboardRolesIndexLazyRoute
-}
-
-const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
-  DashboardGiftMailLazyRoute: DashboardGiftMailLazyRoute,
-  DashboardTellLazyRoute: DashboardTellLazyRoute,
-  DashboardIndexLazyRoute: DashboardIndexLazyRoute,
-  DashboardAccountIndexLazyRoute: DashboardAccountIndexLazyRoute,
-  DashboardActionRecordIndexLazyRoute: DashboardActionRecordIndexLazyRoute,
-  DashboardBatchSendIndexLazyRoute: DashboardBatchSendIndexLazyRoute,
-  DashboardChatIndexLazyRoute: DashboardChatIndexLazyRoute,
-  DashboardCleanIndexLazyRoute: DashboardCleanIndexLazyRoute,
-  DashboardCustomMailIndexLazyRoute: DashboardCustomMailIndexLazyRoute,
-  DashboardDaohengIndexLazyRoute: DashboardDaohengIndexLazyRoute,
-  DashboardDummyIndexLazyRoute: DashboardDummyIndexLazyRoute,
-  DashboardMailIndexLazyRoute: DashboardMailIndexLazyRoute,
-  DashboardOtherIndexLazyRoute: DashboardOtherIndexLazyRoute,
-  DashboardRolesIndexLazyRoute: DashboardRolesIndexLazyRoute,
-}
-
-const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
-  DashboardRouteRouteChildren,
-)
-
-interface ToolRouteRouteChildren {
-  ToolEtcPakLazyRoute: typeof ToolEtcPakLazyRoute
-  ToolLpcLazyRoute: typeof ToolLpcLazyRoute
-  ToolSdkLazyRoute: typeof ToolSdkLazyRoute
-  ToolIndexLazyRoute: typeof ToolIndexLazyRoute
-}
-
-const ToolRouteRouteChildren: ToolRouteRouteChildren = {
-  ToolEtcPakLazyRoute: ToolEtcPakLazyRoute,
-  ToolLpcLazyRoute: ToolLpcLazyRoute,
-  ToolSdkLazyRoute: ToolSdkLazyRoute,
-  ToolIndexLazyRoute: ToolIndexLazyRoute,
-}
-
-const ToolRouteRouteWithChildren = ToolRouteRoute._addFileChildren(
-  ToolRouteRouteChildren,
-)
-
-interface RoleGidBaggageRouteRouteChildren {
-  RoleGidBaggageSendEquipmentRoute: typeof RoleGidBaggageSendEquipmentRoute
-  RoleGidBaggageIndexRoute: typeof RoleGidBaggageIndexRoute
-  RoleGidBaggageContentEditorIndexRoute: typeof RoleGidBaggageContentEditorIndexRoute
-  RoleGidBaggageSendHorcruxIndexRoute: typeof RoleGidBaggageSendHorcruxIndexRoute
-  RoleGidBaggageSendJewelryIndexRoute: typeof RoleGidBaggageSendJewelryIndexRoute
-}
-
-const RoleGidBaggageRouteRouteChildren: RoleGidBaggageRouteRouteChildren = {
-  RoleGidBaggageSendEquipmentRoute: RoleGidBaggageSendEquipmentRoute,
-  RoleGidBaggageIndexRoute: RoleGidBaggageIndexRoute,
-  RoleGidBaggageContentEditorIndexRoute: RoleGidBaggageContentEditorIndexRoute,
-  RoleGidBaggageSendHorcruxIndexRoute: RoleGidBaggageSendHorcruxIndexRoute,
-  RoleGidBaggageSendJewelryIndexRoute: RoleGidBaggageSendJewelryIndexRoute,
-}
-
-const RoleGidBaggageRouteRouteWithChildren =
-  RoleGidBaggageRouteRoute._addFileChildren(RoleGidBaggageRouteRouteChildren)
-
-interface RoleGidRouteRouteChildren {
-  RoleGidBaggageRouteRoute: typeof RoleGidBaggageRouteRouteWithChildren
-  RoleGidInfoContentRoute: typeof RoleGidInfoContentRoute
-  RoleGidIndexLazyRoute: typeof RoleGidIndexLazyRoute
-  RoleGidChildIndexRoute: typeof RoleGidChildIndexRoute
-  RoleGidTaiyinIndexRoute: typeof RoleGidTaiyinIndexRoute
-  RoleGidWuhunIndexRoute: typeof RoleGidWuhunIndexRoute
-  RoleGidChatIndexLazyRoute: typeof RoleGidChatIndexLazyRoute
-  RoleGidMailIndexLazyRoute: typeof RoleGidMailIndexLazyRoute
-  RoleGidPetIndexLazyRoute: typeof RoleGidPetIndexLazyRoute
-}
-
-const RoleGidRouteRouteChildren: RoleGidRouteRouteChildren = {
-  RoleGidBaggageRouteRoute: RoleGidBaggageRouteRouteWithChildren,
-  RoleGidInfoContentRoute: RoleGidInfoContentRoute,
-  RoleGidIndexLazyRoute: RoleGidIndexLazyRoute,
-  RoleGidChildIndexRoute: RoleGidChildIndexRoute,
-  RoleGidTaiyinIndexRoute: RoleGidTaiyinIndexRoute,
-  RoleGidWuhunIndexRoute: RoleGidWuhunIndexRoute,
-  RoleGidChatIndexLazyRoute: RoleGidChatIndexLazyRoute,
-  RoleGidMailIndexLazyRoute: RoleGidMailIndexLazyRoute,
-  RoleGidPetIndexLazyRoute: RoleGidPetIndexLazyRoute,
-}
-
-const RoleGidRouteRouteWithChildren = RoleGidRouteRoute._addFileChildren(
-  RoleGidRouteRouteChildren,
-)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -856,7 +385,6 @@ export interface FileRoutesByFullPath {
   '/role/$gid/baggage/send-horcrux': typeof RoleGidBaggageSendHorcruxIndexRoute
   '/role/$gid/baggage/send-jewelry': typeof RoleGidBaggageSendJewelryIndexRoute
 }
-
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
@@ -899,9 +427,8 @@ export interface FileRoutesByTo {
   '/role/$gid/baggage/send-horcrux': typeof RoleGidBaggageSendHorcruxIndexRoute
   '/role/$gid/baggage/send-jewelry': typeof RoleGidBaggageSendJewelryIndexRoute
 }
-
 export interface FileRoutesById {
-  __root__: typeof rootRoute
+  __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
   '/dashboard': typeof DashboardRouteRouteWithChildren
@@ -947,7 +474,6 @@ export interface FileRoutesById {
   '/role/$gid/baggage/send-horcrux/': typeof RoleGidBaggageSendHorcruxIndexRoute
   '/role/$gid/baggage/send-jewelry/': typeof RoleGidBaggageSendJewelryIndexRoute
 }
-
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
@@ -1085,7 +611,6 @@ export interface FileRouteTypes {
     | '/role/$gid/baggage/send-jewelry/'
   fileRoutesById: FileRoutesById
 }
-
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
@@ -1099,6 +624,436 @@ export interface RootRouteChildren {
   SettingIndexLazyRoute: typeof SettingIndexLazyRoute
 }
 
+declare module '@tanstack/react-router' {
+  interface FileRoutesByPath {
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tool': {
+      id: '/tool'
+      path: '/tool'
+      fullPath: '/tool'
+      preLoaderRoute: typeof ToolRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tool/': {
+      id: '/tool/'
+      path: '/'
+      fullPath: '/tool/'
+      preLoaderRoute: typeof ToolIndexLazyRouteImport
+      parentRoute: typeof ToolRouteRoute
+    }
+    '/setting/': {
+      id: '/setting/'
+      path: '/setting'
+      fullPath: '/setting'
+      preLoaderRoute: typeof SettingIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/etc/': {
+      id: '/etc/'
+      path: '/etc'
+      fullPath: '/etc'
+      preLoaderRoute: typeof EtcIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/doc/': {
+      id: '/doc/'
+      path: '/doc'
+      fullPath: '/doc'
+      preLoaderRoute: typeof DocIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/': {
+      id: '/dashboard/'
+      path: '/'
+      fullPath: '/dashboard/'
+      preLoaderRoute: typeof DashboardIndexLazyRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/comment/': {
+      id: '/comment/'
+      path: '/comment'
+      fullPath: '/comment'
+      preLoaderRoute: typeof CommentIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tool/sdk': {
+      id: '/tool/sdk'
+      path: '/sdk'
+      fullPath: '/tool/sdk'
+      preLoaderRoute: typeof ToolSdkLazyRouteImport
+      parentRoute: typeof ToolRouteRoute
+    }
+    '/tool/lpc': {
+      id: '/tool/lpc'
+      path: '/lpc'
+      fullPath: '/tool/lpc'
+      preLoaderRoute: typeof ToolLpcLazyRouteImport
+      parentRoute: typeof ToolRouteRoute
+    }
+    '/tool/etc-pak': {
+      id: '/tool/etc-pak'
+      path: '/etc-pak'
+      fullPath: '/tool/etc-pak'
+      preLoaderRoute: typeof ToolEtcPakLazyRouteImport
+      parentRoute: typeof ToolRouteRoute
+    }
+    '/dashboard/tell': {
+      id: '/dashboard/tell'
+      path: '/tell'
+      fullPath: '/dashboard/tell'
+      preLoaderRoute: typeof DashboardTellLazyRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/gift-mail': {
+      id: '/dashboard/gift-mail'
+      path: '/gift-mail'
+      fullPath: '/dashboard/gift-mail'
+      preLoaderRoute: typeof DashboardGiftMailLazyRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/auth/reg': {
+      id: '/auth/reg'
+      path: '/reg'
+      fullPath: '/auth/reg'
+      preLoaderRoute: typeof AuthRegLazyRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/auth/login': {
+      id: '/auth/login'
+      path: '/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof AuthLoginLazyRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    '/role/$gid': {
+      id: '/role/$gid'
+      path: '/role/$gid'
+      fullPath: '/role/$gid'
+      preLoaderRoute: typeof RoleGidRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/role/$gid/': {
+      id: '/role/$gid/'
+      path: '/'
+      fullPath: '/role/$gid/'
+      preLoaderRoute: typeof RoleGidIndexLazyRouteImport
+      parentRoute: typeof RoleGidRouteRoute
+    }
+    '/dashboard/roles/': {
+      id: '/dashboard/roles/'
+      path: '/roles'
+      fullPath: '/dashboard/roles'
+      preLoaderRoute: typeof DashboardRolesIndexLazyRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/other/': {
+      id: '/dashboard/other/'
+      path: '/other'
+      fullPath: '/dashboard/other'
+      preLoaderRoute: typeof DashboardOtherIndexLazyRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/mail/': {
+      id: '/dashboard/mail/'
+      path: '/mail'
+      fullPath: '/dashboard/mail'
+      preLoaderRoute: typeof DashboardMailIndexLazyRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/dummy/': {
+      id: '/dashboard/dummy/'
+      path: '/dummy'
+      fullPath: '/dashboard/dummy'
+      preLoaderRoute: typeof DashboardDummyIndexLazyRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/daoheng/': {
+      id: '/dashboard/daoheng/'
+      path: '/daoheng'
+      fullPath: '/dashboard/daoheng'
+      preLoaderRoute: typeof DashboardDaohengIndexLazyRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/custom-mail/': {
+      id: '/dashboard/custom-mail/'
+      path: '/custom-mail'
+      fullPath: '/dashboard/custom-mail'
+      preLoaderRoute: typeof DashboardCustomMailIndexLazyRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/clean/': {
+      id: '/dashboard/clean/'
+      path: '/clean'
+      fullPath: '/dashboard/clean'
+      preLoaderRoute: typeof DashboardCleanIndexLazyRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/chat/': {
+      id: '/dashboard/chat/'
+      path: '/chat'
+      fullPath: '/dashboard/chat'
+      preLoaderRoute: typeof DashboardChatIndexLazyRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/batch-send/': {
+      id: '/dashboard/batch-send/'
+      path: '/batch-send'
+      fullPath: '/dashboard/batch-send'
+      preLoaderRoute: typeof DashboardBatchSendIndexLazyRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/action-record/': {
+      id: '/dashboard/action-record/'
+      path: '/action-record'
+      fullPath: '/dashboard/action-record'
+      preLoaderRoute: typeof DashboardActionRecordIndexLazyRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/dashboard/account/': {
+      id: '/dashboard/account/'
+      path: '/account'
+      fullPath: '/dashboard/account'
+      preLoaderRoute: typeof DashboardAccountIndexLazyRouteImport
+      parentRoute: typeof DashboardRouteRoute
+    }
+    '/role/$gid/info-content': {
+      id: '/role/$gid/info-content'
+      path: '/info-content'
+      fullPath: '/role/$gid/info-content'
+      preLoaderRoute: typeof RoleGidInfoContentRouteImport
+      parentRoute: typeof RoleGidRouteRoute
+    }
+    '/role/$gid/baggage': {
+      id: '/role/$gid/baggage'
+      path: '/baggage'
+      fullPath: '/role/$gid/baggage'
+      preLoaderRoute: typeof RoleGidBaggageRouteRouteImport
+      parentRoute: typeof RoleGidRouteRoute
+    }
+    '/role/$gid/pet/': {
+      id: '/role/$gid/pet/'
+      path: '/pet'
+      fullPath: '/role/$gid/pet'
+      preLoaderRoute: typeof RoleGidPetIndexLazyRouteImport
+      parentRoute: typeof RoleGidRouteRoute
+    }
+    '/role/$gid/mail/': {
+      id: '/role/$gid/mail/'
+      path: '/mail'
+      fullPath: '/role/$gid/mail'
+      preLoaderRoute: typeof RoleGidMailIndexLazyRouteImport
+      parentRoute: typeof RoleGidRouteRoute
+    }
+    '/role/$gid/chat/': {
+      id: '/role/$gid/chat/'
+      path: '/chat'
+      fullPath: '/role/$gid/chat'
+      preLoaderRoute: typeof RoleGidChatIndexLazyRouteImport
+      parentRoute: typeof RoleGidRouteRoute
+    }
+    '/role/$gid/wuhun/': {
+      id: '/role/$gid/wuhun/'
+      path: '/wuhun'
+      fullPath: '/role/$gid/wuhun'
+      preLoaderRoute: typeof RoleGidWuhunIndexRouteImport
+      parentRoute: typeof RoleGidRouteRoute
+    }
+    '/role/$gid/taiyin/': {
+      id: '/role/$gid/taiyin/'
+      path: '/taiyin'
+      fullPath: '/role/$gid/taiyin'
+      preLoaderRoute: typeof RoleGidTaiyinIndexRouteImport
+      parentRoute: typeof RoleGidRouteRoute
+    }
+    '/role/$gid/child/': {
+      id: '/role/$gid/child/'
+      path: '/child'
+      fullPath: '/role/$gid/child'
+      preLoaderRoute: typeof RoleGidChildIndexRouteImport
+      parentRoute: typeof RoleGidRouteRoute
+    }
+    '/role/$gid/baggage/': {
+      id: '/role/$gid/baggage/'
+      path: '/'
+      fullPath: '/role/$gid/baggage/'
+      preLoaderRoute: typeof RoleGidBaggageIndexRouteImport
+      parentRoute: typeof RoleGidBaggageRouteRoute
+    }
+    '/role/$gid/baggage/send-equipment': {
+      id: '/role/$gid/baggage/send-equipment'
+      path: '/send-equipment'
+      fullPath: '/role/$gid/baggage/send-equipment'
+      preLoaderRoute: typeof RoleGidBaggageSendEquipmentRouteImport
+      parentRoute: typeof RoleGidBaggageRouteRoute
+    }
+    '/role/$gid/baggage/send-jewelry/': {
+      id: '/role/$gid/baggage/send-jewelry/'
+      path: '/send-jewelry'
+      fullPath: '/role/$gid/baggage/send-jewelry'
+      preLoaderRoute: typeof RoleGidBaggageSendJewelryIndexRouteImport
+      parentRoute: typeof RoleGidBaggageRouteRoute
+    }
+    '/role/$gid/baggage/send-horcrux/': {
+      id: '/role/$gid/baggage/send-horcrux/'
+      path: '/send-horcrux'
+      fullPath: '/role/$gid/baggage/send-horcrux'
+      preLoaderRoute: typeof RoleGidBaggageSendHorcruxIndexRouteImport
+      parentRoute: typeof RoleGidBaggageRouteRoute
+    }
+    '/role/$gid/baggage/content-editor/': {
+      id: '/role/$gid/baggage/content-editor/'
+      path: '/content-editor'
+      fullPath: '/role/$gid/baggage/content-editor'
+      preLoaderRoute: typeof RoleGidBaggageContentEditorIndexRouteImport
+      parentRoute: typeof RoleGidBaggageRouteRoute
+    }
+  }
+}
+
+interface AuthRouteRouteChildren {
+  AuthLoginLazyRoute: typeof AuthLoginLazyRoute
+  AuthRegLazyRoute: typeof AuthRegLazyRoute
+}
+
+const AuthRouteRouteChildren: AuthRouteRouteChildren = {
+  AuthLoginLazyRoute: AuthLoginLazyRoute,
+  AuthRegLazyRoute: AuthRegLazyRoute,
+}
+
+const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
+  AuthRouteRouteChildren,
+)
+
+interface DashboardRouteRouteChildren {
+  DashboardGiftMailLazyRoute: typeof DashboardGiftMailLazyRoute
+  DashboardTellLazyRoute: typeof DashboardTellLazyRoute
+  DashboardIndexLazyRoute: typeof DashboardIndexLazyRoute
+  DashboardAccountIndexLazyRoute: typeof DashboardAccountIndexLazyRoute
+  DashboardActionRecordIndexLazyRoute: typeof DashboardActionRecordIndexLazyRoute
+  DashboardBatchSendIndexLazyRoute: typeof DashboardBatchSendIndexLazyRoute
+  DashboardChatIndexLazyRoute: typeof DashboardChatIndexLazyRoute
+  DashboardCleanIndexLazyRoute: typeof DashboardCleanIndexLazyRoute
+  DashboardCustomMailIndexLazyRoute: typeof DashboardCustomMailIndexLazyRoute
+  DashboardDaohengIndexLazyRoute: typeof DashboardDaohengIndexLazyRoute
+  DashboardDummyIndexLazyRoute: typeof DashboardDummyIndexLazyRoute
+  DashboardMailIndexLazyRoute: typeof DashboardMailIndexLazyRoute
+  DashboardOtherIndexLazyRoute: typeof DashboardOtherIndexLazyRoute
+  DashboardRolesIndexLazyRoute: typeof DashboardRolesIndexLazyRoute
+}
+
+const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
+  DashboardGiftMailLazyRoute: DashboardGiftMailLazyRoute,
+  DashboardTellLazyRoute: DashboardTellLazyRoute,
+  DashboardIndexLazyRoute: DashboardIndexLazyRoute,
+  DashboardAccountIndexLazyRoute: DashboardAccountIndexLazyRoute,
+  DashboardActionRecordIndexLazyRoute: DashboardActionRecordIndexLazyRoute,
+  DashboardBatchSendIndexLazyRoute: DashboardBatchSendIndexLazyRoute,
+  DashboardChatIndexLazyRoute: DashboardChatIndexLazyRoute,
+  DashboardCleanIndexLazyRoute: DashboardCleanIndexLazyRoute,
+  DashboardCustomMailIndexLazyRoute: DashboardCustomMailIndexLazyRoute,
+  DashboardDaohengIndexLazyRoute: DashboardDaohengIndexLazyRoute,
+  DashboardDummyIndexLazyRoute: DashboardDummyIndexLazyRoute,
+  DashboardMailIndexLazyRoute: DashboardMailIndexLazyRoute,
+  DashboardOtherIndexLazyRoute: DashboardOtherIndexLazyRoute,
+  DashboardRolesIndexLazyRoute: DashboardRolesIndexLazyRoute,
+}
+
+const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
+  DashboardRouteRouteChildren,
+)
+
+interface ToolRouteRouteChildren {
+  ToolEtcPakLazyRoute: typeof ToolEtcPakLazyRoute
+  ToolLpcLazyRoute: typeof ToolLpcLazyRoute
+  ToolSdkLazyRoute: typeof ToolSdkLazyRoute
+  ToolIndexLazyRoute: typeof ToolIndexLazyRoute
+}
+
+const ToolRouteRouteChildren: ToolRouteRouteChildren = {
+  ToolEtcPakLazyRoute: ToolEtcPakLazyRoute,
+  ToolLpcLazyRoute: ToolLpcLazyRoute,
+  ToolSdkLazyRoute: ToolSdkLazyRoute,
+  ToolIndexLazyRoute: ToolIndexLazyRoute,
+}
+
+const ToolRouteRouteWithChildren = ToolRouteRoute._addFileChildren(
+  ToolRouteRouteChildren,
+)
+
+interface RoleGidBaggageRouteRouteChildren {
+  RoleGidBaggageSendEquipmentRoute: typeof RoleGidBaggageSendEquipmentRoute
+  RoleGidBaggageIndexRoute: typeof RoleGidBaggageIndexRoute
+  RoleGidBaggageContentEditorIndexRoute: typeof RoleGidBaggageContentEditorIndexRoute
+  RoleGidBaggageSendHorcruxIndexRoute: typeof RoleGidBaggageSendHorcruxIndexRoute
+  RoleGidBaggageSendJewelryIndexRoute: typeof RoleGidBaggageSendJewelryIndexRoute
+}
+
+const RoleGidBaggageRouteRouteChildren: RoleGidBaggageRouteRouteChildren = {
+  RoleGidBaggageSendEquipmentRoute: RoleGidBaggageSendEquipmentRoute,
+  RoleGidBaggageIndexRoute: RoleGidBaggageIndexRoute,
+  RoleGidBaggageContentEditorIndexRoute: RoleGidBaggageContentEditorIndexRoute,
+  RoleGidBaggageSendHorcruxIndexRoute: RoleGidBaggageSendHorcruxIndexRoute,
+  RoleGidBaggageSendJewelryIndexRoute: RoleGidBaggageSendJewelryIndexRoute,
+}
+
+const RoleGidBaggageRouteRouteWithChildren =
+  RoleGidBaggageRouteRoute._addFileChildren(RoleGidBaggageRouteRouteChildren)
+
+interface RoleGidRouteRouteChildren {
+  RoleGidBaggageRouteRoute: typeof RoleGidBaggageRouteRouteWithChildren
+  RoleGidInfoContentRoute: typeof RoleGidInfoContentRoute
+  RoleGidIndexLazyRoute: typeof RoleGidIndexLazyRoute
+  RoleGidChildIndexRoute: typeof RoleGidChildIndexRoute
+  RoleGidTaiyinIndexRoute: typeof RoleGidTaiyinIndexRoute
+  RoleGidWuhunIndexRoute: typeof RoleGidWuhunIndexRoute
+  RoleGidChatIndexLazyRoute: typeof RoleGidChatIndexLazyRoute
+  RoleGidMailIndexLazyRoute: typeof RoleGidMailIndexLazyRoute
+  RoleGidPetIndexLazyRoute: typeof RoleGidPetIndexLazyRoute
+}
+
+const RoleGidRouteRouteChildren: RoleGidRouteRouteChildren = {
+  RoleGidBaggageRouteRoute: RoleGidBaggageRouteRouteWithChildren,
+  RoleGidInfoContentRoute: RoleGidInfoContentRoute,
+  RoleGidIndexLazyRoute: RoleGidIndexLazyRoute,
+  RoleGidChildIndexRoute: RoleGidChildIndexRoute,
+  RoleGidTaiyinIndexRoute: RoleGidTaiyinIndexRoute,
+  RoleGidWuhunIndexRoute: RoleGidWuhunIndexRoute,
+  RoleGidChatIndexLazyRoute: RoleGidChatIndexLazyRoute,
+  RoleGidMailIndexLazyRoute: RoleGidMailIndexLazyRoute,
+  RoleGidPetIndexLazyRoute: RoleGidPetIndexLazyRoute,
+}
+
+const RoleGidRouteRouteWithChildren = RoleGidRouteRoute._addFileChildren(
+  RoleGidRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
@@ -1111,239 +1066,6 @@ const rootRouteChildren: RootRouteChildren = {
   EtcIndexLazyRoute: EtcIndexLazyRoute,
   SettingIndexLazyRoute: SettingIndexLazyRoute,
 }
-
-export const routeTree = rootRoute
+export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-/* ROUTE_MANIFEST_START
-{
-  "routes": {
-    "__root__": {
-      "filePath": "__root.tsx",
-      "children": [
-        "/",
-        "/auth",
-        "/dashboard",
-        "/tool",
-        "/about",
-        "/role/$gid",
-        "/comment/",
-        "/doc/",
-        "/etc/",
-        "/setting/"
-      ]
-    },
-    "/": {
-      "filePath": "index.tsx"
-    },
-    "/auth": {
-      "filePath": "auth/route.tsx",
-      "children": [
-        "/auth/login",
-        "/auth/reg"
-      ]
-    },
-    "/dashboard": {
-      "filePath": "dashboard/route.tsx",
-      "children": [
-        "/dashboard/gift-mail",
-        "/dashboard/tell",
-        "/dashboard/",
-        "/dashboard/account/",
-        "/dashboard/action-record/",
-        "/dashboard/batch-send/",
-        "/dashboard/chat/",
-        "/dashboard/clean/",
-        "/dashboard/custom-mail/",
-        "/dashboard/daoheng/",
-        "/dashboard/dummy/",
-        "/dashboard/mail/",
-        "/dashboard/other/",
-        "/dashboard/roles/"
-      ]
-    },
-    "/tool": {
-      "filePath": "tool/route.tsx",
-      "children": [
-        "/tool/etc-pak",
-        "/tool/lpc",
-        "/tool/sdk",
-        "/tool/"
-      ]
-    },
-    "/about": {
-      "filePath": "about.tsx"
-    },
-    "/role/$gid": {
-      "filePath": "role/$gid/route.tsx",
-      "children": [
-        "/role/$gid/baggage",
-        "/role/$gid/info-content",
-        "/role/$gid/",
-        "/role/$gid/child/",
-        "/role/$gid/taiyin/",
-        "/role/$gid/wuhun/",
-        "/role/$gid/chat/",
-        "/role/$gid/mail/",
-        "/role/$gid/pet/"
-      ]
-    },
-    "/auth/login": {
-      "filePath": "auth/login.lazy.tsx",
-      "parent": "/auth"
-    },
-    "/auth/reg": {
-      "filePath": "auth/reg.lazy.tsx",
-      "parent": "/auth"
-    },
-    "/dashboard/gift-mail": {
-      "filePath": "dashboard/gift-mail.lazy.tsx",
-      "parent": "/dashboard"
-    },
-    "/dashboard/tell": {
-      "filePath": "dashboard/tell.lazy.tsx",
-      "parent": "/dashboard"
-    },
-    "/tool/etc-pak": {
-      "filePath": "tool/etc-pak.lazy.tsx",
-      "parent": "/tool"
-    },
-    "/tool/lpc": {
-      "filePath": "tool/lpc.lazy.tsx",
-      "parent": "/tool"
-    },
-    "/tool/sdk": {
-      "filePath": "tool/sdk.lazy.tsx",
-      "parent": "/tool"
-    },
-    "/comment/": {
-      "filePath": "comment/index.lazy.tsx"
-    },
-    "/dashboard/": {
-      "filePath": "dashboard/index.lazy.tsx",
-      "parent": "/dashboard"
-    },
-    "/doc/": {
-      "filePath": "doc/index.lazy.tsx"
-    },
-    "/etc/": {
-      "filePath": "etc/index.lazy.tsx"
-    },
-    "/setting/": {
-      "filePath": "setting/index.lazy.tsx"
-    },
-    "/tool/": {
-      "filePath": "tool/index.lazy.tsx",
-      "parent": "/tool"
-    },
-    "/role/$gid/baggage": {
-      "filePath": "role/$gid/baggage/route.tsx",
-      "parent": "/role/$gid",
-      "children": [
-        "/role/$gid/baggage/send-equipment",
-        "/role/$gid/baggage/",
-        "/role/$gid/baggage/content-editor/",
-        "/role/$gid/baggage/send-horcrux/",
-        "/role/$gid/baggage/send-jewelry/"
-      ]
-    },
-    "/role/$gid/info-content": {
-      "filePath": "role/$gid/info-content.tsx",
-      "parent": "/role/$gid"
-    },
-    "/dashboard/account/": {
-      "filePath": "dashboard/account/index.lazy.tsx",
-      "parent": "/dashboard"
-    },
-    "/dashboard/action-record/": {
-      "filePath": "dashboard/action-record/index.lazy.tsx",
-      "parent": "/dashboard"
-    },
-    "/dashboard/batch-send/": {
-      "filePath": "dashboard/batch-send/index.lazy.tsx",
-      "parent": "/dashboard"
-    },
-    "/dashboard/chat/": {
-      "filePath": "dashboard/chat/index.lazy.tsx",
-      "parent": "/dashboard"
-    },
-    "/dashboard/clean/": {
-      "filePath": "dashboard/clean/index.lazy.tsx",
-      "parent": "/dashboard"
-    },
-    "/dashboard/custom-mail/": {
-      "filePath": "dashboard/custom-mail/index.lazy.tsx",
-      "parent": "/dashboard"
-    },
-    "/dashboard/daoheng/": {
-      "filePath": "dashboard/daoheng/index.lazy.tsx",
-      "parent": "/dashboard"
-    },
-    "/dashboard/dummy/": {
-      "filePath": "dashboard/dummy/index.lazy.tsx",
-      "parent": "/dashboard"
-    },
-    "/dashboard/mail/": {
-      "filePath": "dashboard/mail/index.lazy.tsx",
-      "parent": "/dashboard"
-    },
-    "/dashboard/other/": {
-      "filePath": "dashboard/other/index.lazy.tsx",
-      "parent": "/dashboard"
-    },
-    "/dashboard/roles/": {
-      "filePath": "dashboard/roles/index.lazy.tsx",
-      "parent": "/dashboard"
-    },
-    "/role/$gid/": {
-      "filePath": "role/$gid/index.lazy.tsx",
-      "parent": "/role/$gid"
-    },
-    "/role/$gid/baggage/send-equipment": {
-      "filePath": "role/$gid/baggage/send-equipment.tsx",
-      "parent": "/role/$gid/baggage"
-    },
-    "/role/$gid/baggage/": {
-      "filePath": "role/$gid/baggage/index.tsx",
-      "parent": "/role/$gid/baggage"
-    },
-    "/role/$gid/child/": {
-      "filePath": "role/$gid/child/index.tsx",
-      "parent": "/role/$gid"
-    },
-    "/role/$gid/taiyin/": {
-      "filePath": "role/$gid/taiyin/index.tsx",
-      "parent": "/role/$gid"
-    },
-    "/role/$gid/wuhun/": {
-      "filePath": "role/$gid/wuhun/index.tsx",
-      "parent": "/role/$gid"
-    },
-    "/role/$gid/chat/": {
-      "filePath": "role/$gid/chat/index.lazy.tsx",
-      "parent": "/role/$gid"
-    },
-    "/role/$gid/mail/": {
-      "filePath": "role/$gid/mail/index.lazy.tsx",
-      "parent": "/role/$gid"
-    },
-    "/role/$gid/pet/": {
-      "filePath": "role/$gid/pet/index.lazy.tsx",
-      "parent": "/role/$gid"
-    },
-    "/role/$gid/baggage/content-editor/": {
-      "filePath": "role/$gid/baggage/content-editor/index.tsx",
-      "parent": "/role/$gid/baggage"
-    },
-    "/role/$gid/baggage/send-horcrux/": {
-      "filePath": "role/$gid/baggage/send-horcrux/index.tsx",
-      "parent": "/role/$gid/baggage"
-    },
-    "/role/$gid/baggage/send-jewelry/": {
-      "filePath": "role/$gid/baggage/send-jewelry/index.tsx",
-      "parent": "/role/$gid/baggage"
-    }
-  }
-}
-ROUTE_MANIFEST_END */

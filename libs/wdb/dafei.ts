@@ -1,9 +1,9 @@
-import { WdAccountDafeiRegReqSchema } from '@wdt/schema';
+import type { WdAccountDafeiRegReqSchema } from '@wdt/schema';
 import { encodeToGb2312, genChecksum, genRandomId } from '@wdt/wd-utils';
 import dayjs from 'dayjs';
 import { getCryptoPassword } from './account';
-import { WdKnex } from './knex';
-import { WDBTable } from './table';
+import type { WdKnex } from './knex';
+import type { WDBTable } from './table';
 
 /**
  * 注册大飞账号
@@ -370,7 +370,7 @@ class DafeiPipe {
 
     const flag = branch ? `branch='${branch}',` : '';
 
-    const checksum = genChecksum(`store${gid}${branch || ''}([])`);
+    const checksum = genChecksum(`store${gid}${branch ?? ''}([])`);
 
     return `insert into store_data set 
       path='store',
