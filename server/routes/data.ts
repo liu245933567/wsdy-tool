@@ -11,10 +11,10 @@ import {
   modifyCustomMailService,
   queryCustomMailListService,
   queryGsListService,
+  queryGsStatusService,
   readAdbConfigService,
   writeAdbConfigService,
 } from '@wdt/wd-service';
-import { queryGsStatusService } from 'libs/wdb/data';
 import { z } from 'zod';
 
 import { protectedProcedure } from '../trpc';
