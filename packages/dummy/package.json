@@ -1,0 +1,14 @@
+{
+  "name": "@wdt/dummy",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "iconv-lite": "^0.6.3",
+    "lodash-es": "^4.17.21",
+    "xml2js": "^0.6.2"
+  }
+}

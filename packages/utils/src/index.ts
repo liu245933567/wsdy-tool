@@ -1,6 +1,8 @@
 import crypto from "crypto";
 import iconv from "iconv-lite";
 
+export { getMonorepoRoot } from "./monorepo";
+
 /**
  * 将 GB2312 转换为 UTF-16
  * @param text

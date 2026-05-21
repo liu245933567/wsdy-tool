@@ -1,43 +1,20 @@
 {
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "target": "ESNext",
-    "useDefineForClassFields": true,
-    "lib": ["DOM", "DOM.Iterable", "ESNext"],
-    "allowJs": false,
-    "skipLibCheck": true,
-    "esModuleInterop": false,
-    "allowSyntheticDefaultImports": true,
-    "strict": true,
-    "forceConsistentCasingInFileNames": true,
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "noEmit": true,
     "disableSourceOfProjectReferenceRedirect": true,
-    "jsx": "react-jsx",
-    "baseUrl": "./",
-    "paths": {
-      "@/*": ["app/*"],
-      "@wdt/schema": ["libs/schema/index.ts"],
-      "@wdt/wd-utils": ["libs/utils/index.ts"],
-      "@wdt/wd-service": ["libs/wdb/index.ts"],
-      "@wdt/wd-content": ["libs/wcontent/index.ts"],
-      "@wdt/dummy": ["libs/dummy/index.ts"],
-      "@wdt/server": ["server/index.ts"],
-      "@wdt/db": ["db/index.ts"],
-      "@wdt/db/schema": ["db/schema.ts"],
-      "@wdt/db/client": ["db/client.ts"]
-    }
+    "baseUrl": "."
   },
-  "include": [
-    "app",
-    "electron",
-    "libs",
-    "server",
-    "db",
-    "test",
-    "docs/.vitepress/**/*"
-  ],
-  "references": [{ "path": "./tsconfig.node.json" }]
+  "include": [],
+  "references": [
+    { "path": "./packages/schema" },
+    { "path": "./packages/utils" },
+    { "path": "./packages/db" },
+    { "path": "./packages/wcontent" },
+    { "path": "./packages/wdb" },
+    { "path": "./packages/dummy" },
+    { "path": "./apps/server" },
+    { "path": "./apps/web" },
+    { "path": "./apps/desktop" },
+    { "path": "./apps/docs" }
+  ]
 }

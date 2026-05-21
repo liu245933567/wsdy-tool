@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "lib": ["ESNext"],
+    "types": ["node"]
+  },
+  "include": ["electron", "vite.config.ts"],
+  "references": [
+    { "path": "../../packages/utils" },
+    { "path": "../../packages/db" },
+    { "path": "../../packages/dummy" },
+    { "path": "../server" }
+  ]
+}

@@ -1,9 +1,8 @@
 {
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "strict": true,
     "composite": true,
     "lib": ["ESNext"],
-    "resolveJsonModule": true,
     "moduleResolution": "nodenext",
     "allowSyntheticDefaultImports": true
   },

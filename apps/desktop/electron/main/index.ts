@@ -6,7 +6,7 @@ import { createDb } from '@wdt/db/client';
 import { AppConfig } from '@wdt/db/schema';
 import { DummyCluster } from '@wdt/dummy';
 import { appRouter } from '@wdt/server';
-import { genRandomString } from '@wdt/wd-utils';
+import { genRandomString, getMonorepoRoot } from '@wdt/wd-utils';
 import { app, BrowserWindow, ipcMain, Menu, shell, Tray } from 'electron';
 import { createIPCHandler } from 'trpc-electron/main';
 
@@ -23,23 +23,26 @@ import { update } from './update';
 // ├─┬ dist
 // │ └── index.html    > Electron-Renderer
 //
-process.env.APP_ROOT = path.join(__dirname, '../..');
+const isDev = !!process.env.VITE_DEV_SERVER_URL;
+const monorepoRoot = isDev ? getMonorepoRoot(__dirname) : process.resourcesPath;
 
-export const MAIN_DIST = path.join(process.env.APP_ROOT, 'dist-electron');
-export const RENDERER_DIST = path.join(process.env.APP_ROOT, 'dist');
 export const VITE_DEV_SERVER_URL = process.env.VITE_DEV_SERVER_URL;
+export const RENDERER_DIST = isDev
+  ? path.join(monorepoRoot, 'apps/web/dist')
+  : path.join(process.resourcesPath, 'renderer');
 
-export const DB_PATH = VITE_DEV_SERVER_URL
-  ? path.join(process.env.APP_ROOT, 'data/wdt.sqlite')
+export const DB_PATH = isDev
+  ? path.join(monorepoRoot, 'data/wdt.sqlite')
   : path.join(app.getPath('userData'), 'wdt.sqlite');
 
-export const DB_MIGRATE_PATH = path.join(process.env.APP_ROOT, 'migrations');
+export const DB_MIGRATE_PATH = path.join(monorepoRoot, 'migrations');
 
 const { db, runMigrate } = createDb(DB_PATH, DB_MIGRATE_PATH);
 
-process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL
-  ? path.join(process.env.APP_ROOT, 'public')
-  : RENDERER_DIST;
+const iconPath = () =>
+  path.join(RENDERER_DIST, 'favicon.ico');
+
+process.env.VITE_PUBLIC = RENDERER_DIST;
 
 // Disable GPU Acceleration for Windows 7
 if (os.release().startsWith('6.1')) app.disableHardwareAcceleration();
@@ -59,7 +62,7 @@ const indexHtml = path.join(RENDERER_DIST, 'index.html');
 let tray: Tray | null = null;
 
 const dummyCluster = new DummyCluster({
-  tmxDir: path.join(__dirname, '../tmx'),
+  tmxDir: path.join(monorepoRoot, 'tmx'),
   logger: logger,
   genCharName(_data) {
     return {
@@ -75,7 +78,7 @@ const dummyCluster = new DummyCluster({
 });
 
 function createTrayIcon() {
-  if (!tray) tray = new Tray(path.join(process.env.VITE_PUBLIC, 'favicon.ico'));
+  if (!tray) tray = new Tray(iconPath());
 
   const contextMenu = Menu.buildFromTemplate([
     { label: '显示', click: () => win?.show() },
@@ -99,7 +102,7 @@ function createWindow() {
     title: '山有扶苏 WDT',
     resizable: false,
     frame: false,
-    icon: path.join(process.env.VITE_PUBLIC, 'favicon.ico'),
+    icon: iconPath(),
     webPreferences: {
       preload,
       devTools: process.env.NODE_ENV === 'development',

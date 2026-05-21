@@ -1,0 +1,16 @@
+{
+  "name": "@wdt/wd-content",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@wdt/schema": "workspace:*",
+    "@wdt/wd-utils": "workspace:*",
+    "dayjs": "^1.11.13",
+    "immer": "^10.1.1",
+    "lodash-es": "^4.17.21"
+  }
+}

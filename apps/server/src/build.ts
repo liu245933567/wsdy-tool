@@ -93,7 +93,7 @@ export const copyStaticPlugin = ({ outdir }: { outdir?: string }) => {
     name: 'copy-static',
     setup(build) {
       build.onEnd(() => {
-        const originDist = path.resolve(__dirname, './dist');
+        const originDist = path.resolve(__dirname, '../../../apps/web/dist');
         const targetDist = path.join(outdir ?? 'dist-server', 'static');
 
         fs.cpSync(originDist, targetDist, { recursive: true });

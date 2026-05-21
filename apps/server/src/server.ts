@@ -9,7 +9,7 @@ import { eq } from '@wdt/db';
 import { createDb } from '@wdt/db/client';
 import { AppConfig } from '@wdt/db/schema';
 import { DummyCluster } from '@wdt/dummy';
-import { genRandomString } from '@wdt/wd-utils';
+import { genRandomString, getMonorepoRoot } from '@wdt/wd-utils';
 import fastify from 'fastify';
 import pino from 'pino';
 
@@ -31,14 +31,15 @@ const logger = pino(
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const monorepoRoot = getMonorepoRoot(__dirname);
 
 const { db, runMigrate } = createDb(
-  path.resolve(__dirname, '../data/wdt.sqlite'),
-  path.resolve(__dirname, '../migrations'),
+  path.join(monorepoRoot, 'data/wdt.sqlite'),
+  path.join(monorepoRoot, 'migrations'),
 );
 
 const dummyCluster = new DummyCluster({
-  tmxDir: path.join(__dirname, '../tmx'),
+  tmxDir: path.join(monorepoRoot, 'tmx'),
   logger,
   genCharName(_data) {
     return {
@@ -61,7 +62,7 @@ const createTRPCContext = ({ req, res }: CreateFastifyContextOptions) => {
 };
 
 const getStaticPath = (dev: boolean) => {
-  const staticPath = path.resolve(__dirname, '../dist');
+  const staticPath = path.join(monorepoRoot, 'apps/web/dist');
 
   // 判断该文件夹是否存在, 如果不存在就新建一个，并且初始化一个 index.html
   if (!fs.existsSync(staticPath) && !dev) {

@@ -8,7 +8,7 @@ const __dirname = path.dirname(__filename);
 // import esbuildPluginPino from 'esbuild-plugin-pino';
 
 const buildOptions: esbuild.BuildOptions = {
-  entryPoints: ['server/server.ts'],
+  entryPoints: ['src/server.ts'],
   bundle: true,
   outdir: 'dist-server',
   format: 'esm',

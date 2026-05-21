@@ -5,26 +5,30 @@
   "directories": {
     "output": "release/${version}"
   },
-  "files": [
-    "dist-electron",
-    "dist",
-    "migrations",
-    "tmx"
+  "files": ["dist-electron/**/*"],
+  "extraResources": [
+    {
+      "from": "../web/dist",
+      "to": "renderer"
+    },
+    {
+      "from": "../../migrations",
+      "to": "migrations"
+    },
+    {
+      "from": "../../tmx",
+      "to": "tmx"
+    }
   ],
   "mac": {
     "artifactName": "${productName}_${version}.${ext}",
-    "target": [
-      "dmg",
-      "zip"
-    ]
+    "target": ["dmg", "zip"]
   },
   "win": {
     "target": [
       {
         "target": "nsis",
-        "arch": [
-          "x64"
-        ]
+        "arch": ["x64"]
       }
     ],
     "artifactName": "${productName}_${version}.${ext}"

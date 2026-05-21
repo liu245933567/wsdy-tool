@@ -1,0 +1,20 @@
+{
+  "name": "@wdt/wd-service",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@wdt/schema": "workspace:*",
+    "@wdt/wd-content": "workspace:*",
+    "@wdt/wd-utils": "workspace:*",
+    "axios": "^1.7.9",
+    "dayjs": "^1.11.13",
+    "iconv-lite": "^0.6.3",
+    "knex": "^3.1.0",
+    "lodash-es": "^4.17.21",
+    "mysql2": "^3.12.0"
+  }
+}
